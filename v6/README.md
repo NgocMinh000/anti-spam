@@ -1,6 +1,4 @@
-# V6 · Sổ dữ liệu và giao thức thí nghiệm
-
-[Notebook T4](https://colab.research.google.com/drive/1YAUcDaqq8hJYGOrgvB6ZQiOFlas4vYmS) · [Tệp nguồn](../AntiSpam_V6_SixStages_T4.ipynb) · [Dữ liệu đóng gói](../artifacts/v6/V6_100k.zip) · [Thống kê máy đọc](../artifacts/v6/dataset.json)
+# V6 · Bộ dữ liệu mô phỏng dùng cho V7 và V8
 
 ## 1. Phạm vi và ranh giới dữ liệu
 
@@ -60,40 +58,12 @@ Chỉ dùng cờ rất khẩn để kiểm tra sau chấm. Không lấy mẫu g�
 
 ## 4. Chống rò rỉ và hạn chế độ đa dạng
 
-- [Bộ sinh](generate.py) nhận ngân hàng V3 cùng [chủ đề](topics.tsv) và [mẫu mới](frames.tsv). Seed 602137. Phân vùng nguồn cũ theo [phép chia V3](../v3/generate.py), đồng thời tách nhóm lời mời, khung trích dẫn và mẫu tin thiếu thông tin mới.
+- [Bộ sinh](generate.py) nhận [ngân hàng câu](bank.tsv) cùng [chủ đề](topics.tsv) và [mẫu mới](frames.tsv). Seed 602137. Phân vùng nguồn cũ theo [phép chia theo họ câu](families.py), đồng thời tách nhóm lời mời, khung trích dẫn và mẫu tin thiếu thông tin mới.
 - Kiểm tra các mốc thời gian, đúng định mức từng miền/lớp, không chung sự việc, khóa họ hoặc chuỗi chuẩn hóa giữa bốn phần. Chuẩn hóa để so giao nhau gồm chữ thường, bỏ dấu, gộp số và dấu câu. Phần kiểm thử V6 không trùng chuỗi chuẩn hóa với 70.000 lượt V3 dùng học XLM-R V5.
 - Tái sử dụng một số câu nguồn từ phân vùng tương ứng V3. Phần kiểm thử là lượt và sự việc mới nhưng không hoàn toàn mới về ngôn ngữ với người thiết kế. Khóa họ của tin ghép theo lời mời, không phải mọi thành phần của câu. Các mẫu phụ, từ khóa chủ đề và quy luật trang trí có thể giống nhau. Không bảo đảm tách mọi diễn đạt gần nghĩa.
 - Tập test có 352 chuỗi chính xác xuất hiện với cả hai đáp án ở các lượt khác nhau. Các nhóm có nhiều lượt liên quan. 100.000 lượt không phải 100.000 quan sát độc lập. Cần thêm tin thật, tỷ lệ thực tế, chuỗi dài hơn và người duyệt độc lập trước quyết định áp dụng.
-- Luồng đặc trưng chỉ dùng thời gian nhỏ hơn t. Nhóm cùng giây được chấm hết trước khi cập nhật lịch sử. Kiểm tra [test_features.py](test_features.py) bao gồm đổi tên mã nhất quán, loại nhãn lạ và mốc 7/30 ngày.
+- Luồng đặc trưng chỉ dùng thời gian nhỏ hơn t. Nhóm cùng giây được chấm hết trước khi cập nhật lịch sử. Kiểm tra [đặc trưng V7](../tests/test_features.py) bao gồm đổi tên mã, loại nhãn lạ và các mốc thời gian tới 24 giờ.
 
-## 5. Giao thức so sánh
+## 5. Tái tạo dữ liệu
 
-Dùng [mã nguồn notebook](../AntiSpam_V6_SixStages_T4.ipynb). Dữ liệu giả lập được tạo trực tiếp trong Colab. Chỉ cần tải [phần trọng số đã tinh chỉnh của V5](../artifacts/v6/V5_binary.safetensors) khi ô yêu cầu. Cây V5 đã đóng gói trong notebook. Mọi lần học mô hình đều chạy trên Colab.
-
-| Bản | Thay đổi so với bước trước |
-|---|---|
-| V6.0 | Giữ trọng số và cây V5 personal, hiệu chỉnh logistic trên V6, chọn một ngưỡng chung |
-| V6.1 | Cùng điểm với V6.0, hai ngưỡng theo có hay không có lịch sử 24 giờ |
-| V6.2 | Tinh chỉnh lại XLM-R và học cây 29 cột trên dữ liệu mới. Thêm đối chứng một ngưỡng |
-| V6.3 | Đầu mới 768 → 128 → 32 → 2. So margin riêng với margin kèm 32 chiều. Cây đầy đủ nhận 61 cột |
-| V6.4 | Thêm 17 cột gồm thống kê 7/30 ngày và tương đồng, cây 78 cột |
-| V6.5 | Hồi quy logistic theo hai nhóm lịch sử kết hợp margin văn bản, cây hành vi và cây V6.4 |
-
-Ngưỡng tối đa hóa recall trên validation dưới trần FPR 0,5% chung hoặc từng nhóm, giữ nguyên nhóm đồng điểm. Các mô hình từ V6.1 trở đi dùng hai ngưỡng trừ đối chứng V6.2_global. Đều dùng chung 10.000 lượt test, không cấp lĩnh vực hoặc kịch bản cho đầu vào. Khi kiểm tra còn yêu cầu không gắn nhầm tin rất khẩn. Không tự chọn bản thắng chỉ vì AP cao nhất.
-
-XLM-R dùng checkpoint ghim của V3, cố định 11 khối đầu, tinh chỉnh khối 12 và đầu phân loại bằng cross-entropy nhị phân, 2 epoch, batch tối đa 128, AdamW với tốc độ 3e-5 và 1e-4. Bốn mốc 25k, 40k, 55k, 70k. Ba mốc đầu tạo 45.000 dự đoán ngoài mẫu học cây. Mốc 70k chấm 30.000 lượt còn lại. Cây 160 vòng, 15 lá tối đa và sâu tối đa 5. Chi tiết trong [learn.py](learn.py), [run.py](run.py), [stages.py](stages.py).
-
-Đầu mới dùng dropout 0,2 → Dense 128 → GELU → LayerNorm → Dense 32 → GELU → dropout 0,1 → Dense 2. Vector 32 lấy trước dropout cuối. Dùng 2.048 câu đầu tập học làm neo để đưa vector từng mốc về hệ trục của mốc 25k bằng biến đổi trực giao sau khi trừ tâm. Không dùng điểm hoặc văn bản validation/test để định trục.
-
-[Tương đồng](extra.py) lấy trung bình vector token hợp lệ của khối 11 đóng băng, trừ tâm học trên 25.000 lượt đầu, chuẩn hóa L2. Đây là chỉ báo gần nghĩa thử nghiệm, chưa được kiểm chứng như mô hình chuyên biệt cho cặp câu. So với tối đa 24 lượt gần nhất cùng người trong 30 ngày và 24 lượt gần nhất trong 300 m, 1 giờ. Thống kê còn có số ngày hoạt động, khoảng nghỉ, số câu khác nhau, phần ký tự mới và tỷ lệ lặp gần nghĩa. V6.4 thay cả hai nhóm cùng lúc nên chưa đo riêng tác dụng của từng nhóm.
-
-## 6. Tái lập trong thư mục dự án
-
-```bash
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-.venv/bin/python v6/prepare.py
-.venv/bin/python v6/test_features.py
-.venv/bin/python v6/build.py
-```
-
-Lệnh chuẩn bị cần ZIP V3 và cây V5 đã lưu trong dự án. Chạy notebook trên T4. Tệp ZIP kết quả giữ trọng số đã cập nhật, không bao gồm toàn bộ checkpoint nền. Sau khi tải ZIP vào thư mục riêng dưới artifacts/v6, chạy `.venv/bin/python v6/verify.py đường_dẫn_zip` với đường dẫn thật. Không so byte ZIP giữa hai lần chạy độc lập vì thời gian đóng gói và kết quả số học GPU có thể khác.
+Chạy `python v6/prepare.py` từ thư mục gốc để tạo lại ba tệp CSV, thống kê và V6_100k.zip trong `artifacts/v6/`. Lệnh ghi đè các tệp cùng tên. Không cần checkpoint. Các tệp dữ liệu sinh ra chỉ nằm trên máy cục bộ. Notebook V7 và V8 đã nhúng ngân hàng câu và tự kiểm tra mã SHA-256.

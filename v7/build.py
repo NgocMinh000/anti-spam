@@ -1,8 +1,13 @@
 from pathlib import Path
 import json
 root=Path(__file__).resolve().parents[1]
-prev=json.loads((root/'AntiSpam_V6_SixStages_T4.ipynb').read_text())
-def src(i):return ''.join(prev['cells'][i]['source'])
+import base64, zlib, textwrap, sys
+sys.path.insert(0,str(root/'v6'))
+from prepare import source
+notebook={'nbformat': 4, 'nbformat_minor': 0, 'cells': [], 'metadata': {'kernelspec': {'name': 'python3', 'display_name': 'Python 3'}, 'accelerator': 'GPU', 'colab': {'gpuType': 'T4', 'provenance': []}}}
+def packed(raw):
+    txt=base64.b64encode(zlib.compress(raw.encode(),9)).decode()
+    return 'zlib.decompress(base64.b64decode(\n'+'\n'.join(repr(v) for v in textwrap.wrap(txt,112))+'\n)).decode()'
 def local(n):return (root/'v7'/(n+'.py')).read_text()
 
 cells=[]
@@ -15,14 +20,17 @@ def code(t,**kw):add('code',t,**kw)
 
 md("""# V7 · Liệu huấn luyện lâu hơn có giúp phát hiện thêm tin rác?
 Đối chứng V6.2 tại epoch 2. Theo dõi từ epoch 1 đến 10 trong từng cửa sổ. Chạy tuần tự trên T4, không cần gắn Drive. Giữ nguyên năm trường đầu vào, dữ liệu mô phỏng và lịch sử. Nhãn duy nhất dùng học là spam.""")
-code(src(1).replace('AntiSpam_V6_','AntiSpam_V7_'))
-code(src(3).split('\nLEGACY=')[0],cellView='form')
-md(src(4))
-for i in (5,6,7):code(src(i),cellView='form')
+code(local('runtime'))
+code('DATA=json.loads('+packed(json.dumps(source(),ensure_ascii=False))+')',cellView='form')
+md("""## 1 · Tách dữ liệu theo thời gian và theo họ câu
+70k học, 10k hiệu chỉnh, 10k chọn ngưỡng, 10k kiểm thử. Lượt đầu của chuỗi phát tán dạng báo cáo chưa được coi là spam. Kiểm tra không trùng họ mẫu, sự việc và câu sau chuẩn hóa.""")
+code((root/'v6/generate.py').read_text(),cellView='form')
+code(local('features')+'\n'+local('feature_helpers'),cellView='form')
+code(local('materialize'),cellView='form')
 md('## 2 · Giữ cố định embedding và 11 khối đầu của XLM-R')
-assert 'a,b,c,d,e,f=25000' in src(9)
-code(src(9).split('a,b,c,d,e,f=25000')[0]+local('learn'),cellView='form')
-code(src(10))
+ev=(root/'antispam/evaluation.py').read_text().split('def metrics')[0]
+code(ev+local('blocks')+'\n\n'+local('learn'),cellView='form')
+code(local('encode'))
 md("""## 3 · Fine-tune khối cuối và đầu phân loại
 Mỗi cửa sổ khởi tạo lại từ cùng checkpoint. Lưu điểm trên lát thời gian tiếp theo sau từng epoch. Không reset AdamW giữa các epoch. Không dùng kết quả kiểm thử để dừng sớm.""")
 code("""started=time.monotonic()
@@ -39,6 +47,6 @@ md("""## 5 · Báo cáo kiểm thử và tải kết quả
 Giữ trọng số hai lựa chọn nếu khác nhau, toàn bộ cây, điểm dự báo và cấu hình. AP của mạng dùng chênh lệch logit, AP hệ thống dùng điểm đã hiệu chỉnh.""")
 code(local('export'))
 dest=root/'AntiSpam_V7_Epochs_T4.ipynb'
-prev['cells']=cells
-dest.write_text(json.dumps(prev,ensure_ascii=False,indent=1))
+notebook['cells']=cells
+dest.write_text(json.dumps(notebook,ensure_ascii=False,indent=1))
 print(dest,dest.stat().st_size,len(cells))

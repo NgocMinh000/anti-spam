@@ -1,3 +1,18 @@
+
+def fit_tree(X, y, names):
+    dataset = lgb.Dataset(X, label=y, feature_name=list(names))
+    return lgb.train(dict(objective="binary", learning_rate=0.05, num_leaves=15,
+                          max_depth=5, min_data_in_leaf=15, num_threads=1,
+                          deterministic=True, force_col_wise=True,
+                          seed=42, verbosity=-1, device_type="cpu"),
+                     dataset, num_boost_round=160)
+
+
+def tree_scores(tree, X):
+    return tree.predict(X, raw_score=True, num_threads=1)
+
+
+
 def digest(path):
     h=hashlib.sha256()
     with path.open("rb") as src:
@@ -54,24 +69,3 @@ def final_layer(x,mask,p,w,train=False):
     else:
         logits=linear(z,"classifier",w)
     return logits,cls
-
-@torch.no_grad()
-def encode(key):
-    w=weights(key)
-    prefix="encoder." if key=="pho" else "roberta."
-    emb=prefix+"embeddings."
-    seq=data["tokens"][key]
-    assert len(seq)==len(texts) and all(s[0]==0 and s[-1]==2 for s in seq)
-    ids=torch.nn.utils.rnn.pad_sequence([torch.tensor(s) for s in seq],batch_first=True,padding_value=1).cuda()
-    mask=(ids!=1)[:,None,None,:]
-    hidden=[]
-    for i in range(0,len(seq),64):
-        tok=ids[i:i+64]
-        pos=(tok!=1).long().cumsum(1)*(tok!=1)+1
-        x=w[emb+"word_embeddings.weight"][tok]+w[emb+"token_type_embeddings.weight"][0]
-        x=norm(x+w[emb+"position_embeddings.weight"][pos],emb+"LayerNorm",w)
-        for j in range(11):
-            x=block(x,mask[i:i+64],prefix+f"encoder.layer.{j}.",w)
-        hidden.append(x)
-    selected={k:v for k,v in w.items() if k.startswith((prefix+"encoder.layer.11.","classifier."))}
-    return torch.cat(hidden),mask,prefix,selected

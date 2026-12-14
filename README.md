@@ -1,50 +1,26 @@
 # Phát hiện spam trong tin báo tiếng Việt
 
-**[Website tương tác ngoại tuyến](AntiSpam.html)** · Mở tệp bằng trình duyệt, chọn tin mẫu rồi bấm **Chạy từng bước**. Trang Đánh giá mô hình đối chiếu 10 epoch V7 trên dữ liệu mô phỏng. Trang CPU dùng kết quả demo riêng. V8 là thiết kế thử nghiệm. [Mã nguồn và cách đóng gói](web/README.md)
+Mở [AntiSpam.html](AntiSpam.html) bằng trình duyệt để xem sơ đồ xử lý, 29 đặc trưng, 9 tin mẫu và kết quả 10 epoch. Website đã nhúng dữ liệu để xem ngoại tuyến. [Hướng dẫn cập nhật](web/README.md).
 
-**[V7 · Thử nghiệm từ 1 đến 10 epoch trên Colab T4](KET-QUA-V7.md)** · [Biểu đồ tương tác](artifacts/v7/epochs.html) · [Bảng kết quả](artifacts/v7/run/comparison.csv) · [Notebook](AntiSpam_V7_Epochs_T4.ipynb)
+| Thành phần | Nội dung |
+|---|---|
+| [V8 · Notebook Colab T4](AntiSpam_V8_Recall_T4.ipynb) | Thử nghiệm epoch 5 và 6 để tăng recall với FPR dưới 0,5%. Chưa có kết quả trong dự án. |
+| [V7 · Notebook Colab T4](AntiSpam_V7_Epochs_T4.ipynb) | [Kết quả đã đo](KET-QUA-V7.md) trên dữ liệu mô phỏng và [mã kiểm tra](v7/check.py). |
+| [Dữ liệu V6](v6/README.md) | 100.000 lượt mô phỏng trong 7 lĩnh vực, có mã người gửi ổn định. |
+| [Tổng quan nghiên cứu](nghien-cuu-chong-spam-tin-bao.md) | Tài liệu tham khảo và các hướng tiếp cận. |
 
-**[V6 · Sáu thí nghiệm XLM-R trên Colab T4](KET-QUA-V6.md)** · [Sổ dữ liệu](v6/README.md) · [100.000 lượt mô phỏng](artifacts/v6/V6_100k.zip) · [Notebook Colab](https://colab.research.google.com/drive/1YAUcDaqq8hJYGOrgvB6ZQiOFlas4vYmS). Các kết quả chỉ dùng để đánh giá, chưa thay hệ thống CPU.
+V7 và V8 dùng năm trường `text`, `timestamp`, `longtitude`, `latitude`, `userid`. Cách viết `longtitude` được giữ theo dữ liệu gốc. Nhãn và trường kiểm toán tách riêng. Điểm spam không xác minh tính xác thực của sự việc.
 
-**[V5 · Năm trường đầu vào và lịch sử theo userid](KIEN-TRUC-V5-USERID.md)** · [CSV không kèm nhãn](artifacts/v5/inputs.csv) · [Colab](https://colab.research.google.com/drive/1_x391L8OSe_SjGJHBkjpKw0DnZ6s96hX). V4 là đối chứng khi không có mã người gửi.
+## Tái lập
 
-**[V4 · Bốn trường đầu vào, sơ đồ kiến trúc và kiểm thử theo bảy lĩnh vực](KIEN-TRUC-V4-BON-TRUONG.md)** · [CSV không có ID hay nhãn](artifacts/v4/inputs.csv) · [Colab](https://colab.research.google.com/drive/1ZM_FuUEgIlks-DTI8Fl5ma5xpUYLzW3T). Thử nghiệm riêng, chưa thay luồng dự đoán CPU.
+- Hai notebook có sẵn bộ sinh dữ liệu. Dùng Google Colab T4 để fine-tune. Chạy `python v7/build.py` để tạo lại notebook V7 từ mã nguồn, không cần kết quả thử nghiệm cũ.
+- Chạy `python v6/prepare.py` nếu cần tạo lại dữ liệu V6 trên máy. Chạy `python pretrained/fetch.py` nếu cần tải đúng phiên bản XLM-R nền.
+- Các đường dẫn `artifacts/` trong báo cáo trỏ tới tệp cục bộ, không có trong Git. Dữ liệu nằm trong `artifacts/v6/`, mô hình nền ở `artifacts/pretrained/sms/`, kết quả và checkpoint V7 ở `artifacts/v7/run/`.
+- Với Python 3.12 và uv trên Linux hoặc WSL, dùng `bash run.sh test` để chạy kiểm thử. Khi có ZIP V7 gốc trong thư mục kết quả và dữ liệu V6, chạy `uv run --frozen python v7/check.py` để kiểm tra và viết lại bảng đánh giá. Kết quả epoch 2 được đối chiếu với [SHA-256 và ngưỡng gốc](v7/epoch2_reference.json). Bước `uv run --frozen python v7/validate_files.py` kiểm tra thêm tệp E05.safetensors đã lưu riêng.
 
-[Kết quả XLM-R V3 trên T4](KET-QUA-V3-100K.md) · [So sánh tương tác theo lĩnh vực](artifacts/v3/so-sanh-v3.html) · [Tải dữ liệu và bộ sinh](artifacts/v3/V3_100k_dataset.zip)
+## Công cụ CSV trên CPU
 
-**V3 · 100.000 lượt mô phỏng.** [Quy ước ba nhóm nhãn và bảy lĩnh vực](v3/README.md) · [Dữ liệu CSV](artifacts/v3/reports_v3.csv) · [Notebook nguồn](AntiSpam_V3_100k_XLMR_T4.ipynb) · [Chạy trên Colab T4](https://colab.research.google.com/drive/12O_wq_csdB0BPY2hwzlhpFPpCRRezMb3). Các mô hình V3 nằm ở thư mục riêng. Lệnh dự đoán CPU bên dưới vẫn dùng phiên bản trước.
-
-[Luồng xử lý hiện tại và chẩn đoán lỗi](LUONG-XU-LY-VA-CHAN-DOAN-LOI.md) giải thích đường dự đoán CPU, các cấu hình trên Colab, giới hạn của nhãn và kiểm tra riêng nhóm gửi lại, thiếu GPS, tin khẩn cấp.
-
-[Phân tích XLM-R và LightGBM](XLMR-PHAN-TICH-GHEP-DIEM.md) đối chiếu 27 lượt spam mẫu mới, kiểm tra tác động của TF-IDF, so sánh cách ghép điểm và thử thêm 80 câu mô phỏng trên [Colab T4](https://colab.research.google.com/drive/1-rVjUWVaqVFTj3guLErc9eaos35njifE).
-
-[Kết quả ba giai đoạn trên Colab T4](KET-QUA-COLAB-T4.md) so sánh 16 cấu hình trên V2 mô phỏng, gồm điểm gốc, embedding cố định và fine-tune khối cuối của hai Transformer. [Notebook](AntiSpam_V2_PhoBERT_XLMR_3_stages_T4.ipynb) chạy trong Colab. [Tệp kiểm chứng](colab/verify.py) chỉ đọc kết quả đã xuất.
-
-Đã bổ sung [thử nghiệm song song PhoBERT v2 và XLM-R](THU-NGHIEM-SONG-SONG.md), gồm dữ liệu mô phỏng, bốn mô hình, cách chạy và phân tích lỗi. Các lệnh bên dưới vẫn dùng cho mô hình gốc.
-
-Đã triển khai mô hình hai tầng chạy CPU trong Ubuntu-D. Mô hình ở `artifacts/demo/` học từ **2.400 tin mô phỏng**. Chỉ dùng bản này để kiểm tra luồng xử lý. Mã không tự động loại tin hoặc gửi tin ra ngoài.
-
-![Sơ đồ mô hình](kien-truc-anti-spam-cpu.png)
-
-## Chạy thử
-
-Tại Ubuntu-D, thư mục `/home/min/anti-spam` đã có môi trường Python 3.12 và thư viện trong `.venv`. Script dùng uv với phiên bản trong `uv.lock`, chọn một CPU logic được phép và đặt mức ưu tiên thấp (nice +15). Các thư viện số và LightGBM chạy một luồng. Lệnh dự đoán dưới đây chỉ đọc tệp, in kết quả ra màn hình.
-
-```bash
-cd /home/min/anti-spam
-bash run.sh predict --model artifacts/demo/model.joblib \
-  --history artifacts/demo/synthetic.csv --csv examples/tin-moi.csv --explain
-
-bash run.sh predict --model artifacts/demo/model.joblib \
-  --json '{"text":"Có người đổ trộm rác","timestamp":"2026-01-11T08:00:00+07:00","userid":"demo_X","location":{"longitude":105.85,"latitude":21.03}}'
-
-bash run.sh test
-bash run.sh check-demo
-```
-
-Để tạo lại mô hình mô phỏng, chạy `bash run.sh demo --out artifacts/demo-02` với thư mục mới hoặc trống. Lệnh này tự chạy các phép thử bỏ từng nhóm tín hiệu. `bash run.sh check-demo artifacts/demo-02` nạp lại mô hình và đối chiếu kết quả suy luận tuần tự với cả lô. Tệp `benchmark_cpu.py` là thử nghiệm cũ, không cần chạy khi dùng mô hình hiện tại.
-
-## Dữ liệu thật và huấn luyện
+Hai lệnh `train` và `predict` dùng TF-IDF, hồi quy logistic và LightGBM độc lập với các notebook XLM-R. CSV cho công cụ này dùng tên cột `longitude`.
 
 Mẫu CSV UTF-8 cho lệnh train, chỉ dùng để minh họa cách điền các cột.
 
@@ -70,7 +46,7 @@ bash run.sh predict --model artifacts/model-01/model.joblib \
 
 Train có tùy chọn `--ablate` để huấn luyện thêm bốn biến thể. Mỗi lần train mặc định so sánh với mô hình chỉ dùng văn bản. Cần cả hai lớp trong phần khởi động, huấn luyện cây, hiệu chỉnh và chọn ngưỡng. Lệnh dừng khi các phần bị rỗng do quá ít mốc thời gian. Dữ liệu đọc vào RAM, TF-IDF huấn luyện theo từng lần chia và mỗi lần dùng lại phần quá khứ. Chưa đo RAM hoặc thời gian huấn luyện trên hàng trăm nghìn tin thật. Khi bắt đầu nên thử một phần nhỏ liên tục theo thời gian có đủ hai nhãn.
 
-## Cách mô hình học và suy luận
+### Cách công cụ CPU học và suy luận
 
 1. [Đọc dữ liệu](antispam/data.py) chuẩn hóa Unicode, chữ thường và khoảng trắng. Giữ bản có dấu và số. Tạo mẫu thay nhóm chữ số bằng ký hiệu chung chỉ cho phép tìm tin tương tự.
 2. [Mô hình văn bản](antispam/model.py) ghép TF-IDF ký tự 3–5 và cụm từ 1–2 đơn vị phân tách theo khoảng trắng. Hồi quy logistic trả về điểm thô. Ba lượt huấn luyện mở rộng từ 25%, 40%, 55% để chấm phần tiếp theo đến 70%. Từ điển, IDF và trọng số chỉ học từ dữ liệu cũ hơn. Mô hình văn bản cuối học trên 70% đầu.
@@ -84,22 +60,3 @@ Train có tùy chọn `--ablate` để huấn luyện thêm bốn biến thể. 
 - `ACCEPT`, `REVIEW`, `SUSPECTED_SPAM` là đề xuất định tuyến. Nếu có dấu hiệu khẩn thì `PRIORITY_REVIEW` ưu tiên hơn điểm spam. Cờ khẩn là danh sách cụm từ minh họa, có thể bỏ sót hoặc báo nhầm. Hệ thống chưa kết nối người trực. Không dùng cờ này để bảo đảm an toàn vận hành.
 - `duplicate_candidate` gợi ý khi trùng văn bản hoặc Jaccard từ 0,90, không tự gộp hay loại bỏ tin. `--explain` trả bốn đóng góp lớn nhất vào điểm thô của cây. Đó không phải phần trăm xác suất hay quan hệ nhân quả.
 - Lệnh `predict` không tự lưu lịch sử giữa các lần chạy. `Session` trong Python cho phép giữ ngữ cảnh khi xử lý dòng tin đến tuần tự. Hết phiên, phải cấp lại lịch sử. Không tách các dòng cùng giây giữa CSV lịch sử và lô đầu vào.
-
-## Kết quả chạy thử đã lưu
-
-[Chỉ số theo mô hình](artifacts/demo/metrics.json) · [Kiểm tra tốc độ và phát lại](artifacts/demo/replay.json) · [Dự đoán ví dụ](artifacts/demo/examples.jsonl)
-
-Với 2.400 tin mô phỏng, tập cuối gồm 62 spam và 178 hợp lệ. Mỗi biến thể được chọn ngưỡng riêng trên tập validation, cùng giới hạn FPR 1%. AP là Average Precision, đo chất lượng xếp hạng qua nhiều ngưỡng. Bảng dưới chỉ minh họa cách kiểm tra quy trình.
-
-| Biến thể | Bắt đúng spam | Gắn nhầm tin hợp lệ | AP |
-|---|---:|---:|---:|
-| Chỉ văn bản | 50/62 | 0/178 | 0,976 |
-| Kiến trúc đầy đủ | 47/62 | 0/178 | 0,982 |
-| Bỏ nhóm đặc trưng theo người | 48/62 | 0/178 | 0,989 |
-| Bỏ nhóm vị trí | 52/62 | 0/178 | 0,983 |
-| Bỏ nhóm tương đồng | 57/62 | 0/178 | 0,980 |
-| Bỏ điểm hồi quy văn bản | 45/62 | 1/178 | 0,938 |
-
-Các phép bỏ nhóm chỉ loại cột khỏi cây. Một số đặc trưng dùng chung nguồn thông tin, ví dụ ứng viên Jaccard vẫn được tìm theo người và vị trí. Mẫu ít, có nhiễu nhãn và cùng bộ sinh văn bản ở các phần nên không dùng bảng để chọn mô hình triển khai. Đặc biệt, khi thử riêng câu “Có tai nạn giao thông” không kèm GPS và lịch sử, mô hình demo cho điểm khoảng 0,84. Cờ khẩn chuyển đề xuất sang ưu tiên kiểm tra. Đây là ví dụ cần đánh giá trên tin ngắn có thật.
-
-Nạp lại mô hình, xử lý một tin mỗi lượt trên CPU logic 0, nice +15, một luồng. P50 1,115 ms, P95 1,434 ms, P99 1,620 ms trong 240 lượt. Điểm theo lô và từng tin trùng nhau trong lần chạy này. Thời gian chỉ gồm suy luận khi mô hình và lịch sử sẵn trong RAM, không gồm nạp tệp, mạng, thời gian chờ, hàng đợi, điều phối hay giải thích đóng góp. Không dùng phép đo này thay cho thử tải thực.

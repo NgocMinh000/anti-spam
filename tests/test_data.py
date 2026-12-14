@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from antispam.data import FIELDS, demo_rows, load_csv, normalize, parse_row
+from tests.fixtures import sample_rows
+from antispam.data import FIELDS, load_csv, normalize, parse_row
 
 
 class TestInput(unittest.TestCase):
@@ -73,10 +74,10 @@ class TestInput(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Dòng 3:"):
             load_csv(self.path)
 
-    def test_demo_reproducible_and_mixed(self):
-        data = demo_rows()
+    def test_sample_reproducible_and_mixed(self):
+        data = sample_rows()
         self.assertEqual(len(data), 2400)
-        self.assertEqual(data[:20], demo_rows(20))
+        self.assertEqual(data[:20], sample_rows(20))
         for i in range(0, len(data), 240):
             self.assertEqual({r["label"] for r in data[i:i + 240]}, {0, 1})
         self.assertEqual([r["timestamp"] for r in data], sorted(r["timestamp"] for r in data))

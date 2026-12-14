@@ -1,6 +1,6 @@
 # V7 · Tăng số epoch của XLM-R có giúp lọc tin rác?
 
-[Biểu đồ tương tác](artifacts/v7/epochs.html) · [Colab đã chạy](https://colab.research.google.com/drive/15hya1WlLOLrUaJ3kgk2hr0Zu8z0r5yUj) · [Notebook nguồn](AntiSpam_V7_Epochs_T4.ipynb) · [Kết quả gốc](artifacts/v7/run/AntiSpam_V7_T4_20261214_014504.zip) · [Đối chứng V6](KET-QUA-V6.md)
+[Biểu đồ tương tác](artifacts/v7/epochs.html) · [Colab đã chạy](https://colab.research.google.com/drive/15hya1WlLOLrUaJ3kgk2hr0Zu8z0r5yUj) · [Notebook nguồn](AntiSpam_V7_Epochs_T4.ipynb) · [Kết quả gốc](artifacts/v7/run/AntiSpam_V7_T4_20261214_014504.zip) · [Dấu kiểm tra epoch 2](v7/epoch2_reference.json)
 
 ## Kết luận
 

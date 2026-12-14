@@ -34,22 +34,6 @@ function v8(){
  ['Ổn định','Chạy 913, 2027 và 4103. Xếp hạng theo TP thấp nhất qua ba seed, TP trung bình, FP tệ nhất thấp hơn, AP trung bình rồi epoch sớm và tên phương án.','Seed chính 913'],
  ['Tập mới','10.000 lượt, 6.811 câu khác nhau và 4.819 mã người gửi. Tách khung câu, vẫn chung cơ chế sinh hành vi. Chưa có số đo GPU từ V8.','3.800 spam']]))
 }
-function cpu(){
- const c=D.cpu,r=c.models.stack.test,b=D.replay
- return title('Bản demo CPU','Luồng dự đoán cục bộ trong artifacts/demo/model.joblib · '+fmt(c.n)+' tin mô phỏng.',btn('source','Xem nguồn','book'))+
- KP([['Recall',pc(r.recall),r.tp+' / '+(r.tp+r.fn)+' spam'],['Precision',pc(r.precision),fmt(r.fp)+' báo nhầm'],['FPR',pc(r.fpr),fmt(r.tn+r.fp)+' tin hợp lệ'],['p95',fmt(b.timing_ms.p95,4)+' ms','Phát lại trên 1 CPU logic']])+
- cpuTrace()+
- panel('Luồng suy luận CPU',rowSteps([
- ['Tiếp nhận','Văn bản, thời điểm, tọa độ và mã người dùng. Bản demo dùng khóa longitude. Tin cùng giây chỉ vào lịch sử khi đã chấm xong nhóm.','5 trường'],
- ['TF-IDF','Ghép n-gram ký tự 3–5 và từ 1–2, min_df = 2, tần suất logarit.','1 × '+fmt(D.cpu_dim)],
- ['Logistic','Hồi quy logistic nhị phân trả điểm decision_function. Không có khối Transformer trong bản CPU.','1 điểm'],
- ['LightGBM','Điểm văn bản, độ dài, độ đa dạng ký tự và lịch sử cá nhân, không gian, tin trùng. 160 cây cộng ra một điểm thô.',c.features.length+' biến'],
- ['Hiệu chỉnh','Một sigmoid, ngưỡng nghi spam '+pc(r.threshold,5)+', ngưỡng rà soát '+pc(D.review,2)+'. Trạng thái xác thực luôn là UNVERIFIED.','P(spam)'],
- ['Phân luồng','Ưu tiên kiểm tra nếu có tín hiệu khẩn từ quy tắc riêng. Sau đó xét nghi spam, cần kiểm tra hoặc tin rỗng, cuối cùng là tiếp nhận. Không tự xóa tin.','4 hướng']]))+
- `<div class="cols balanced">${panel('Kiểm thử CPU',cm(r),tag(r.n+' lượt'))}${panel('Phát lại theo thời gian',kv(Object.entries(b.decisions).map(([k,v])=>[k,v]).concat(Object.entries(b.timing_ms).map(([k,v])=>[k,fmt(v,4)+' ms']))))}</div>`+
- panel('Thử bỏ từng nhóm tín hiệu',tbl(['Cấu hình','TP','FP','TN','FN','Precision','Recall','FPR','AP','Brier'],Object.entries(c.models).map(([k,o])=>{const m=o.test;return [k,m.tp,m.fp,m.tn,m.fn,pc(m.precision),pc(m.recall),pc(m.fpr),fmt(m.average_precision,4),fmt(m.brier,4)]}))+`<p>600 tin khởi động, 1.080 học cây, 240 hiệu chỉnh, 240 validation và 240 test. Mục tiêu FPR validation của demo là 1%. Bộ này khác V7 nên không thể dùng chênh lệch chỉ số để so trực tiếp hai kiến trúc. Không áp dụng độ trễ này cho XLM-R.</p><details><summary>Danh sách ${c.features.length} biến CPU</summary><p>${c.features.map(x=>'<code>'+x+'</code>').join(' · ')}</p></details>`)
-}
-
 function compareRecord(){
  const m=out(),r=rec(),top=m.contrib.slice(0,-1).map((x,i)=>[x,i]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0]
  return panel('Vì sao bản ghi #'+r.id+(m.hit?' bị gắn cờ?':' được giữ lại?'),
@@ -57,23 +41,4 @@ function compareRecord(){
  <p>Lĩnh vực kiểm toán · ${domains[r.domain-1]}. Nhãn mô phỏng · <b>${r.label?'Spam':'Hợp lệ'}</b>. ${r.case==='burst'?'Trong chuỗi phát tán này, hai lượt đầu hợp lệ. Lượt này đứng thứ '+r.order+'.':''}</p>
  <details><summary>So sánh cùng tin qua 10 epoch</summary>${tbl(['Epoch','Δ logit','XLM-R riêng','Điểm thô','Sau hiệu chỉnh','Ngưỡng','Quyết định'],r.by.map((o,i)=>[i+1,fmt(o.margin,5),pc(sigmoid(o.margin)),fmt(o.raw,5),pc(o.p,4),pc(D.epochs[i].th[group()],4),o.hit?'Nghi spam':'Giữ lại']))}</details>`,
  `<a class="btn textbtn" href="#features">Xem 29 biến ${ic('next')}</a>`)
-}let caseCPU='PRIORITY_REVIEW'
-function cpuTrace(){
- const q=D.cpu_examples[caseCPU], r=q.row, th=D.cpu.models.stack.test.threshold
- const titles={ACCEPT:'Tiếp nhận',SUSPECTED_SPAM:'Nghi spam',REVIEW:'Rà soát',PRIORITY_REVIEW:'Ưu tiên kiểm tra'}
- const reason=q.urgent?'Quy tắc khẩn được kích hoạt trước khi xét ngưỡng spam.':q.prob>=th?'Điểm đạt ngưỡng nghi spam.':q.prob>=D.review?'Điểm nằm giữa ngưỡng rà soát và ngưỡng nghi spam.':'Điểm thấp hơn cả hai ngưỡng, tin có nội dung và không có tín hiệu khẩn.'
- return panel('Theo dõi một tin trong tập test CPU',
- `<div class="quote"><code>text</code>${esc(r.text)||'<i>Văn bản rỗng</i>'}</div>
- <p>${stamp(r.timestamp)} · UTC+7 · <code>${r.userid}</code> · ${r.longitude}, ${r.latitude}</p>`+
- rowSteps([
- ['TF-IDF','Số phần tử khác 0 trong vector '+fmt(D.cpu_dim)+' chiều.',fmt(q.nnz)],
- ['Logistic','Điểm văn bản được đưa vào cột đầu tiên của ma trận đặc trưng.',fmt(q.x[0],5)],
- ['LightGBM','Cộng đầu ra của 160 cây trên 24 đặc trưng.',fmt(q.raw,5)],
- ['Hiệu chỉnh','σ('+fmt(D.cpu_sig[0],6)+' × '+fmt(q.raw,5)+' + '+fmt(D.cpu_sig[1],6)+')',pc(q.prob,4)],
- [titles[caseCPU],reason,caseCPU]])+
- `<div class="meter"><i style="width:${q.prob*100}%"></i><em style="left:${D.review*100}%"></em><em style="left:${th*100}%"></em></div>
- <div class="line meta"><span>0%</span><span>Rà soát ${pc(D.review,0)}</span><span>Nghi spam ${pc(th)}</span></div>
- <p>Gợi ý trùng tin · ${q.dup?'Có':'Không'} &nbsp; Nhãn mô phỏng để đối chiếu · ${q.label?'Spam':'Hợp lệ'}</p>
- <details><summary>Xem dữ liệu đầu vào và 24 giá trị đưa vào cây</summary>${kv(Object.entries(r).map(([k,v])=>[k,esc(v)||'""']))}${tbl(['Vị trí','Đặc trưng','Giá trị'],D.cpu.features.map((k,i)=>[i+1,k,fmt(q.x[i],Number.isInteger(q.x[i])?0:6)]))}</details>`,
- select('examplecpu','Chọn luồng CPU',titles,caseCPU))
 }

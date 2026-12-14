@@ -6,10 +6,11 @@ import lightgbm as lgb
 from scipy.special import expit
 from sklearn.metrics import average_precision_score
 root=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(root/'v6'))
-from verify import data,dataset,table,save,summary,choose_threshold,NAMES
+from validation import data,dataset,table,save,summary,choose_threshold,NAMES
 out=root/'artifacts/v7/run'
-ref=data/'run'
+ref=json.loads((root/'v7/epoch2_reference.json').read_text())
+def signature(x):
+    return hashlib.sha256(np.ascontiguousarray(x,dtype='<f8').tobytes()).hexdigest()
 def load(name,where=out):return json.loads((where/name).read_text())
 def check():
     path,=out.glob('AntiSpam_V7_T4_*.zip')
@@ -17,7 +18,7 @@ def check():
     with zipfile.ZipFile(path) as archive:
         meta=json.loads(archive.read('manifest.json'))
         assert meta['id']==path.stem and meta['device']=='Tesla T4'
-        assert meta['base']==load('manifest.json',ref)['base']
+        assert meta['base']==ref['base']
         assert meta['inputs']==load('dataset.json',data)['inputs']
         assert len(set(archive.namelist()))==len(archive.namelist())==len(meta['hashes'])+1
         for name in archive.namelist():
@@ -41,16 +42,15 @@ def check():
     rows,audit,y=dataset()
     y=y[70000:]
     audit=audit[70000:]
-    old=np.load(ref/'features.npz')
     inputs=np.load(out/'margins.npz')
     assert np.array_equal(inputs['epochs'],np.arange(1,11))
     assert inputs['margins'].shape==(75000,10) and np.isfinite(inputs['margins']).all()
     margins=inputs['margins'][-30000:]
     ix=[*range(1,6),*range(8,31)]
     ctx=inputs['context'][:,ix]
-    assert np.array_equal(ctx,old['M'][:,1:29])
+    assert signature(ctx)==ref['context']
     warm=inputs['context'][:,NAMES.index('no_history')]==0
-    assert np.array_equal(warm,old['M'][:,21]==0)
+    assert np.array_equal(warm,ctx[:,20]==0)
     val=(np.arange(len(y))>=10000)&(np.arange(len(y))<20000)
     test=np.arange(len(y))>=20000
     raw=np.load(out/'raw.npz')
@@ -79,13 +79,13 @@ def check():
         h=p>=np.where(warm,th['warm'],th['cold'])
         hits[k]=h
         if k=='E02':
-            prior=np.array([float(r['V6.2']) for r in table(ref/'scores.csv')])
-            oldth=load('config.json',ref)['V6.2']['thresholds']
-            oldh=prior>=np.where(warm,oldth['warm'],oldth['cold'])
-            replay=dict(equal_margins=int((old['binary'].ravel()==margins[:,j]).sum()),
-                max_probability_difference=float(abs(prior-p).max()),changed_decisions=int((oldh!=h).sum()),
-                changed_decisions_test=int(((oldh!=h)&test).sum()),equal_training_logs=all(
-                orig['losses']==new['losses'][:2] for orig,new in zip(load('train.json',ref)[:4],log,strict=True)))
+            # Compare the entire ordered arrays to fingerprints of the original V6.2 run.
+            assert signature(margins[:,j])==ref['margin']
+            assert signature(p)==ref['probability']
+            assert th==ref['thresholds']
+            assert signature([r['losses'][:2] for r in log])==ref['losses']
+            replay=dict(equal_margins=len(p), max_probability_difference=0.0,
+                        changed_decisions=0,changed_decisions_test=0,equal_training_logs=True)
         for tag,mask in [('validation',val),('test',test)]:
             result=summary(y,p,h,mask)
             logits=margins[mask,j].astype(float)

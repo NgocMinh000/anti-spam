@@ -51,7 +51,7 @@ function render(){
  const detailsOpen=page==='flow'&&document.querySelector('.panel:last-child>details')?.open
  const prev=$('.viewport'),x=prev?.scrollLeft||0
  shell()
- $('#sheet').innerHTML=({flow,model,features,training,metrics,data,v8,cpu})[page]()
+ $('#sheet').innerHTML=({flow,model,features,training,metrics,data,v8})[page]()
  if(page==='flow'){
    $('.viewport').scrollLeft=x
    if(detailsOpen)$('#sheet>.panel:last-child>details').open=true
@@ -95,7 +95,7 @@ function action(a){
  if(a==='help')return pop('Cách khám phá mô hình',`<p>Chọn <b>Tin mẫu</b> trong Luồng xử lý để đổi tình huống. Chạm vào một nút trên sơ đồ hoặc dùng hai phím mũi tên để xem cách tính. Chọn <b>Chạy từng bước</b> để tự chuyển sau 6,5 giây.</p><p>Chọn epoch trong thanh bên để phát lại cùng bản ghi với checkpoint khác. Các con số đến từ lần chạy V7 đã lưu. Trình duyệt không tải trọng số và không gửi dữ liệu ra ngoài.</p><p>Dùng Ctrl K để tìm trang hoặc thuật ngữ. Esc đóng cửa sổ hoặc thoát toàn màn hình.</p>`+jump('go-flow','Xem luồng xử lý')+jump('terms','Tra thuật ngữ'))
  if(a==='source')return pop('Nguồn và phiên bản',`<p>Website phát lại kết quả mô phỏng đã ghi trong dự án. Muốn cập nhật cần tạo lại dữ liệu tĩnh từ kết quả mới.</p><h3>V7 · Đã đo trên Tesla T4</h3><p><code>${D.run.id}</code><br>${D.run.base[0]} · <code>${D.run.base[1]}</code></p><p>PyTorch ${D.run.versions[0]} · scikit-learn ${D.run.versions[1]} · LightGBM ${D.run.versions[2]}</p>
  <p>Câu và nhãn từ <code>artifacts/v6</code>. Điểm, cây, ngưỡng và chỉ số từ <code>artifacts/v7/run</code>. Mã bản ghi tính từ 1, không tính hàng tiêu đề. Token được tạo lại bằng tokenizer đã đối chiếu SHA-256. Không có suy luận trực tuyến.</p>
- <p><a class="accent" href="../KET-QUA-V7.md">Báo cáo V7 ↗</a> · <a class="accent" href="../artifacts/v7/run/comparison.csv" download>Tải bảng gốc</a></p>`+jump('go-cpu','Demo CPU','artifacts/demo · kết quả riêng')+jump('go-v8','V8 · chưa có kết quả','AntiSpam_V8_Recall_T4.ipynb'))
+ <p><a class="accent" href="../KET-QUA-V7.md">Báo cáo V7 ↗</a> · <a class="accent" href="../artifacts/v7/run/comparison.csv" download>Tải bảng gốc</a></p>`+jump('go-v8','V8 · chưa có kết quả','AntiSpam_V8_Recall_T4.ipynb'))
  if(a==='terms')return pop('Thuật ngữ và công thức',kv(glossary))
  if(/^term\d/.test(a)){const t=glossary[+a.slice(4)];return pop(t[0],'<p>'+t[1]+'</p>'+jump('terms','Tất cả thuật ngữ'))}
  if(a==='samples')return pop('Chọn bản ghi kiểm thử','<p>9 tình huống mô phỏng trích từ tập kiểm thử V7. Mỗi tình huống có điểm ở 10 epoch.</p>'+D.records.map((r,i)=>jump('sample'+i,'#'+r.id+' · '+scenarios[i],esc(r.row.text),record===i)).join(''))
@@ -124,7 +124,6 @@ document.addEventListener('change',e=>{
  const {id,value}=e.target
  if(id==='featureV7')return showFeatureV7(+value)
  if(id==='tree')treeNo=+value
- else if(id==='examplecpu')caseCPU=value
  else if(id==='metric')metric=value
  else if(id==='slice')slice=value
  else if(id==='sort')order=value

@@ -94,8 +94,6 @@ class Model:
     threshold: float
     review_threshold: float
     kind: str
-    expert_keys: tuple = ()
-    expert_revisions: tuple = ()
 
     def score(self, rows, history=(), explain=False):
         """Causal batch scoring. History is optional and must strictly precede input."""
@@ -104,9 +102,8 @@ class Model:
 
 class Session:
     """In-memory incremental inference. Hold the last second out across calls."""
-    def __init__(self, model, history=(), experts=None):
+    def __init__(self, model, history=()):
         self.model = model
-        self.experts = experts
         self.context = Context()
         self.history_end = None
         self.pending = []
@@ -127,19 +124,6 @@ class Session:
         names = model.names
         if tuple(model.tree.feature_name()) != names:
             raise ValueError("Phiên bản đặc trưng khác với mô hình.")
-        if model.expert_keys:
-            from .frozen import Experts
-            def encode(enc):
-                if any(enc.info[k]["revision"] != rev for k, rev in
-                       zip(model.expert_keys, model.expert_revisions, strict=True)):
-                    raise ValueError("Phiên bản transformer đã thay đổi.")
-                cols = [enc.keys.index(k) for k in model.expert_keys]
-                return enc.transform([r["text"] for r in rows])[:,cols]
-            if self.experts is None:
-                with Experts(model.expert_keys) as enc:
-                    extra = encode(enc)
-            else:
-                extra = encode(self.experts)
         X = np.empty((len(rows), len(names)), dtype=np.float32)
         for i, (row, margin) in enumerate(zip(rows, margins)):
             if self.pending and row["timestamp"] > self.pending[0]["timestamp"]:
@@ -147,8 +131,6 @@ class Session:
                     self.context.add(old)
                 self.pending.clear()
             d = feature_row(row, margin, self.context)
-            if model.expert_keys:
-                d.update(zip(model.expert_keys, extra[i], strict=True))
             if tuple(d) != names:
                 raise ValueError("Phiên bản đặc trưng khác với mô hình.")
             X[i] = list(d.values())
@@ -168,8 +150,6 @@ class Session:
                            (f["exact_count_24h"] or f["max_trigram_jaccard"] >= .9)),
                        history_limited=any(f[k] for k in names if k.endswith("_capped")))
             if explain:
-                if model.expert_keys:
-                    out["transformer_margins"] = {k:f[k] for k in model.expert_keys}
                 # Contributions to the raw tree score, not probability percentages.
                 top = np.argsort(-np.abs(contrib[i, :-1]))[:4]
                 out["top_features"] = [

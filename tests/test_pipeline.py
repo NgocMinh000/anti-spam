@@ -6,7 +6,8 @@ from pathlib import Path
 import joblib
 import numpy as np
 
-from antispam.data import demo_rows, parse_row
+from tests.fixtures import sample_rows
+from antispam.data import parse_row
 from antispam.evaluation import metrics
 from antispam.model import Session, urgency_hint
 from antispam.training import train, boundaries
@@ -15,7 +16,7 @@ from antispam.training import train, boundaries
 class PipelineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = list(map(parse_row, demo_rows(700)))
+        cls.rows = list(map(parse_row, sample_rows(700)))
         cls.model, cls.report = train(cls.rows, "synthetic_demo")
         cls.idx = boundaries(cls.rows)[-1]
 

@@ -31,7 +31,7 @@ raw=np.load(v/'raw.npz')
 from bisect import bisect_left
 import re
 sys.path.insert(0,str(root))
-from v5.features import point,close,parse,R,stream,NAMES
+from v7.features import point,close,parse,R,stream,NAMES
 rows=table(a/'v6/inputs.csv')
 times=[int(old['timestamp']) for old in rows]
 test=rows[-10000:]
@@ -115,31 +115,8 @@ for e,k in enumerate(cfg):
             r[kind]=[[round(xx[j],6),round(zz[j],6)] for j in indices]
         obj[tag]=r
     epochs.append(obj)
-cpu=a/'demo'
-import joblib
-sys.path.insert(0,str(root))
-demo=joblib.load(cpu/'model.joblib')
-from antispam.data import load_csv
-from antispam.model import matrix
-from antispam.context import Context
-inputs=load_csv(cpu/'synthetic.csv')
-truth=[r.pop('label') for r in inputs]
-vec=demo.text.steps[0][1].transform([r['text'] for r in inputs])
-margin=demo.text.steps[-1][1].decision_function(vec)
-nms,xx=matrix(inputs,margin,Context())
-assert tuple(nms)==tuple(demo.names)
-testcpu=demo.score(inputs[-240:],inputs[:-240],explain=True)
-rawcpu=demo.tree.predict(xx[-240:],raw_score=True,num_threads=1)
-sig=[float(demo.sigmoid.coef_[0,0]),float(demo.sigmoid.intercept_[0])]
-cases={}
-for j,entry in enumerate(testcpu):
-    assert abs(expit(sig[0]*rawcpu[j]+sig[1])-entry['spam_probability'])<1e-10
-    if entry['decision'] not in cases:
-        cases[entry['decision']]=dict(row=inputs[j-240],label=truth[j-240],x=xx[j-240].tolist(),nnz=int(vec[j-240].nnz),
-           raw=float(rawcpu[j]),prob=entry['spam_probability'],urgent=entry['urgency_hint'],dup=entry['duplicate_candidate'])
-print([(k,v['row']['text']) for k,v in cases.items()])
-obj=dict(cpu_examples=cases,cpu_sig=sig,epochs=epochs,records=records,names=cfg['E05']['columns'],run=first(v/'manifest.json'),paired=list(map(typed,table(v/'paired.csv'))),stats=first(a/'v6/dataset.json')['stats'],
-        train=first(v/'train.json'),cpu=first(cpu/'metrics.json'),replay=first(cpu/'replay.json'),review=demo.review_threshold,cpu_dim=int(demo.text.steps[-1][1].n_features_in_),
+obj=dict(epochs=epochs,records=records,names=cfg['E05']['columns'],run=first(v/'manifest.json'),paired=list(map(typed,table(v/'paired.csv'))),stats=first(a/'v6/dataset.json')['stats'],
+        train=first(v/'train.json'),
         param=params(a/'pretrained/sms/model.safetensors'),tuned=params(v/'E05.safetensors'))
-print(obj['param'],obj['tuned'],obj['cpu_dim'],obj['review'])
+print("V7 snapshot", len(records), "examples", len(epochs), "epochs")
 Path(__file__).with_name('data.js').write_text('window.SNAPSHOT='+json.dumps(obj,ensure_ascii=False,separators=(',',':'),allow_nan=False)+';\n')

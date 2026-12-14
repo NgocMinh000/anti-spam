@@ -7,7 +7,6 @@ table:'M3 4h18v16H3zM3 10h18M9 4v16M3 15h18',
 learn:'m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7',
 chart:'M3 3v18h18M7 16v-4m5 4V5m5 11V9',
 db:'M4 6C4 2 20 2 20 6S4 10 4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',
-cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
 flask:'M9 3h6m-5 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
 info:'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18m0-9v4m0-9v.5',
 book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -28,8 +27,8 @@ const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const fmt=(n,d=0)=>n==null||!isFinite(n)?'—':Number(n).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d})
 const pc=(x,d=2)=>x==null||!isFinite(x)?'—':fmt(100*x,d)+'%', sigmoid=x=>1/(1+Math.exp(-x)), rate=(a,b)=>b?a/b:null
 const tag=(x,c='')=>`<span class="tag ${c}">${x}</span>`
-const pages={flow:['flow','Luồng xử lý'],model:['model','Cấu trúc mô hình'],features:['table','Đặc trưng đầu vào'],training:['learn','Huấn luyện'],metrics:['chart','Đánh giá mô hình'],data:['db','Bộ dữ liệu'],v8:['flask','Thử nghiệm V8'],cpu:['cpu','Bản demo CPU']}
-const sections={'Kiến trúc':['flow','model','features','training'],'Phân tích':['metrics','data'],'Phiên bản khác':['v8','cpu']}
+const pages={flow:['flow','Luồng xử lý'],model:['model','Cấu trúc mô hình'],features:['table','Đặc trưng đầu vào'],training:['learn','Huấn luyện'],metrics:['chart','Đánh giá mô hình'],data:['db','Bộ dữ liệu'],v8:['flask','Thử nghiệm V8']}
+const sections={'Kiến trúc':['flow','model','features','training'],'Phân tích':['metrics','data'],'Thử nghiệm':['v8']}
 const names=['Tin đầu vào','XLM-R','Ngữ cảnh','LightGBM','Hiệu chỉnh','Quyết định']
 const scenarios=['Phát tán lặp lại','Tin báo hợp lệ','Quảng cáo','Trích dẫn lời rao','Spam ngụy trang','Tin bị báo nhầm','Gửi lại hợp lệ','Gửi dồn dập','Thiếu GPS']
 const domains=['Trật tự công cộng','Điều kiện ANTT cơ sở','Tệ nạn xã hội','Nghi chứa chấp, truy nã','Vũ khí, vật liệu nổ và công cụ hỗ trợ','Lừa đảo, ép giá du khách','Khác / ngoài phạm vi']

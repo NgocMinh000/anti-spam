@@ -22,8 +22,3 @@ links=re.findall(r'\]\(([^)]+)\)',doc)
 for url in links:
     if not url.startswith('https:'):assert (root/url).is_file(),url
 print(len(links),'references, local files verified')
-p=root/'README.md'
-s=p.read_text()
-if 'KET-QUA-V7.md' not in s:
-    title,body=s.split('\n',1)
-    p.write_text(title+'\n\n**[V7 · Thử nghiệm từ 1 đến 10 epoch trên Colab T4](KET-QUA-V7.md)** · [Biểu đồ tương tác](artifacts/v7/epochs.html) · [Bảng kết quả](artifacts/v7/run/comparison.csv) · [Notebook](AntiSpam_V7_Epochs_T4.ipynb)\n'+body)

@@ -6,12 +6,6 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1] / "artifacts" / "pretrained"
 MODELS = {
-    "nli": ("MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli", "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
-            ["config.json","special_tokens_map.json","sentencepiece.bpe.model",
-             "tokenizer_config.json","tokenizer.json","model.safetensors"]),
-    "pho": ("visolex/phobert-v2-spam-binary", "c7f4e6ba424ed8ddd15876803cdbaff187f09e13",
-            ["config.json", "bpe.codes", "vocab.txt", "special_tokens_map.json",
-             "tokenizer_config.json", "added_tokens.json", "model.safetensors"]),
     "sms": ("bangta/Scam-detection", "d1cffe625ecdfdcaf208cd2b6ee8fe769a16fd0c",
             ["config.json", "threshold.json", "tokenizer_config.json", "tokenizer.json",
              "model.safetensors"]),

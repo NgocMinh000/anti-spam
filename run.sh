@@ -10,7 +10,5 @@ uv_bin=$(command -v uv || printf '%s' "$HOME/.local/bin/uv")
 cmd=(nice -n 15 taskset -c "$core" "$uv_bin" run --frozen python -m)
 case "${1:-}" in
     test) exec "${cmd[@]}" unittest discover -s tests -v ;;
-    check-demo) exec "${cmd[@]}" antispam.check_demo "${2:-artifacts/demo}" ;;
-    check-pair) exec "${cmd[@]}" antispam.check_pair "${2:-artifacts/parallel-v2}" ;;
     *) exec "${cmd[@]}" antispam "$@" ;;
 esac
