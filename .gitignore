@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.joblib
+*.csv
+!examples/tin-moi.csv
+*.jsonl
+artifacts/
+private/
+
+# Local UI inspection, caches and credentials
+.taste-skill/
+.env
+.env.*
+*.pem
+*.key
+.ipynb_checkpoints/
