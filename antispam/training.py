@@ -39,7 +39,7 @@ def _sets(rows):
     return [tuple(CODES.index(c) for c in r["categories"]) for r in rows]
 
 
-def prepare_training(rows):
+def prepare_training(rows, fit=fit_text):
     a, b, c, d, e, f = boundaries(rows)
     y = np.array([r["is_spam"] for r in rows], dtype=np.int8)
     texts = [r["text"] for r in rows]
@@ -53,19 +53,26 @@ def prepare_training(rows):
     groups = np.zeros((len(rows), len(CODES)))
     folds = []
     for left, right in [(a, b), (b, c), (c, d), (d, len(rows))]:
-        text = fit_text(texts[:left], y[:left], cats[:left])
+        fold_start = perf_counter()
+        text = fit(texts[:left], y[:left], cats[:left])
         margins[left:right], groups[left:right] = text.transform(texts[left:right])
         folds.append(dict(fit_n=left, score_n=right - left,
                           last_fit_ts=rows[left - 1]["timestamp"],
-                          first_score_ts=rows[left]["timestamp"]))
+                          first_score_ts=rows[left]["timestamp"],
+                          seconds=round(perf_counter() - fold_start, 1)))
     names, X, _, _ = build_matrix(rows, margins, groups, BehaviorStore())
     return (a, b, c, d, e, f), y, margins, groups, folds, names, X, text
 
 
-def train(rows, kind="user_csv", max_fpr=0.01, ablate=False, group_target=0.9):
+def train(rows, kind="user_csv", max_fpr=0.01, ablate=False, group_target=0.9, text_backend=None):
+    """text_backend: a fit(texts, is_spam, categories) callable, e.g. neural.backend("phobert")."""
     start = perf_counter()
-    (a, b, c, d, e, f), y, margins, groups, folds, names, X, text = prepare_training(rows)
-    report = dict(kind=kind, n=len(rows), spam_n=int(y.sum()), target_validation_fpr=max_fpr,
+    fit = text_backend or fit_text
+    (a, b, c, d, e, f), y, margins, groups, folds, names, X, text = prepare_training(rows, fit)
+    report = dict(kind=kind,
+                  text_backend=dict(name=getattr(fit, "backend_name", "tfidf"),
+                                    options=getattr(fit, "backend_options", {}),
+                                    info=getattr(text, "info", {})), n=len(rows), spam_n=int(y.sum()), target_validation_fpr=max_fpr,
                   split_counts=dict(warmup=a, stack=d - a, calibration=e - d, validation=f - e, test=len(y) - f),
                   folds=folds, features=list(names), models={}, threads=1,
                   allowed_cpus=sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None)

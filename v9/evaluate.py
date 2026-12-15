@@ -18,6 +18,7 @@ import numpy as np
 from antispam.data import load_csv
 from antispam.evaluation import metrics
 from antispam.model import Session
+from antispam.neural import BACKENDS, backend, parse_options
 from antispam.training import boundaries, train
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,9 @@ def main():
     p.add_argument("--data", type=Path, default=ROOT / "artifacts/v9")
     p.add_argument("--out", type=Path, default=ROOT / "artifacts/v9/run")
     p.add_argument("--max-fpr", type=float, default=0.01)
+    p.add_argument("--text", choices=sorted(BACKENDS), default="tfidf")
+    p.add_argument("--text-option", action="append", metavar="KEY=VALUE")
+    p.add_argument("--latency-n", type=int, default=2000, help="Single-report calls timed on a warm session")
     a = p.parse_args()
     rows = load_csv(a.data / "inputs.csv", labels=a.data / "labels.csv")
     with (a.data / "audit.csv").open(encoding="utf-8") as f:
@@ -35,7 +39,8 @@ def main():
     # load_csv sorts stably; the generator already wrote arrival order, so audit aligns.
     assert [r["timestamp"] for r in rows] == sorted(r["timestamp"] for r in rows)
 
-    model, report = train(rows, kind="synthetic_v9", max_fpr=a.max_fpr, ablate=True)
+    fit = backend(a.text, **parse_options(a.text_option))
+    model, report = train(rows, kind="synthetic_v9", max_fpr=a.max_fpr, ablate=True, text_backend=fit)
     a.out.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, a.out / "model.joblib", compress=2)
     (a.out / "metrics.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
@@ -64,9 +69,10 @@ def main():
     # Single-report latency on a warm session, as in a stream.
     session = Session(model, clean[:f])
     start = perf_counter()
-    for r in clean[f:f + 2000]:
+    timed = clean[f:f + a.latency_n]
+    for r in timed:
         session.score([r])
-    latency_ms = (perf_counter() - start) / 2000 * 1000
+    latency_ms = (perf_counter() - start) / max(len(timed), 1) * 1000
 
     evaluation = dict(
         n=len(rows), test_n=len(test),

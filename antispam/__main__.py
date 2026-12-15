@@ -8,6 +8,7 @@ import joblib
 
 from .data import load_csv, parse_row
 from .model import Session
+from .neural import BACKENDS, backend, parse_options
 from .training import train
 
 
@@ -19,13 +20,14 @@ def train_cli(args):
     if args.out.exists() and any(args.out.iterdir()):
         raise ValueError("Thư mục kết quả đã có dữ liệu. Chọn --out khác.")
     rows = load_csv(args.csv, labels=args.labels)
-    model, report = train(rows, kind=args.kind, max_fpr=args.max_fpr, ablate=args.ablate)
+    fit = backend(args.text, **parse_options(args.text_option))
+    model, report = train(rows, kind=args.kind, max_fpr=args.max_fpr, ablate=args.ablate, text_backend=fit)
     args.out.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, args.out / "model.joblib", compress=2)
     (args.out / "metrics.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     test = report["models"]["stack"]["test"]
-    print(dump({"kind": model.kind, "out": str(args.out), "split": report["split_counts"],
+    print(dump({"kind": model.kind, "text": args.text, "out": str(args.out), "split": report["split_counts"],
                 "seconds": report["elapsed_seconds"],
                 "spam_test": {k: test[k] for k in ("recall", "precision", "fpr", "average_precision")},
                 "groups_test": {k: report["groups"]["test"].get(k) for k in ("accuracy", "macro_f1")}}))
@@ -62,6 +64,10 @@ def main():
     p.add_argument("--max-fpr", type=float, default=.01, help="Trần báo nhầm trên tập chọn ngưỡng")
     p.add_argument("--kind", default="user_csv", help="Nhãn mô hình, vd synthetic_v9")
     p.add_argument("--ablate", action="store_true", help="Thử bỏ từng nhóm tín hiệu")
+    p.add_argument("--text", choices=sorted(BACKENDS), default="tfidf",
+                   help="Bộ mã hóa văn bản: tfidf (CPU), setfit hoặc phobert (cần nhóm neural, nên có GPU)")
+    p.add_argument("--text-option", action="append", metavar="KHÓA=GIÁ_TRỊ",
+                   help="Tùy chọn cho setfit/phobert, vd epochs=2, train_layers=2, body=...")
     p.set_defaults(handler=train_cli)
     p = commands.add_parser("predict")
     p.add_argument("--model", type=Path, required=True, help="Chỉ nạp model.joblib tin cậy")

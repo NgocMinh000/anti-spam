@@ -37,6 +37,22 @@ bash run.sh predict --model artifacts/model-01/model.joblib \
 - `--history` được chấm lại qua mô hình trước, để có số tin bị nghi rác của người gửi. Không có lịch sử thì hồ sơ bắt đầu trống.
 - Chỉ nạp `model.joblib` do mình tạo hoặc tin cậy. Mô hình và lịch sử có thể chứa đoạn văn bản nhạy cảm.
 
+### Văn bản bằng SetFit hoặc PhoBERT (P4)
+
+Phần văn bản có thể thay TF-IDF bằng một trong hai bộ mã hóa transformer; hành vi, cây, hiệu chỉnh và cảnh báo giữ nguyên. Nên học trên GPU: mở [AntiSpam_V9_P4_T4.ipynb](AntiSpam_V9_P4_T4.ipynb) trên Colab T4 để so ba cách trên 120.000 tin. Trên máy:
+
+```bash
+uv sync --frozen --group neural                    # torch CPU, transformers, sentence-transformers, setfit, pyvi
+uv run --frozen --group neural python -m antispam train --csv private/inputs.csv --labels private/labels.csv \
+  --out artifacts/model-setfit --text setfit --text-option samples_per_label=64 --text-option num_iterations=20
+uv run --frozen --group neural python -m antispam train ... --text phobert \
+  --text-option epochs=2 --text-option max_length=96             # thêm train_layers=2, max_rows=20000 nếu chỉ có CPU
+```
+
+- `setfit`: thân mặc định `paraphrase-multilingual-MiniLM-L12-v2`; `body=bkai-foundation-models/vietnamese-bi-encoder` cho tiếng Việt tốt hơn (tự tách từ bằng pyvi). Học tương phản trên mẫu cân bằng của 10 đích (rác + 9 nhóm), rồi đầu logistic trên embedding của mọi tin.
+- `phobert`: `vinai/phobert-base-v2` tinh chỉnh đa nhiệm, 1 logit rác + 9 logit nhóm, BCE có mặt nạ cho tin không có nhóm. Checkpoint của VinAI bị khóa: chấp nhận điều khoản trên Hugging Face rồi đặt `HF_TOKEN`, hoặc dùng `model_name=bkai-foundation-models/vietnamese-bi-encoder` (cũng là PhoBERT-base-v2, mở).
+- Trọng số nằm trong `model.joblib` (≈0,5 GB), nạp lại không cần mạng. Lệnh `predict` cũng phải chạy với `--group neural`. `bash run.sh` chỉ dùng TF-IDF.
+
 ## Kiến trúc
 
 ```
@@ -52,8 +68,9 @@ tin báo ─► chuẩn hóa, gán số thứ tự nhận (seq)
 |---|---|
 | [data.py](antispam/data.py) | Đọc CSV hoặc JSON, chuẩn hóa NFC, giờ ISO hoặc Unix (không múi giờ thì hiểu là giờ Việt Nam), kiểm tra nhãn |
 | [text.py](antispam/text.py) | Một bộ TF-IDF dùng chung, hồi quy logistic cho rác, một-với-còn-lại cho 9 nhóm |
+| [neural.py](antispam/neural.py) | P4: SetFit và PhoBERT cùng giao diện `transform(texts) → (điểm rác, 9 xác suất nhóm)` |
 | [behavior.py](antispam/behavior.py) | Kho hành vi chỉ nhìn quá khứ. Cửa sổ `w` gồm các tin trước đó có `t − w ≤ ts ≤ t`, không tính tin hiện tại. Tin trước trong cùng giây được đếm nhờ `seq` |
-| [model.py](antispam/model.py) | Cây kết hợp 42 đặc trưng, `Session` chấm theo lô hoặc theo luồng |
+| [model.py](antispam/model.py) | Cây kết hợp 41 đặc trưng, `Session` chấm theo lô hoặc theo luồng |
 | [alerts.py](antispam/alerts.py) | Luật cảnh báo minh bạch, cần chỉnh lại trên dữ liệu thật |
 | [training.py](antispam/training.py) | Chia theo thời gian: 25% khởi động, 25–70% học cây trên điểm văn bản ngoài mẫu, 70–80% hiệu chỉnh, 80–90% chọn ngưỡng và độ tin cậy nhóm, 90–100% kiểm thử |
 | [evaluation.py](antispam/evaluation.py) | Ngưỡng cho recall cao nhất dưới trần FPR, chỉ số rác, macro-F1 và ma trận nhầm lẫn 9 nhóm |
@@ -66,7 +83,7 @@ tin báo ─► chuẩn hóa, gán số thứ tự nhận (seq)
 - Mọi số đo hiện có là trên **dữ liệu mô phỏng**. Bộ sinh dùng ngân hàng câu có giới hạn, nên điểm cao hơn nhiều so với tin thật. Cần tập kiểm thử tin thật do người gán theo hướng dẫn.
 - Ngưỡng cảnh báo, trần báo nhầm 1% và độ tin cậy nhóm 90% là giá trị khởi đầu.
 - Kho hành vi chạy trong bộ nhớ một tiến trình, giữ 24 giờ và tối đa 200.000 tin. Bản Redis cho nhiều máy chưa làm.
-- Chưa có mô hình transformer (giai đoạn P4 trong kế hoạch). Trang xem `AntiSpam.html` vẫn là của V7.
+- SetFit và PhoBERT (P4) mới chạy thử nhỏ trên CPU; bảng so sánh đầy đủ cần chạy notebook T4. Trang xem `AntiSpam.html` vẫn là của V7.
 
 ## Thử nghiệm cũ (lưu trữ)
 
