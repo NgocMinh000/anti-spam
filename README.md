@@ -44,12 +44,12 @@ Phần văn bản có thể thay TF-IDF bằng một trong hai bộ mã hóa tra
 ```bash
 uv sync --frozen --group neural                    # torch CPU, transformers, sentence-transformers, setfit, pyvi
 uv run --frozen --group neural python -m antispam train --csv private/inputs.csv --labels private/labels.csv \
-  --out artifacts/model-setfit --text setfit --text-option samples_per_label=64 --text-option num_iterations=20
+  --out artifacts/model-setfit --text setfit          # lai TF-IDF + bkai đóng băng
 uv run --frozen --group neural python -m antispam train ... --text phobert \
   --text-option epochs=2 --text-option max_length=96             # thêm train_layers=2, max_rows=20000 nếu chỉ có CPU
 ```
 
-- `setfit`: thân mặc định `paraphrase-multilingual-MiniLM-L12-v2`; `body=bkai-foundation-models/vietnamese-bi-encoder` cho tiếng Việt tốt hơn (tự tách từ bằng pyvi). Học tương phản trên mẫu cân bằng của 10 đích (rác + 9 nhóm), rồi đầu logistic trên embedding của mọi tin.
+- `setfit`: mặc định là bản lai đã chốt sau [nghiên cứu](docs/KET-QUA-V9.md#nghiên-cứu-setfit-cpu-20000-tin). Đầu logistic đọc [TF-IDF | embedding của `bkai-foundation-models/vietnamese-bi-encoder`], thân đóng băng nên chạy được trên CPU. Thêm `num_iterations=20` để học tương phản (nên có GPU). `hybrid=false` cho embedding đơn, nhưng bản này yếu với tin gõ không dấu.
 - `phobert`: `vinai/phobert-base-v2` tinh chỉnh đa nhiệm, 1 logit rác + 9 logit nhóm, BCE có mặt nạ cho tin không có nhóm. Checkpoint của VinAI bị khóa: chấp nhận điều khoản trên Hugging Face rồi đặt `HF_TOKEN`, hoặc dùng `model_name=bkai-foundation-models/vietnamese-bi-encoder` (cũng là PhoBERT-base-v2, mở).
 - Trọng số nằm trong `model.joblib` (≈0,5 GB), nạp lại không cần mạng. Lệnh `predict` cũng phải chạy với `--group neural`. `bash run.sh` chỉ dùng TF-IDF.
 

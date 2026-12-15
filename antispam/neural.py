@@ -209,15 +209,19 @@ def _few_shot(Y, per_label, rng):
     return sorted(chosen)
 
 
-def fit_setfit(texts, is_spam, categories, body=SETFIT_BODY, samples_per_label=48,
-               num_iterations=10, epochs=1, batch_size=32, learning_rate=2e-5, max_length=128,
-               segmented=None, head_c=1.0, hybrid=False, embed_weight=1.0, device=None, seed=42):
+def fit_setfit(texts, is_spam, categories, body=PHOBERT_OPEN, samples_per_label=48,
+               num_iterations=0, epochs=1, batch_size=32, learning_rate=2e-5, max_length=128,
+               segmented=None, head_c=1.0, hybrid=True, embed_weight=1.0, device=None, seed=42):
     """SetFit (Tunstall et al., 2022): contrastive fine-tuning on a balanced few-shot sample.
 
     Pairs share a label when two reports are both spam or share a violation group, which keeps
     one body for both tasks. Heads are then fitted on embeddings of every training row.
     num_iterations=0 skips the tuning (frozen body). hybrid=True adds the TF-IDF features
     to the heads' input. head_c is the inverse regularisation of both logistic heads.
+
+    Defaults follow v9/setfit_study.py on 20k synthetic reports: a frozen Vietnamese body plus
+    TF-IDF (hybrid) was the best text model and runs on CPU; on a GPU add num_iterations=20.
+    Embedding-only heads (hybrid=False) lost to TF-IDF, mostly on text typed without accents.
     """
     from datasets import Dataset
     from sentence_transformers import SentenceTransformer

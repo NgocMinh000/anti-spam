@@ -80,9 +80,63 @@ Mã ở [antispam/neural.py](../antispam/neural.py). Hai bộ mã hóa thay TF-I
 - Độ trễ trên CPU gồm cả tách từ pyvi và một lượt mạng cho từng tin: 41–106 ms so với 2,5 ms của TF-IDF. Muốn chạy CPU khi triển khai, cần chưng cất hoặc lượng tử hóa.
 - `vinai/phobert-base-v2` hiện bị khóa trên Hugging Face. Bản chạy thử dùng `bkai-foundation-models/vietnamese-bi-encoder`, cũng là PhoBERT-base-v2 (đã tinh chỉnh cho truy hồi), cùng bộ tách từ. Notebook dùng bản gốc nếu có `HF_TOKEN` đã được chấp thuận.
 
+### Nghiên cứu SetFit (CPU, 20.000 tin)
+
+Tái lập: `python -m v9.data.prepare --n 20000 --days 60 --out artifacts/v9-mid`, rồi `python -m v9.setfit_study --data artifacts/v9-mid` (khoảng 1 giờ trên 4 lõi). Kết quả gốc nằm ở `artifacts/v9-mid/study/study.json`. Các cấu hình được so:
+
+- **Thân đóng băng:** MiniLM đa ngữ, hoặc PhoBERT-base-v2 bản bkai (tách từ pyvi). Chỉ học đầu logistic.
+- **SetFit tinh chỉnh:** MiniLM, 32 tin mỗi đích, 5 vòng ghép cặp. Đây là ngân sách CPU; bản GPU nằm trong notebook.
+- **Lai:** cả hai loại trên, đầu logistic đọc vector ghép [TF-IDF | embedding].
+
+Độ mạnh điều chuẩn C được chọn trên phần 70–80% của dòng tin, không chọn trên tập kiểm thử.
+
+**A. Văn bản thuần, học trên 70% đầu, đo trên 20% cuối (4.001 tin, trong đó 3.426 tin hợp lệ có nhóm; C ghi trong ngoặc là giá trị được chọn trên tập kiểm định)**
+
+| Văn bản | AP rác | AP bỏ tin gửi hàng loạt | Đúng nhóm | Đúng nhóm, tin không dấu | Mã hóa 20k tin |
+|---|---:|---:|---:|---:|---:|
+| TF-IDF | 0,838 | 0,998 | 95,8% | 96,1% | 5 giây (học) |
+| MiniLM đóng băng (C=10) | 0,786 | 0,923 | 87,9% | 67,5% | 3,3 phút |
+| MiniLM SetFit tinh chỉnh (C=10) | 0,782 | 0,916 | 88,0% | 66,5% | 11,5 phút |
+| bkai đóng băng (C=100) | 0,815 | 0,931 | 94,3% | 89,9% | 10,6 phút |
+| Lai TF-IDF + MiniLM đóng băng (C=1) | 0,836 | 0,996 | 96,0% | 95,5% | 3,3 phút |
+| Lai TF-IDF + MiniLM SetFit (C=1) | 0,841 | 0,996 | 95,9% | 96,1% | 11,5 phút |
+| **Lai TF-IDF + bkai đóng băng (C=1)** | **0,849** | 0,997 | **96,5%** | 96,1% | 10,6 phút |
+
+**B. Diễn đạt chưa gặp:** mỗi nhóm giấu 1/3 cách mô tả hành vi khỏi tập học. Đo đúng nhóm trên 1.556 tin viết bằng các cách đã giấu, so với 3.476 tin viết bằng cách đã gặp.
+
+| Văn bản | Đã gặp | **Chưa gặp** | Chưa gặp, không dấu |
+|---|---:|---:|---:|
+| TF-IDF | 96,4% | 86,1% | 82,8% |
+| MiniLM đóng băng (C=10) | 88,4% | 69,5% | 39,5% |
+| MiniLM SetFit tinh chỉnh (C=10) | 88,5% | 73,1% | 51,1% |
+| bkai đóng băng (C=10) | 94,9% | 80,5% | 61,2% |
+| Lai TF-IDF + MiniLM đóng băng (C=10) | 95,9% | 88,5% | 84,5% |
+| Lai TF-IDF + MiniLM SetFit (C=10) | 96,4% | 89,3% | 86,4% |
+| **Lai TF-IDF + bkai đóng băng (C=10)** | 96,2% | **89,7%** | **86,1%** |
+
+Bản lai với C=1 (giá trị phần A chọn) đạt 88,3% và với C=100 đạt 90,4% ở cột "chưa gặp". Lợi ích của bản lai so với TF-IDF vì vậy nằm trong khoảng +2 đến +4 điểm, tùy C.
+
+**C. Toàn hệ thống trên 20.000 tin (2.001 tin kiểm thử, 299 tin rác)**
+
+| Văn bản | Văn bản thuần: AP / báo nhầm | Kết hợp: bắt / nhầm / sót | Kết hợp: AP | Đúng nhóm | Học 4 lần | model.joblib |
+|---|---:|---:|---:|---:|---:|---:|
+| TF-IDF | 0,874 / 1,29% | 295 / 4 / 4 | 0,994 | 96,4% | 13 giây | 1,8 MB |
+| Lai TF-IDF + bkai đóng băng | 0,884 / 0,71% | 296 / 12 / 3 | 0,992 | 96,5% | 15,7 phút | 483 MB |
+
+**Phân tích**
+
+1. **Embedding dùng riêng thua TF-IDF ở mọi phép đo.** Chênh lệch lớn nhất là ở tin gõ không dấu. Ở cột chưa gặp, MiniLM chỉ đúng nhóm 40–51% với loại tin này, bkai đúng 61%, còn n-gram ký tự của TF-IDF đúng 83%. Các mô hình câu được học trên văn bản có dấu. Tin báo thật có nhiều tin gõ không dấu, nên không nên dùng embedding thay hẳn TF-IDF.
+2. **Bản lai luôn bằng hoặc hơn TF-IDF, và lợi ích nằm đúng chỗ cần: cách diễn đạt mới.** Ở cách viết đã gặp, bản lai ngang TF-IDF (chênh trong khoảng ±1 điểm). Ở cách viết chưa gặp, bản lai hơn 2–4 điểm. Dữ liệu thật đa dạng hơn ngân hàng câu mô phỏng rất nhiều, nên đây là phép đo gần thực tế nhất trong ba phép.
+3. **Thân tiếng Việt quan trọng hơn học tương phản.** Ở cột chưa gặp, đóng băng bkai cho 80,5%, MiniLM có tinh chỉnh tương phản chỉ 73,1%. Học tương phản với ngân sách CPU giúp MiniLM thêm 3,7 điểm khi dùng riêng, nhưng chỉ thêm 0,8 điểm trong bản lai. Ngân sách GPU (64 tin mỗi đích, 20 vòng, có cả bkai) sẽ được đo trong notebook.
+4. **Ở toàn hệ thống, tín hiệu hành vi che gần hết khác biệt.** Bản lai giảm báo nhầm của riêng văn bản từ 1,29% xuống 0,71%, nhưng AP kết hợp ngang nhau (0,992 so với 0,994). Bản lai báo nhầm 12 tin so với 4, vì ngưỡng được chọn trên tập chọn ngưỡng nhỏ (một tin rác ở đó bằng 0,3 điểm recall); nên đọc AP. Trên dữ liệu mô phỏng, hệ thống đã gần chạm trần.
+5. **Tin gửi hàng loạt không thể bắt bằng văn bản.** Recall của riêng văn bản với loại này là 44% ở mọi bộ mã hóa, vì đó là bản chép tin thật. Bỏ loại này ra, AP của TF-IDF là 0,998. Đây là việc của kho hành vi, không phải của bộ mã hóa.
+6. **Chi phí.** Bản lai bkai làm model nặng gấp 270 lần (483 MB so với 1,8 MB). Mỗi văn bản **mới** mất thêm khoảng 20–45 ms mã hóa trên CPU; văn bản trùng được nhớ đệm, nên tin gửi hàng loạt hầu như không tốn thêm. Phép đo độ trễ trong `evaluation.json` (3,2 ms) trúng bộ nhớ đệm vì các tin đã được mã hóa khi phát lại, nên không phản ánh chi phí này.
+
+**Cấu hình SetFit đã chốt** (mặc định của `--text setfit`): thân `bkai-foundation-models/vietnamese-bi-encoder` đóng băng, lai với TF-IDF, C = 1, chạy được trên CPU. Trên GPU, thêm `--text-option num_iterations=20` để bật học tương phản. **Khuyến nghị:** giữ TF-IDF làm mặc định của hệ thống. Bật bản lai khi tập kiểm thử tin thật cho thấy nhiều cách diễn đạt mà TF-IDF chưa gặp, và AP trên tin thật tăng rõ.
+
 ### Khi nào nên dùng
 
-- **SetFit** khi mới gán tay được ít tin thật cho 9 nhóm (vài chục mỗi nhóm): phần học tương phản chỉ cần mẫu nhỏ. Với tiếng Việt nên dùng thân `bkai-foundation-models/vietnamese-bi-encoder` như trong notebook.
+- **SetFit lai với TF-IDF** khi tin thật có nhiều cách diễn đạt mới, hoặc khi mới gán tay được ít tin cho 9 nhóm. Luôn dùng thân tiếng Việt (bkai) và giữ TF-IDF trong vector ghép; không dùng embedding đơn.
 - **PhoBERT** khi có vài nghìn tin thật đã gán nhãn trở lên, và cần hiểu cách diễn đạt mới mà TF-IDF chưa gặp.
 - Giữ TF-IDF làm mốc so sánh. Chỉ đổi khi AP trên **tin thật** của tập kiểm thử tăng rõ.
 
