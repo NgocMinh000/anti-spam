@@ -7,6 +7,7 @@ probabilities, so the behaviour features, LightGBM stack, calibration and alerts
 Install the optional group first: ``uv sync --group neural`` (CPU) or ``pip install`` in Colab.
 A fitted model carries its weights inside the pickle, so ``model.joblib`` loads offline.
 """
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from functools import partial
 import io
@@ -17,11 +18,12 @@ import tempfile
 import warnings
 
 import numpy as np
+from scipy import sparse
 from sklearn.linear_model import LogisticRegression
 from sklearn.multiclass import OneVsRestClassifier
 
 from .categories import CODES
-from .text import fit_text, indicator
+from .text import fit_text, indicator, make_vectorizer
 
 SETFIT_BODY = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 PHOBERT = "vinai/phobert-base-v2"
@@ -100,16 +102,36 @@ def _targets(is_spam, categories):
     return Y
 
 
-def _heads(E, is_spam, categories):
-    spam = LogisticRegression(max_iter=1000, C=1.0, random_state=42).fit(E, is_spam)
+def _heads(E, is_spam, categories, C=1.0):
+    spam = LogisticRegression(max_iter=2000, alpha=1 / C, random_state=42).fit(E, is_spam)
     has = [i for i, c in enumerate(categories) if c]
     if not has:
         raise ValueError("Không có tin nào có nhóm vi phạm để học.")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
-        groups = OneVsRestClassifier(LogisticRegression(max_iter=1000, random_state=42), n_jobs=1)
+        groups = OneVsRestClassifier(LogisticRegression(max_iter=2000, alpha=1 / C, random_state=42), n_jobs=1)
         groups.fit(E[has], indicator([categories[i] for i in has]))
     return spam, groups
+
+
+class EmbeddingCache:
+    """Bounded text -> embedding memo. Floods and replays repeat the same texts many times."""
+
+    def __init__(self, limit=200_000):
+        self.limit, self.items = limit, OrderedDict()
+
+    def get_many(self, encode, texts):
+        missing = [t for t in dict.fromkeys(texts) if t not in self.items]
+        if missing:
+            for t, e in zip(missing, encode(missing)):
+                self.items[t] = e
+            while len(self.items) > self.limit:
+                self.items.popitem(last=False)
+        return np.stack([self.items[t] for t in texts]) if texts else None
+
+
+# Frozen (untuned) bodies give the same embedding in every fold: share one cache per body.
+_FROZEN = {}
 
 
 # --------------------------------------------------------------------------- SetFit
@@ -117,34 +139,59 @@ def _heads(E, is_spam, categories):
 
 @dataclass
 class SetFitText:
-    """Contrastively tuned sentence-transformer body with logistic heads on its embeddings."""
+    """Contrastively tuned sentence-transformer body with logistic heads on its embeddings.
+
+    With a TF-IDF vectorizer (hybrid), the heads read [TF-IDF | weight x embedding].
+    """
     body: object
     spam: LogisticRegression
     groups: OneVsRestClassifier
     segmented: bool
     batch_size: int = 64
     info: dict = field(default_factory=dict)
+    vectorizer: object = None
+    embed_weight: float = 1.0
+    cache: EmbeddingCache = field(default=None, repr=False)
+
+    def _encode(self, texts):
+        order = np.argsort([len(t) for t in texts], kind="stable")
+        sorted_texts = [texts[i] for i in order]
+        if self.segmented:
+            sorted_texts = segment(sorted_texts)
+        E = self.body.encode(sorted_texts, batch_size=self.batch_size, normalize_embeddings=True,
+                             convert_to_numpy=True, show_progress_bar=False).astype(np.float32)
+        out = np.empty_like(E)
+        out[order] = E
+        return out
 
     def embed(self, texts):
-        distinct, back = _unique(texts)
-        if self.segmented:
-            distinct = segment(distinct)
-        E = self.body.encode(distinct, batch_size=self.batch_size, normalize_embeddings=True,
-                             convert_to_numpy=True, show_progress_bar=False)
-        return E[back]
+        if self.cache is None:
+            self.cache = EmbeddingCache()
+        return self.cache.get_many(self._encode, [str(t) for t in texts])
+
+    def features(self, texts, E=None):
+        E = self.embed(texts) if E is None else E
+        if self.vectorizer is None:
+            return E
+        return sparse.hstack([self.vectorizer.transform(texts),
+                              sparse.csr_matrix(E * self.embed_weight)], format="csr")
 
     def transform(self, texts):
-        E = self.embed(texts)
-        return self.spam.decision_function(E), self.groups.predict_proba(E)
+        X = self.features(list(texts))
+        return self.spam.decision_function(X), self.groups.predict_proba(X)
 
     def __getstate__(self):
         state = dict(self.__dict__)
         state["body"] = _pack(self.body.save)
+        state["cache"] = None
         return state
 
     def __setstate__(self, state):
         from sentence_transformers import SentenceTransformer
         state["body"] = _unpack(state["body"], lambda d: SentenceTransformer(d, device=_device(None)))
+        state.setdefault("vectorizer", None)
+        state.setdefault("embed_weight", 1.0)
+        state["cache"] = None
         self.__dict__.update(state)
 
 
@@ -164,11 +211,13 @@ def _few_shot(Y, per_label, rng):
 
 def fit_setfit(texts, is_spam, categories, body=SETFIT_BODY, samples_per_label=48,
                num_iterations=10, epochs=1, batch_size=32, learning_rate=2e-5, max_length=128,
-               segmented=None, device=None, seed=42):
+               segmented=None, head_c=1.0, hybrid=False, embed_weight=1.0, device=None, seed=42):
     """SetFit (Tunstall et al., 2022): contrastive fine-tuning on a balanced few-shot sample.
 
     Pairs share a label when two reports are both spam or share a violation group, which keeps
     one body for both tasks. Heads are then fitted on embeddings of every training row.
+    num_iterations=0 skips the tuning (frozen body). hybrid=True adds the TF-IDF features
+    to the heads' input. head_c is the inverse regularisation of both logistic heads.
     """
     from datasets import Dataset
     from sentence_transformers import SentenceTransformer
@@ -177,28 +226,41 @@ def fit_setfit(texts, is_spam, categories, body=SETFIT_BODY, samples_per_label=4
     _seed(seed)
     segmented = _needs_segmentation(body) if segmented is None else segmented
     device = _device(device)
-    texts = list(texts)
+    texts = [str(t) for t in texts]
     Y = _targets(is_spam, categories)
-    picked = _few_shot(Y, samples_per_label, np.random.default_rng(seed))
-    sample = [texts[i] for i in picked]
-    if segmented:
-        sample = segment(sample)
-    model = SetFitModel(model_body=SentenceTransformer(body, device=device),
-                        multi_target_strategy="one-vs-rest")
-    model.model_body.max_seq_length = max_length
-    args = TrainingArguments(batch_size=batch_size, num_epochs=epochs, num_iterations=num_iterations,
-                             body_learning_rate=learning_rate, max_length=max_length, seed=seed,
-                             report_to="none", save_strategy="no", show_progress_bar=False,
-                             use_amp=device == "cuda")
-    dataset = Dataset.from_dict({"text": sample, "label": Y[picked].tolist()})
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        trainer = Trainer(model=model, args=args, train_dataset=dataset)
-        trainer.train_embeddings(sample, Y[picked].tolist(), args=args)
-    text = SetFitText(model.model_body, None, None, segmented,
-                      info=dict(backend="setfit", body=body, few_shot_n=len(picked),
-                                num_iterations=num_iterations, epochs=epochs, device=device))
-    text.spam, text.groups = _heads(text.embed(texts), is_spam, categories)
+    picked = []
+    key = (body, segmented, max_length, device)
+    if num_iterations:
+        model = SetFitModel(model_body=SentenceTransformer(body, device=device),
+                            multi_target_strategy="one-vs-rest")
+        model.model_body.max_seq_length = max_length
+        picked = _few_shot(Y, samples_per_label, np.random.default_rng(seed))
+        sample = [texts[i] for i in picked]
+        if segmented:
+            sample = segment(sample)
+        args = TrainingArguments(batch_size=batch_size, num_epochs=epochs, num_iterations=num_iterations,
+                                 body_learning_rate=learning_rate, max_length=max_length, seed=seed,
+                                 report_to="none", save_strategy="no", show_progress_bar=False,
+                                 use_amp=device == "cuda")
+        dataset = Dataset.from_dict({"text": sample, "label": Y[picked].tolist()})
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            trainer = Trainer(model=model, args=args, train_dataset=dataset)
+            trainer.train_embeddings(sample, Y[picked].tolist(), args=args)
+        encoder, cache = model.model_body, EmbeddingCache()
+    else:
+        if key not in _FROZEN:
+            encoder = SentenceTransformer(body, device=device)
+            encoder.max_seq_length = max_length
+            _FROZEN[key] = (encoder, EmbeddingCache(limit=1_000_000))
+        encoder, cache = _FROZEN[key]
+    text = SetFitText(encoder, None, None, segmented, cache=cache,
+                      vectorizer=make_vectorizer().fit(texts) if hybrid else None,
+                      embed_weight=embed_weight,
+                      info=dict(backend="setfit", body=body, few_shot_n=len(picked), tuned=bool(num_iterations),
+                                num_iterations=num_iterations, epochs=epochs, head_c=head_c,
+                                hybrid=hybrid, device=device))
+    text.spam, text.groups = _heads(text.features(texts), is_spam, categories, C=head_c)
     return text
 
 

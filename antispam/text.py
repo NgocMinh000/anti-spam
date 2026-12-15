@@ -32,14 +32,19 @@ class TextModel:
         return self.spam.decision_function(X), self.groups.predict_proba(X)
 
 
-def fit_text(texts, is_spam, categories):
-    """Fit on past rows only. Groups are learned from rows that have a category."""
-    vectorizer = FeatureUnion([
+def make_vectorizer():
+    """Character 3-5 and word 1-2 TF-IDF, shared by the spam and group heads."""
+    return FeatureUnion([
         ("char", TfidfVectorizer(analyzer="char", ngram_range=(3, 5), min_df=2,
                                  max_features=120_000, sublinear_tf=True, dtype=np.float32)),
         ("word", TfidfVectorizer(ngram_range=(1, 2), token_pattern=r"(?u)\b\w+\b",
                                  min_df=2, max_features=80_000, sublinear_tf=True, dtype=np.float32)),
     ], n_jobs=1)
+
+
+def fit_text(texts, is_spam, categories):
+    """Fit on past rows only. Groups are learned from rows that have a category."""
+    vectorizer = make_vectorizer()
     X = vectorizer.fit_transform(texts)
     spam = LogisticRegression(max_iter=400, random_state=42).fit(X, is_spam)
     has = [i for i, c in enumerate(categories) if c]

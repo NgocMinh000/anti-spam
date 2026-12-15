@@ -8,8 +8,8 @@ import unittest
 
 import numpy as np
 
-from antispam.neural import _targets, _unique, backend, parse_options
-from antispam.text import fit_text
+from antispam.neural import EmbeddingCache, SetFitText, _heads, _targets, _unique, backend, parse_options
+from antispam.text import fit_text, make_vectorizer
 from antispam.training import train
 from tests.fixtures import v9_sample
 
@@ -47,6 +47,50 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(Y.tolist(), [[0, 0, 0, 1, 0, 0, 0, 1, 0, 0],
                                       [1] + [0] * 9,
                                       [0] * 10])
+
+
+class FakeBody:
+    """Deterministic stand-in for a sentence-transformer: counts what it encodes."""
+
+    def __init__(self):
+        self.encoded = 0
+
+    def encode(self, texts, **_):
+        self.encoded += len(texts)
+        E = np.array([[len(t), t.count("a"), t.count(" "), 1.0] for t in texts], dtype=np.float32)
+        return E / np.linalg.norm(E, axis=1, keepdims=True)
+
+
+class SetFitTextTests(unittest.TestCase):
+    def test_cache_encodes_each_text_once(self):
+        cache = EmbeddingCache(limit=3)
+        calls = []
+
+        def encode(texts):
+            calls.append(list(texts))
+            return np.eye(4, dtype=np.float32)[[len(t) % 4 for t in texts]]
+
+        first = cache.get_many(encode, ["a", "bb", "a"])
+        cache.get_many(encode, ["bb", "ccc"])
+        self.assertEqual(calls, [["a", "bb"], ["ccc"]])
+        np.testing.assert_array_equal(first[0], first[2])
+        cache.get_many(encode, ["dddd"])
+        self.assertNotIn("a", cache.items)  # oldest evicted past the limit
+
+    def test_embedding_and_hybrid_heads(self):
+        rows = v9_sample()[0][:400]
+        texts = [r["text"] for r in rows]
+        y = [r["is_spam"] for r in rows]
+        cats = [r["categories"] for r in rows]
+        for hybrid in (False, True):
+            body = FakeBody()
+            model = SetFitText(body, None, None, False,
+                               vectorizer=make_vectorizer().fit(texts) if hybrid else None)
+            model.spam, model.groups = _heads(model.features(texts), y, cats, C=10)
+            margins, groups = model.transform(texts[:50] + texts[:50])
+            self.assertEqual((margins.shape, groups.shape), ((100,), (100, 9)))
+            np.testing.assert_allclose(margins[:50], margins[50:])
+            self.assertEqual(body.encoded, len(set(texts)))  # the 100 scored texts were cached
 
 
 class PluggableTrainingTests(unittest.TestCase):
