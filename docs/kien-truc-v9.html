@@ -18,6 +18,7 @@ h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.0
 h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
 h2{font-size:clamp(28px,3.4vw,40px);max-width:28ch}
 h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 6px}
+h4.sub{font:600 14px/1.3 Inter,sans-serif;margin:18px 0 2px;color:var(--ink,#fff);letter-spacing:.01em}
 p{margin:0 0 12px;max-width:70ch;color:var(--soft)}
 .lead{font-size:17px}
 small,.note{font-size:13px;color:var(--mute)}
@@ -388,7 +389,7 @@ const M = {
   },
   minilm: {
     enc: true, name: 'paraphrase-multilingual-MiniLM-L12-v2', type: 'BERT', tok: 'SentencePiece (XLM-R)', vocab: '250.037', seg: false, d: 384, L: 12, H: 12, F: 1536, len: 128, params: '≈ 118 triệu (96 triệu là bảng embedding)',
-    cap: 'SetFit với thân MiniLM đa ngữ: 12 khối transformer 384 chiều, trung bình có mặt nạ, chuẩn L2, rồi hai đầu logistic. Thân được tinh chỉnh tương phản trước.',
+    cap: 'SetFit với thân MiniLM đa ngữ: 12 khối transformer 384 chiều, trung bình có mặt nạ, chuẩn L2, rồi hai đầu logistic. Thân có thể tinh chỉnh tương phản trước; trên CPU việc này chỉ thêm 3,7 điểm ở cách viết chưa gặp.',
     speed: '≈ 103 tin/giây khi mã hóa trên 4 lõi CPU; ≈ 41 ms/tin cả hệ thống'
   },
   bkai: {
@@ -397,9 +398,9 @@ const M = {
     speed: '≈ 48 tin/giây khi mã hóa trên 4 lõi CPU'
   },
   hybrid: {
-    enc: true, hybrid: true, name: 'MiniLM hoặc bkai + TF-IDF', type: 'Ghép thưa + đặc', tok: 'SentencePiece / BPE', vocab: '250.037 / 64.001', seg: false, d: 384, L: 12, H: 12, F: 1536, len: 128, params: '≈ 118 triệu + 0,9 triệu',
-    cap: 'Bản lai: hai đầu logistic đọc vector ghép [TF-IDF 89.138 chiều | embedding 384 chiều]. TF-IDF giữ chi tiết chữ, embedding giữ nghĩa; trên tập kiểm định đây là bản tốt nhất (xem Kết quả).',
-    speed: 'Như MiniLM; phần TF-IDF thêm < 1 ms'
+    enc: true, hybrid: true, name: 'bkai + TF-IDF (mặc định của --text setfit)', type: 'Ghép thưa + đặc', tok: 'BPE tiếng Việt', vocab: '64.001', seg: true, d: 768, L: 12, H: 12, F: 3072, len: 128, params: '≈ 135 triệu (đóng băng) + 0,9 triệu',
+    cap: 'Bản lai: hai đầu logistic đọc vector ghép [TF-IDF 89.138 chiều | embedding bkai 768 chiều]. Thân đóng băng nên chạy được trên CPU. TF-IDF giữ chi tiết chữ và tin không dấu, embedding giữ nghĩa. Trên tập kiểm thử bản này có AP văn bản cao nhất và hơn TF-IDF 2–4 điểm ở cách diễn đạt chưa gặp.',
+    speed: '≈ 20–45 ms cho mỗi văn bản mới trên CPU; văn bản trùng lấy từ bộ nhớ đệm'
   },
   phobert: {
     enc: true, ft: true, name: 'vinai/phobert-base-v2', type: 'RoBERTa', tok: 'BPE tiếng Việt', vocab: '64.001', seg: true, d: 768, L: 12, H: 12, F: 3072, len: 96, params: '≈ 135 triệu + 7.690 ở đầu ra',
@@ -407,6 +408,7 @@ const M = {
     speed: 'Cần GPU để học; ≈ 85–106 ms/tin trên CPU khi chấm'
   }
 };
+const hdim = m => (89138 + ((m && m.d) || 384)).toLocaleString('de-DE');
 function drawTfidf(m, hybrid) {
   let s = DEFS;
   const sample = 'quan bar ngach 157/18 on ao ca dem';
@@ -422,10 +424,10 @@ function drawTfidf(m, hybrid) {
   s += edge([[210, 240], [230, 240], [230, 150], [246, 150]]);
   s += edge([[210, 280], [230, 280], [230, 400], [246, 400]]);
   const cx = hybrid ? 620 : 640;
-  s += `<rect x="${cx}" y="170" width="${hybrid ? 120 : 140}" height="180" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${cx + 14}" y="196" fill="${C.ink}" font-size="15" font-weight="600">Ghép</text><text x="${cx + 14}" y="220" fill="${C.soft}" font-size="13">[x₁ | x₂]</text><text x="${cx + 14}" y="244" fill="${C.soft}" font-size="13">89.138 chiều</text><text x="${cx + 14}" y="268" fill="${C.soft}" font-size="13">≈ 150 khác 0</text>${hybrid ? `<text x="${cx + 14}" y="300" fill="${C.rose}" font-size="13">+ e (384)</text><text x="${cx + 14}" y="320" fill="${C.rose}" font-size="13">= 89.522</text>` : ''}`;
+  s += `<rect x="${cx}" y="170" width="${hybrid ? 120 : 140}" height="180" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${cx + 14}" y="196" fill="${C.ink}" font-size="15" font-weight="600">Ghép</text><text x="${cx + 14}" y="220" fill="${C.soft}" font-size="13">[x₁ | x₂]</text><text x="${cx + 14}" y="244" fill="${C.soft}" font-size="13">89.138 chiều</text><text x="${cx + 14}" y="268" fill="${C.soft}" font-size="13">≈ 150 khác 0</text>${hybrid ? `<text x="${cx + 14}" y="300" fill="${C.rose}" font-size="13">+ e (${m.d || 384})</text><text x="${cx + 14}" y="320" fill="${C.rose}" font-size="13">= ${hdim(m)}</text>` : ''}`;
   s += edge([[550, 150], [590, 150], [590, 220], [cx - 4, 220]]);
   s += edge([[550, 400], [590, 400], [590, 300], [cx - 4, 300]]);
-  return s + heads(cx + (hybrid ? 120 : 140), 260, hybrid ? '89.522' : '89.138', false);
+  return s + heads(cx + (hybrid ? 120 : 140), 260, hybrid ? hdim(m) : '89.138', false);
 }
 function heads(x0, y0, dim, ft) {
   let s = '';
@@ -486,7 +488,7 @@ function drawEncoder(m) {
     s += `<rect x="${hx}" y="150" width="190" height="140" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${hx + 14}" y="176" fill="${C.ink}" font-size="15" font-weight="600">Linear ${d} → 10</text><text x="${hx + 14}" y="200" fill="${C.soft}" font-size="12">z₀: logit rác (BCE)</text><text x="${hx + 14}" y="220" fill="${C.soft}" font-size="12">z₁…₉: sigmoid nhóm</text><text x="${hx + 14}" y="240" fill="${C.soft}" font-size="12">BCE có mặt nạ</text><text x="${hx + 14}" y="268" fill="${C.mute}" font-size="12">bias khởi tạo theo tỷ lệ nhãn</text>`;
     s += edge([[px + 130, 220], [hx - 4, 220]], '', {hot: true});
   } else {
-    const hd = m.hybrid ? '89.522' : String(d);
+    const hd = m.hybrid ? hdim(m) : String(d);
     s += `<rect x="${hx}" y="110" width="190" height="96" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${hx + 14}" y="136" fill="${C.ink}" font-size="15" font-weight="600">Đầu rác</text><text x="${hx + 14}" y="158" fill="${C.soft}" font-size="12">logistic ${hd} → 1</text><text x="${hx + 14}" y="178" fill="${C.rose}" font-size="12">text_margin</text>`;
     s += `<rect x="${hx}" y="300" width="190" height="110" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${hx + 14}" y="326" fill="${C.ink}" font-size="15" font-weight="600">9 đầu nhóm</text><text x="${hx + 14}" y="348" fill="${C.soft}" font-size="12">9 × logistic ${hd} → 1</text><text x="${hx + 14}" y="368" fill="${C.soft}" font-size="12">sigmoid, đa nhãn</text><text x="${hx + 14}" y="390" fill="${C.rose}" font-size="12">group_p1…p9</text>`;
     s += edge([[px + 130, 250], [1012, 250], [1012, 160], [hx - 4, 160]], '', {hot: true});
@@ -497,10 +499,10 @@ function drawEncoder(m) {
   return s;
 }
 function encoderSpec(m) {
-  return [['Thân', m.name], ['Kiến trúc', `${m.type}, ${m.L} khối, ẩn ${m.d}, ${m.H} đầu chú ý, FFN ${m.F}`], ['Token hóa', `${m.tok}, từ vựng ${m.vocab}${m.seg ? ', cần tách từ pyvi' : ''}`], ['Độ dài tối đa', `${m.len} token`], ['Lối ra thân', m.ft ? `vector ${m.d} chiều sau gộp trung bình` : `embedding ${m.d} chiều, chuẩn L2`], ['Đầu ra', m.ft ? 'Linear 768 → 10 (1 rác + 9 nhóm)' : (m.hybrid ? 'logistic trên [TF-IDF | embedding] 89.522 chiều' : `logistic ${m.d} → 1 và 9 × logistic ${m.d} → 1`)], ['Tham số', m.params], ['Tốc độ', m.speed]];
+  return [['Thân', m.name], ['Kiến trúc', `${m.type}, ${m.L} khối, ẩn ${m.d}, ${m.H} đầu chú ý, FFN ${m.F}`], ['Token hóa', `${m.tok}, từ vựng ${m.vocab}${m.seg ? ', cần tách từ pyvi' : ''}`], ['Độ dài tối đa', `${m.len} token`], ['Lối ra thân', m.ft ? `vector ${m.d} chiều sau gộp trung bình` : `embedding ${m.d} chiều, chuẩn L2`], ['Đầu ra', m.ft ? 'Linear 768 → 10 (1 rác + 9 nhóm)' : (m.hybrid ? `logistic trên [TF-IDF | embedding] ${hdim(m)} chiều` : `logistic ${m.d} → 1 và 9 × logistic ${m.d} → 1`)], ['Tham số', m.params], ['Tốc độ', m.speed]];
 }
 const TRAIN = {
-  setfit: [['Bước 1 · chọn mẫu', 'Từ các tin trước mốc, lấy tối đa 48 tin cho mỗi đích trong 10 đích (rác + 9 nhóm), thêm tin hợp lệ không nhóm làm mẫu âm.'], ['Bước 2 · ghép cặp', 'Cặp dương khi hai tin cùng là rác hoặc có chung ít nhất một nhóm; còn lại là cặp âm. 10 vòng ghép trên mẫu.'], ['Bước 3 · học tương phản', 'Hàm mất mát cosine: kéo cặp dương lại gần, đẩy cặp âm ra xa. AdamW, tốc độ 2·10⁻⁵, 1 epoch, batch 32, fp16 trên GPU.'], ['Bước 4 · đầu logistic', 'Mã hóa mọi tin trước mốc bằng thân đã học, rồi học đầu rác và 9 đầu nhóm. Độ mạnh điều chuẩn C chọn trên phần kiểm định.'], ['Đóng băng', 'num_iterations = 0 bỏ qua bước 1–3: dùng thân gốc, chỉ học đầu. Embedding được nhớ đệm, các lần học sau không phải mã hóa lại.']],
+  setfit: [['Bước 1 · chọn mẫu', 'Từ các tin trước mốc, lấy tối đa 48 tin cho mỗi đích trong 10 đích (rác + 9 nhóm), thêm tin hợp lệ không nhóm làm mẫu âm.'], ['Bước 2 · ghép cặp', 'Cặp dương khi hai tin cùng là rác hoặc có chung ít nhất một nhóm; còn lại là cặp âm. num_iterations vòng ghép trên mẫu (notebook GPU dùng 20, 64 tin mỗi đích).'], ['Bước 3 · học tương phản', 'Hàm mất mát cosine: kéo cặp dương lại gần, đẩy cặp âm ra xa. AdamW, tốc độ 2·10⁻⁵, 1 epoch, batch 32, fp16 trên GPU.'], ['Bước 4 · đầu logistic', 'Mã hóa mọi tin trước mốc bằng thân đã học, rồi học đầu rác và 9 đầu nhóm. Độ mạnh điều chuẩn C = 1, giá trị nghiên cứu chọn cho bản lai trên phần kiểm định.'], ['Đóng băng (mặc định)', 'num_iterations = 0 bỏ qua bước 1–3: dùng thân gốc, chỉ học đầu. Embedding được nhớ đệm, các lần học sau không phải mã hóa lại.']],
   phobert: [['Dữ liệu', 'Văn bản tách từ pyvi, cắt 96 token. Có thể chỉ học trên N tin gần nhất trước mốc.'], ['Mất mát', 'BCE cho logit rác trên mọi tin, cộng BCE trung bình 9 nhóm chỉ trên tin hợp lệ có nhóm.'], ['Tối ưu', 'AdamW, thân 3·10⁻⁵, đầu 10⁻³, khởi động 10% rồi giảm tuyến tính, cắt gradient 1, fp16 trên GPU, 2 epoch.'], ['Khởi tạo đầu', 'Độ lệch của mỗi đầu ra đặt bằng log-odds tỷ lệ nhãn, để những bước đầu học nội dung thay vì học tỷ lệ.'], ['Tình trạng', 'Tạm hoãn. Chạy thử nhỏ trên CPU cho thấy cần GPU; checkpoint gốc vinai cần đăng nhập Hugging Face.']]
 };
 function setMode(k) {
@@ -622,15 +624,18 @@ $('phases').innerHTML = [
 const AB = [['Kết hợp (đang chạy)', 99.2, 58, .997, true], ['Chỉ văn bản', 80.1, 93, .884], ['Bỏ người gửi', 99.2, 65, .997], ['Bỏ vị trí', 99.1, 82, .996], ['Bỏ văn bản trùng', 97.1, 7, .989], ['Bỏ điểm văn bản', 94.4, 150, .979], ['Bỏ giờ trong ngày', 98.4, 11, .993]];
 $('ablation').tBodies[0].innerHTML = AB.map(([n, r, f, ap, h]) => `<tr${h ? ' style="color:var(--rose)"' : ''}><td>${n}</td><td class="n">${String(r).replace('.', ',')}%</td><td class="n">${f}</td><td class="n">${ap.toFixed(3).replace('.', ',')}</td></tr>`).join('');
 $('types').innerHTML = [['Quảng cáo', 100], ['Vô nghĩa', 100], ['Báo đùa', 100], ['Xúc phạm', 100], ['Gửi hàng loạt', 98.2]].map(([n, v]) => `<div class="bar"><span>${n}</span><span><i class="${v < 100 ? 'hot' : ''}" style="width:${v}%"></i></span><em>${String(v).replace('.', ',')}%</em></div>`).join('') + '<p class="note" style="margin-top:6px">Gửi hàng loạt: 813/828 tin.</p>';
-window.P4 = window.P4 || null;
 function p4() {
-  const R = window.P4_ROWS;
-  if (!R) return;
-  $('p4').innerHTML = `<p class="note">${R.note}</p><div class="bars">${R.rows.map(([n, v, h]) => `<div class="bar" style="grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.6em"><span>${n}</span><span><i class="${h ? 'hot' : ''}" style="width:${(v - R.min) / (1 - R.min) * 100}%"></i></span><em>${v.toFixed(3).replace('.', ',')}</em></div>`).join('')}</div><p class="note" style="margin-top:8px">${R.foot}</p>`;
+  const pan = window.P4_PANELS, f = v => v.toFixed(3).replace('.', ',');
+  $('p4').innerHTML = pan.map(P => `<h4 class="sub">${P.title}</h4><p class="note">${P.note}</p><div class="bars">${P.rows.map(([n, v, h]) => `<div class="bar" style="grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.6em"><span>${n}</span><span><i class="${h ? 'hot' : ''}" style="width:${Math.max(0, (v - P.min) / (P.max - P.min) * 100)}%"></i></span><em>${P.pct ? (v * 100).toFixed(1).replace('.', ',') + '%' : f(v)}</em></div>`).join('')}</div>`).join('') +
+    `<table class="stack" style="margin-top:16px"><thead><tr><th>Toàn hệ thống, 20.000 tin</th><th>Bắt / nhầm / sót</th><th>AP</th><th>Model</th></tr></thead><tbody><tr><td>TF-IDF</td><td class="n">295 / 4 / 4</td><td class="n">0,994</td><td class="n">1,8 MB</td></tr><tr style="color:var(--rose)"><td>Lai TF-IDF + bkai</td><td class="n">296 / 12 / 3</td><td class="n">0,992</td><td class="n">483 MB</td></tr></tbody></table>` +
+    `<p class="note" style="margin-top:8px">Bản lai chưa bao giờ thua TF-IDF, và hơn 2–4 điểm ở cách viết chưa gặp. Embedding dùng riêng thì thua ở mọi phép đo, nhất là tin gõ không dấu: MiniLM chỉ đúng nhóm 40–51%, bkai 61%, TF-IDF 83%. Khi ghép với hành vi, hai bản gần như ngang nhau (AP 0,994 so với 0,992), vì dữ liệu mô phỏng đã gần chạm trần. TF-IDF vẫn là mặc định. Bản lai bkai là cấu hình mặc định của <code>--text setfit</code>.</p>`;
 }
-window.P4_ROWS = {note: 'Chất lượng văn bản thuần (chưa có hành vi), 20.000 tin, AP phát hiện rác trên tập kiểm định 70–80%. Trục bắt đầu từ 0,8.', min: .8,
-  rows: [['MiniLM đóng băng, C=10', .9077], ['MiniLM đóng băng, C=1', .9025], ['Lai TF-IDF + MiniLM, C=1', .9391, true], ['Lai TF-IDF + MiniLM, C=10', .9374, true]],
-  foot: 'Lai tốt hơn embedding đơn (+0,03 AP) và giữ accuracy nhóm 95% so với 81–88%. Kết quả so với TF-IDF và SetFit có tinh chỉnh trên tập kiểm thử đang được chạy; bản này sẽ được cập nhật.'};
+window.P4_PANELS = [
+  {title: 'Phát hiện rác bằng văn bản thuần', note: 'AP trên 4.001 tin cuối dòng tin (20%), C chọn trên phần 70–80%. Trục từ 0,75 đến 0,86.', min: .75, max: .86,
+   rows: [['TF-IDF', .8379], ['MiniLM đóng băng', .7858], ['MiniLM SetFit tinh chỉnh', .7820], ['bkai đóng băng', .8154], ['Lai TF-IDF + MiniLM', .8364, true], ['Lai TF-IDF + MiniLM SetFit', .8408, true], ['Lai TF-IDF + bkai', .8494, true]]},
+  {title: 'Đúng nhóm với cách diễn đạt chưa gặp', note: 'Giấu 1/3 cách mô tả hành vi của mỗi nhóm khỏi tập học, đo trên 1.556 tin viết theo cách đã giấu (C = 10). Trục từ 60% đến 92%.', min: .6, max: .92, pct: true,
+   rows: [['TF-IDF', .8605], ['MiniLM đóng băng', .6947], ['MiniLM SetFit tinh chỉnh', .7314], ['bkai đóng băng', .8053], ['Lai TF-IDF + MiniLM', .8850, true], ['Lai TF-IDF + MiniLM SetFit', .8933, true], ['Lai TF-IDF + bkai', .8972, true]]}
+];
 p4();
 
 /* ---------- risks ---------- */
@@ -641,7 +646,7 @@ $('risks').innerHTML = [
   ['Tags', 'Nhãn nhóm chính giữa hai vi phạm', 'Nhầm "Tiếng ồn" với "Quá giờ" chiếm phần lớn lỗi nhóm, đều ở tin nêu cả hai. Quy tắc chọn nhóm chính trong hướng dẫn gán nhãn quyết định con số này nhiều hơn mô hình.'],
   ['BellRing', 'Ngưỡng cảnh báo và trần báo nhầm là giá trị khởi đầu', 'Chọn theo dữ liệu mô phỏng. Cần đặt lại theo năng lực duyệt của cán bộ và tần suất gửi thật.'],
   ['Database', 'Kho hành vi trong bộ nhớ một tiến trình', 'Giữ 24 giờ, tối đa 200.000 tin. Chạy nhiều máy cần bản Redis; mất tiến trình thì phải phát lại lịch sử bằng --history.'],
-  ['Cpu', 'Chi phí của SetFit và PhoBERT', 'Chấm một tin mất 41–106 ms trên CPU so với 3 ms của TF-IDF, và model nặng 0,5 GB so với 3,5 MB. Chỉ đáng đổi khi AP trên tin thật tăng rõ.']
+  ['Cpu', 'Chi phí của SetFit và PhoBERT', 'Bản lai bkai mất thêm 20–45 ms để mã hóa mỗi văn bản mới trên CPU, và model nặng 483 MB so với 1,8 MB (đo trên 20.000 tin). Trên dữ liệu mô phỏng nó không tăng AP toàn hệ thống. Chỉ đáng đổi khi tin thật có nhiều cách diễn đạt mới và AP tăng rõ.']
 ].map(([i, t, d]) => `<div class="risk">${ico(i)}<p><b>${t}.</b> ${d}</p></div>`).join('');
 }
 </script>
