@@ -1,7 +1,7 @@
 [project]
 name = "tin-bao-anti-spam"
 version = "0.1.0"
-description = "Phân loại tin báo tiếng Việt trên CPU"
+description = "Lọc tin rác, hồ sơ người gửi và 9 nhóm vi phạm cho tin báo tiếng Việt trên CPU"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "scikit-learn==1.10.0",

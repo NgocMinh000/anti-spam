@@ -1,6 +1,8 @@
 # Kế hoạch V9 · Lọc tin rác, hồ sơ hành vi người gửi và phân loại 9 nhóm vi phạm
 
-Bản kế hoạch trên nhánh `multi-labels`, lập từ commit `ea785be`. Chưa có mã nào được viết theo kế hoạch này.
+Bản kế hoạch trên nhánh `multi-labels`, lập từ commit `ea785be`.
+
+**Trạng thái:** đã làm P0, P1, P2, P3, P5 và phần đánh giá trên dữ liệu mô phỏng của P6. Chưa làm P4 (transformer), kho Redis, trang xem mới. Khi chưa có câu trả lời cho mục 8, mã đi theo các giả định: chưa có tin thật; tin ngoài 9 nhóm chưa đưa vào dữ liệu; có nhóm chính và nhóm phụ; cửa sổ gồm các tin trước có `t − w ≤ ts ≤ t`, có thêm cửa sổ 1 phút; "bị nghi rác" là quyết định của hệ thống; trần báo nhầm 1%; chỉ CPU; bỏ cờ khẩn cấp.
 
 ## Tóm tắt
 

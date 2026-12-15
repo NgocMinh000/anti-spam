@@ -49,9 +49,9 @@ class EvaluationTests(unittest.TestCase):
     def test_slices_are_relative_to_training(self):
         train = [{"userid": "a", "text": "one"}]
         test = [
-            {"userid": "b", "text": "one", "label": 0},
-            {"userid": "b", "text": "two", "label": 1},
-            {"userid": "a", "text": "three", "label": 1},
+            {"userid": "b", "text": "one", "is_spam": 0},
+            {"userid": "b", "text": "two", "is_spam": 1},
+            {"userid": "a", "text": "three", "is_spam": 1},
         ]
         scores = subgroup_metrics(train, test, [0.8, 0.9, 0.1], 0.5)
         self.assertEqual(scores["unseen_user"]["fp"], 1)

@@ -78,7 +78,7 @@ def metrics(y, p, threshold) -> dict:
     }
 
 
-def subgroup_metrics(train_rows, test_rows, p, threshold) -> dict:
+def subgroup_metrics(train_rows, test_rows, p, threshold, label="is_spam") -> dict:
     """Evaluate overlapping slices relative to a fixed reference set.
 
     Inputs are normalized row dictionaries. 'Unseen' refers to exact text or
@@ -90,11 +90,63 @@ def subgroup_metrics(train_rows, test_rows, p, threshold) -> dict:
         users.add(row["userid"])
         texts.add(row["text"])
     test_rows = list(test_rows)
-    y, p = _arrays([r["label"] for r in test_rows], p)
+    y, p = _arrays([r[label] for r in test_rows], p)
     new_user = np.array([r["userid"] not in users for r in test_rows], dtype=bool)
     new_text = np.array([r["text"] not in texts for r in test_rows], dtype=bool)
     return {
         "unseen_user": metrics(y[new_user], p[new_user], threshold),
         "unseen_text": metrics(y[new_text], p[new_text], threshold),
         "unseen_both": metrics(y[new_user & new_text], p[new_user & new_text], threshold),
+    }
+
+
+def choose_group_confidence(primary, probs, target=0.9, minimum=20) -> float:
+    """Lowest top score whose higher-scoring rows reach the target top-1 accuracy.
+
+    primary holds category codes as column indices. Without a feasible prefix of
+    at least `minimum` rows, every prediction is marked low confidence.
+    """
+    probs = np.asarray(probs, dtype=float)
+    primary = np.asarray(primary)
+    if not len(primary):
+        return NO_ALERTS
+    top = probs.max(1)
+    order = np.argsort(-top, kind="stable")
+    hit = (probs.argmax(1) == primary)[order]
+    acc = np.cumsum(hit) / np.arange(1, len(hit) + 1)
+    ok = np.flatnonzero((acc >= target) & (np.arange(1, len(hit) + 1) >= minimum))
+    return float(top[order][ok[-1]]) if len(ok) else NO_ALERTS
+
+
+def group_metrics(sets, probs, confidence, extra=0.5) -> dict:
+    """Quality of the nine-group head. sets are tuples of column indices, primary first."""
+    from sklearn.metrics import confusion_matrix, f1_score
+
+    probs = np.asarray(probs, dtype=float)
+    k = probs.shape[1]
+    if not len(sets):
+        return {"n": 0}
+    primary = np.array([s[0] for s in sets])
+    pred = probs.argmax(1)
+    top2 = np.argsort(-probs, 1)[:, :2]
+    high = probs.max(1) >= confidence
+    truth = np.zeros_like(probs, dtype=bool)
+    for i, s in enumerate(sets):
+        truth[i, list(s)] = True
+    chosen = probs >= extra
+    chosen[np.arange(len(pred)), pred] = True
+    tp = int((truth & chosen).sum())
+    labels = list(range(k))
+    return {
+        "n": len(sets),
+        "accuracy": float((pred == primary).mean()),
+        "accuracy_in_label_set": float(truth[np.arange(len(pred)), pred].mean()),
+        "top2_accuracy": float((top2 == primary[:, None]).any(1).mean()),
+        "macro_f1": float(f1_score(primary, pred, labels=labels, average="macro", zero_division=0)),
+        "f1_per_group": [float(v) for v in f1_score(primary, pred, labels=labels, average=None, zero_division=0)],
+        "high_confidence_share": float(high.mean()),
+        "high_confidence_accuracy": float((pred == primary)[high].mean()) if high.any() else None,
+        "set_precision": tp / int(chosen.sum()),
+        "set_recall": tp / int(truth.sum()),
+        "confusion": confusion_matrix(primary, pred, labels=labels).tolist(),
     }

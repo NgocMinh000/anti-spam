@@ -1,29 +1,18 @@
-"""Two-stage CPU model. Public scoring input is a sorted list of parsed rows."""
+"""Fusion model and incremental scoring. Inputs are parsed rows in arrival order."""
 from dataclasses import dataclass
-from itertools import groupby
-import re
-import unicodedata
+from math import cos, pi, sin
 
 import lightgbm as lgb
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.pipeline import FeatureUnion, make_pipeline
 from sklearn.linear_model import LogisticRegression
 
-from .context import Context
+from .alerts import alert
+from .behavior import BehaviorStore, sender_profile
+from .categories import CODES, FALLBACK, NAMES
+from .text import TextModel
 
-
-def fit_text(texts, labels):
-    # A zero score for an unseen vocabulary is handled by the learned intercept.
-    union = FeatureUnion([
-        ("char", TfidfVectorizer(analyzer="char", ngram_range=(3, 5), min_df=2,
-                                 max_features=120_000, sublinear_tf=True, dtype=np.float32)),
-        ("word", TfidfVectorizer(ngram_range=(1, 2), token_pattern=r"(?u)\b\w+\b",
-                                 min_df=2, max_features=80_000, sublinear_tf=True,
-                                 dtype=np.float32)),
-    ], n_jobs=1)
-    return make_pipeline(union, LogisticRegression(max_iter=300, random_state=42)).fit(
-        texts, labels)
+TEXT_FEATURES = ("text_margin", *(f"group_p{c}" for c in CODES), "group_max",
+                 "length", "char_diversity", "digit_ratio", "sin_hour", "cos_hour")
 
 
 def fit_tree(X, y, names):
@@ -39,122 +28,120 @@ def tree_scores(tree, X):
     return tree.predict(X, raw_score=True, num_threads=1)
 
 
-def feature_row(row, margin, ctx):
+def text_features(row, margin, groups):
     s = row["text"]
-    return {"text_margin": float(margin), "length": len(s),
-            "char_diversity": len(set(s)) / max(len(s), 1), **ctx.features(row)}
+    angle = 2 * pi * ((row["timestamp"] + 25_200) % 86_400) / 86_400  # Vietnam local time
+    values = [float(margin), *map(float, groups), float(max(groups)), len(s),
+              len(set(s)) / max(len(s), 1), sum(c.isdigit() for c in s) / max(len(s), 1),
+              sin(angle), cos(angle)]
+    return dict(zip(TEXT_FEATURES, values))
 
 
-def signals(rows, margins, ctx):
-    """Never insert any member of a timestamp group until the group is scored."""
-    if len(rows) != len(margins):
-        raise ValueError("Thiếu điểm văn bản.")
-    last = None
-    for ts, batch in groupby(zip(rows, margins), key=lambda pair: pair[0]["timestamp"]):
-        if last is not None and ts < last:
-            raise ValueError("Dữ liệu phải được sắp xếp theo thời gian.")
-        group = list(batch)
-        for row, margin in group:
-            yield feature_row(row, margin, ctx)
-        for row, _ in group:
-            ctx.add(row)
-        last = ts
-
-
-def matrix(rows, margins, ctx):
-    it = signals(rows, margins, ctx)
-    first = next(it)
-    names = tuple(first)
-    X = np.empty((len(rows), len(names)), dtype=np.float32)
-    X[0] = list(first.values())
-    for i, d in enumerate(it, 1):
-        if tuple(d) != names:
+def build_matrix(rows, margins, groups, store):
+    """Observe rows in order. Return names, X, events and each sender's earlier events."""
+    X, events, pasts, names = None, [], [], None
+    for i, row in enumerate(rows):
+        behaviour, event, past = store.observe(row, margins[i] > 0)
+        f = text_features(row, margins[i], groups[i]) | behaviour
+        if names is None:
+            names = tuple(f)
+            X = np.empty((len(rows), len(names)), dtype=np.float32)
+        elif tuple(f) != names:
             raise ValueError("Lược đồ đặc trưng không nhất quán.")
-        X[i] = list(d.values())
-    return names, X
-
-
-# Operational cue only. Independent of training labels and probability.
-_URGENT = re.compile(r"\b(cuu (toi|voi|nguoi|em|giup)|cap cuu|khan cap|chay (nha|lon|no|rung)|"
-                     r"(dang|bi|co dam) chay|hoa hoan|duoi nuoc|mac ket|bat tinh|"
-                     r"nguy hiem tinh mang|tai nan|co nguoi bi thuong|sap nha)\b")
-
-
-def urgency_hint(text):
-    s = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
-    return bool(_URGENT.search("".join(c for c in s if not unicodedata.combining(c))))
+        X[i] = list(f.values())
+        events.append(event)
+        pasts.append(past)
+    return names, X, events, pasts
 
 
 @dataclass
 class Model:
-    text: object
+    text: TextModel
     tree: lgb.Booster
     sigmoid: LogisticRegression
     names: tuple
     threshold: float
     review_threshold: float
+    group_confidence: float
+    group_extra_threshold: float
     kind: str
 
     def score(self, rows, history=(), explain=False):
-        """Causal batch scoring. History is optional and must strictly precede input."""
-        return Session(self, history).score(rows, explain)
+        """Batch scoring. History is replayed through the model before the batch."""
+        session = Session(self, history)
+        return session.score(rows, explain)
+
+
+def group_output(probs, confidence, extra):
+    order = np.argsort(-probs, kind="stable")
+    best = int(order[0])
+    code = CODES[best]
+    high = probs[best] >= confidence
+    main = {"code": code, "name": NAMES[code], "score": float(probs[best]),
+            "confidence": "HIGH" if high else "LOW"}
+    if not high and code != FALLBACK:
+        main["fallback"] = {"code": FALLBACK, "name": NAMES[FALLBACK]}
+    secondary = [{"code": CODES[j], "name": NAMES[CODES[j]], "score": float(probs[j])}
+                 for j in order[1:] if probs[j] >= extra]
+    return main, secondary
 
 
 class Session:
-    """In-memory incremental inference. Hold the last second out across calls."""
+    """Keeps the behaviour store between calls. Reports must arrive in time order."""
+
     def __init__(self, model, history=()):
         self.model = model
-        self.context = Context()
-        self.history_end = None
-        self.pending = []
-        for row in history:
-            self.context.add(row)
-            self.history_end = row["timestamp"]
+        self.store = BehaviorStore()
+        history = list(history)
+        if history:
+            self.score(history)
 
     def score(self, rows, explain=False):
         if not rows:
             return []
-        model = self.model
-        t = rows[0]["timestamp"]
-        if ((self.history_end is not None and t <= self.history_end)
-                or (self.pending and t < self.pending[0]["timestamp"])
-                or any(a["timestamp"] > b["timestamp"] for a,b in zip(rows,rows[1:]))):
-            raise ValueError("Lịch sử phải có trước lô tin và tin mới phải theo thời gian.")
-        margins = model.text.decision_function([r["text"] for r in rows])
-        names = model.names
-        if tuple(model.tree.feature_name()) != names:
+        model, store = self.model, self.store
+        if ((store.last_ts is not None and rows[0]["timestamp"] < store.last_ts)
+                or any(a["timestamp"] > b["timestamp"] for a, b in zip(rows, rows[1:]))):
+            raise ValueError("Tin mới phải theo thứ tự thời gian và không sớm hơn lịch sử.")
+        if tuple(model.tree.feature_name()) != model.names:
             raise ValueError("Phiên bản đặc trưng khác với mô hình.")
-        X = np.empty((len(rows), len(names)), dtype=np.float32)
-        for i, (row, margin) in enumerate(zip(rows, margins)):
-            if self.pending and row["timestamp"] > self.pending[0]["timestamp"]:
-                for old in self.pending:
-                    self.context.add(old)
-                self.pending.clear()
-            d = feature_row(row, margin, self.context)
-            if tuple(d) != names:
-                raise ValueError("Phiên bản đặc trưng khác với mô hình.")
-            X[i] = list(d.values())
-            self.pending.append(row.copy())
+        margins, groups = model.text.transform([r["text"] for r in rows])
+        start = store.seq
+        names, X, events, pasts = build_matrix(rows, margins, groups, store)
+        if names != model.names:
+            raise ValueError("Phiên bản đặc trưng khác với mô hình.")
         p = model.sigmoid.predict_proba(tree_scores(model.tree, X).reshape(-1, 1))[:, 1]
+        flags = p >= model.threshold
+        for event, flag in zip(events, flags):
+            event.suspected = bool(flag)
         contrib = model.tree.predict(X, pred_contrib=True, num_threads=1) if explain else None
-        result = []
-        for i, (row, prob) in enumerate(zip(rows, p)):
+        out = []
+        for i, row in enumerate(rows):
             f = dict(zip(names, X[i].tolist()))
-            urgent = urgency_hint(row["text"])
-            flag = bool(prob >= model.threshold)
-            action = ("PRIORITY_REVIEW" if urgent else "SUSPECTED_SPAM" if flag else
-                      "REVIEW" if prob >= model.review_threshold or not row["text"] else "ACCEPT")
-            out = dict(model_kind=model.kind, spam_probability=float(prob), suspected_spam=flag,
-                       decision=action, urgency_hint=urgent, verification_status="UNVERIFIED",
-                       duplicate_candidate=bool(row["text"] and
-                           (f["exact_count_24h"] or f["max_trigram_jaccard"] >= .9)),
-                       history_limited=any(f[k] for k in names if k.endswith("_capped")))
+            flag = bool(flags[i])
+            profile = sender_profile(pasts[i], row["timestamp"])
+            main, secondary = group_output(groups[i], model.group_confidence, model.group_extra_threshold)
+            result = {
+                "seq": start + i,
+                "timestamp": row["timestamp"],
+                "is_spam": flag,
+                "spam_probability": float(p[i]),
+                "decision": ("SUSPECTED_SPAM" if flag else
+                             "REVIEW" if p[i] >= model.review_threshold or not row["text"] else "ACCEPT"),
+                "category": main,
+                "categories_secondary": secondary,
+                "user_stats": {k: profile[k] for k in ("1s", "1m", "1h", "24h")},
+                "user_alert": alert(profile, flag),
+                "duplicate_candidate": bool(row["text"] and (f["exact_n_24h"] or f["max_trigram_jaccard"] >= .9)),
+                "history_limited": bool(f["history_limited"]),
+                "verification_status": "UNVERIFIED",
+                "model_kind": model.kind,
+            }
             if explain:
                 # Contributions to the raw tree score, not probability percentages.
                 top = np.argsort(-np.abs(contrib[i, :-1]))[:4]
-                out["top_features"] = [
-                    {"name": names[j], "value": f[names[j]], "raw_contribution": float(contrib[i,j])}
-                    for j in top if contrib[i,j] != 0
-                ]
-            result.append(out)
-        return result
+                result["top_features"] = [
+                    {"name": names[j], "value": f[names[j]], "raw_contribution": float(contrib[i, j])}
+                    for j in top if contrib[i, j] != 0]
+            out.append(result)
+        return out

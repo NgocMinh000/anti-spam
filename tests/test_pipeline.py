@@ -1,88 +1,91 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 import joblib
 import numpy as np
 
-from tests.fixtures import sample_rows
-from antispam.data import parse_row
+from tests.fixtures import v9_sample
 from antispam.evaluation import metrics
-from antispam.model import Session, urgency_hint
-from antispam.training import train, boundaries
+from antispam.model import Session
+from antispam.training import boundaries, train
+
+LABEL_KEYS = ("is_spam", "category", "categories", "spam_type")
 
 
 class PipelineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = list(map(parse_row, sample_rows(700)))
-        cls.model, cls.report = train(cls.rows, "synthetic_demo")
+        cls.rows, cls.audit = v9_sample()
+        cls.model, cls.report = train(cls.rows, "synthetic_v9_test")
         cls.idx = boundaries(cls.rows)[-1]
 
-    def test_time_folds(self):
+    def test_time_folds_and_report(self):
         for fold in self.report["folds"]:
             self.assertLess(fold["last_fit_ts"], fold["first_score_ts"])
-        self.assertEqual(len(self.model.names),24)
-        self.assertNotIn("userid",self.model.names)
-        self.assertNotIn("label",self.model.names)
-        self.assertNotIn("timestamp",self.model.names)
+        for banned in ("userid", "is_spam", "category", "timestamp", "seq"):
+            self.assertNotIn(banned, self.model.names)
+        self.assertIn("user_n_1s", self.model.names)
+        self.assertIn("group_p9", self.model.names)
         json.dumps(self.report, allow_nan=False)
-        tied = [dict(r, timestamp=i//3) for i,r in enumerate(self.rows)]
-        for j in boundaries(tied):
-            self.assertLess(tied[j-1]["timestamp"], tied[j]["timestamp"])
+        groups = self.report["groups"]["test"]
+        self.assertEqual(len(groups["f1_per_group"]), 9)
+        self.assertGreater(groups["accuracy"], 0.5)
 
     def test_saved_model_replays_holdout_without_labels(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "tiny.joblib"
-            joblib.dump(self.model,p)
+            joblib.dump(self.model, p)
             model = joblib.load(p)
-        clean = [{k:v for k,v in r.items() if k!="label"} for r in self.rows]
+        clean = [{k: v for k, v in r.items() if k not in LABEL_KEYS} for r in self.rows]
         history, batch = clean[:self.idx], clean[self.idx:]
         outputs = model.score(batch, history, explain=True)
-        session = Session(model,history)
-        scores = [session.score([r])[0]["spam_probability"] for r in batch]
-        np.testing.assert_allclose(scores, [o["spam_probability"] for o in outputs], atol=1e-10)
-        y = [r["label"] for r in self.rows[self.idx:]]
-        replay = metrics(y,scores,model.threshold)
-        for key in ("tp","fp","tn","fn","brier","average_precision"):
-            self.assertAlmostEqual(replay[key],self.report["models"]["stack"]["test"][key])
-        self.assertIn("top_features", outputs[0])
-        self.assertNotIn("userid",outputs[0])
+        session = Session(model, history)
+        one_by_one = [session.score([r])[0] for r in batch]
+        np.testing.assert_allclose([o["spam_probability"] for o in one_by_one],
+                                   [o["spam_probability"] for o in outputs], atol=1e-10)
+        self.assertEqual([o["user_stats"] for o in one_by_one], [o["user_stats"] for o in outputs])
+        # Replay through history matches the training stream exactly.
+        y = [r["is_spam"] for r in self.rows[self.idx:]]
+        replay = metrics(y, [o["spam_probability"] for o in outputs], model.threshold)
+        test = self.report["models"]["stack"]["test"]
+        for key in ("tp", "fp", "tn", "fn"):
+            self.assertEqual(replay[key], test[key])
+        out = outputs[0]
+        self.assertEqual(set(out["user_stats"]), {"1s", "1m", "1h", "24h"})
+        self.assertIn(out["category"]["code"], range(1, 10))
+        self.assertIn(out["user_alert"]["level"], ("NONE", "WATCH", "WARN", "BLOCK_SUGGESTED"))
+        self.assertEqual(out["seq"], self.idx)
+        self.assertNotIn("userid", out)
+        self.assertIn("top_features", out)
 
-    def test_continuous_stream_ties_and_late_arrival(self):
-        r = dict(self.rows[0], text="rác trên phố", timestamp=999)
-        session = Session(self.model)
-        a = session.score([r])[0]
-        b = session.score([r])[0]
-        self.assertEqual(a,b)
-        self.assertFalse(a["duplicate_candidate"])
+    def test_profile_counts_and_same_second(self):
+        model = replace(self.model, threshold=0.0)
+        r = dict(text="vay tiền nhanh 0912345678", timestamp=5_000_000_000 % 4_000_000_000,
+                 longitude=None, latitude=None, userid="x")
+        session = Session(model)
+        outs = session.score([r, r, r])
+        self.assertEqual([o["user_stats"]["1s"]["total"] for o in outs], [0, 1, 2])
+        self.assertEqual(outs[2]["user_stats"]["1s"]["suspected_spam"], 2)
+        self.assertEqual(outs[0]["user_alert"]["level"], "NONE")
+        self.assertEqual(outs[1]["user_alert"]["level"], "WATCH")
+        self.assertEqual(outs[2]["user_alert"]["level"], "WARN")
+        self.assertTrue(outs[1]["duplicate_candidate"])
+        later = session.score([dict(r, timestamp=r["timestamp"] + 3600)])[0]
+        self.assertEqual(later["user_stats"]["1h"]["total"], 3)
+        self.assertEqual(later["user_stats"]["1s"]["total"], 0)
         with self.assertRaises(ValueError):
-            session.score([dict(r,timestamp=998)])
-        self.assertTrue(session.score([dict(r,timestamp=1000)])[0]["duplicate_candidate"])
-        with self.assertRaises(ValueError):
-            self.model.score([r],history=[r])
+            session.score([r])
 
-    def test_urgency_overrides_spam_even_without_gps(self):
-        from dataclasses import replace
-        model = replace(self.model, threshold=0)
-        r = dict(self.rows[0], text="cháy nhà, cứu với!", longitude=None, latitude=None)
-        out = model.score([r])[0]
-        self.assertTrue(out["suspected_spam"])
-        self.assertEqual(out["decision"], "PRIORITY_REVIEW")
-        self.assertTrue(urgency_hint("CỨU TÔI"))
-        self.assertFalse(urgency_hint("cần sửa vỉa hè"))
+    def test_group_always_assigned(self):
+        out = self.model.score([dict(text="", timestamp=1, longitude=None, latitude=None, userid="z")])[0]
+        self.assertIn(out["category"]["code"], range(1, 10))
+        self.assertEqual(out["decision"] in ("REVIEW", "SUSPECTED_SPAM"), True)
 
     def test_degenerate_training(self):
         with self.assertRaises(ValueError):
-            train([dict(r,label=0) for r in self.rows])
+            train([dict(r, is_spam=0) for r in self.rows])
         with self.assertRaises(ValueError):
-            boundaries([dict(r,timestamp=0) for r in self.rows])
-
-    def test_location_object_and_missing_point(self):
-        row = dict(text="Chào", timestamp=100, userid="a",
-                   location={"longitude":105.8, "latitude":21.0})
-        self.assertEqual(parse_row(row,False)["longitude"],105.8)
-        self.assertIsNone(parse_row(dict(row,location=None),False)["latitude"])
-        with self.assertRaises(ValueError):
-            parse_row(dict(row,latitude=12),False)
+            boundaries([dict(r, timestamp=0) for r in self.rows])

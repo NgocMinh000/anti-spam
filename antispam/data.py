@@ -1,4 +1,4 @@
-"""Read normalized, chronological reports."""
+"""Read normalized, chronological reports and their optional labels."""
 
 import csv
 import math
@@ -8,8 +8,12 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .categories import CODES, SPAM_TYPES
 
-FIELDS = ("text", "timestamp", "longitude", "latitude", "userid", "label")
+INPUTS = ("text", "timestamp", "longitude", "latitude", "userid")
+LABELS = ("is_spam", "category", "categories_extra", "spam_type")
+REQUIRED_LABELS = ("is_spam", "category")
+FIELDS = INPUTS + LABELS
 _LOCAL = ZoneInfo("Asia/Ho_Chi_Minh")
 _ISO = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}"
@@ -38,8 +42,7 @@ def _timestamp(value) -> int:
 
 
 def _gps(raw):
-    pair = ["" if raw[k] is None else str(raw[k]).strip()
-            for k in ("longitude", "latitude")]
+    pair = ["" if raw[k] is None else str(raw[k]).strip() for k in ("longitude", "latitude")]
     if not any(pair):
         return None, None
     try:
@@ -51,8 +54,39 @@ def _gps(raw):
     return lon, lat
 
 
+def _code(value, what):
+    token = "" if value is None else str(value).strip()
+    if not token:
+        return None
+    if not token.isdigit() or int(token) not in CODES:
+        raise ValueError(f"{what} chỉ nhận mã 1–9")
+    return int(token)
+
+
+def parse_labels(raw: dict) -> dict:
+    """is_spam 0/1; category 1–9, required for non-spam; extras separated by ';'."""
+    spam = str(raw.get("is_spam", "")).strip()
+    if spam not in ("0", "1"):
+        raise ValueError("is_spam chỉ nhận 0 hoặc 1")
+    category = _code(raw.get("category"), "category")
+    if spam == "0" and category is None:
+        raise ValueError("tin không phải rác cần category")
+    extras = str(raw.get("categories_extra") or "").replace(",", ";")
+    codes = [_code(v, "categories_extra") for v in extras.split(";") if v.strip()]
+    if codes and category is None:
+        raise ValueError("categories_extra cần category")
+    spam_type = str(raw.get("spam_type") or "").strip().upper()
+    if spam_type and spam_type not in SPAM_TYPES:
+        raise ValueError("spam_type không hợp lệ")
+    if spam_type and spam == "0":
+        raise ValueError("spam_type chỉ dùng cho tin rác")
+    categories = tuple(dict.fromkeys(([category] if category else []) + codes))
+    return {"is_spam": int(spam), "category": category, "categories": categories,
+            "spam_type": spam_type or None}
+
+
 def parse_row(raw: dict, labeled: bool = True) -> dict:
-    """Validate one record. Unlabeled mode ignores any supplied label."""
+    """Validate one record. Unlabeled mode ignores any supplied labels."""
     if not isinstance(raw, dict):
         raise ValueError("Mỗi tin cần là một đối tượng JSON.")
     if "location" in raw:
@@ -64,9 +98,9 @@ def parse_row(raw: dict, labeled: bool = True) -> dict:
                 or "longitude" in raw or "latitude" in raw):
             raise ValueError("location cần chứa longitude và latitude, không lặp trường.")
         raw.update(loc)
-    required = FIELDS if labeled else FIELDS[:-1]
+    required = INPUTS + (REQUIRED_LABELS if labeled else ())
     if not set(required).issubset(raw) or set(raw).difference(FIELDS):
-        raise ValueError("sai cấu trúc cột, cần " + ", ".join(required))
+        raise ValueError("sai cấu trúc, cần " + ", ".join(required))
     if not isinstance(raw["text"], str):
         raise ValueError("text phải là chuỗi")
     uid = raw["userid"]
@@ -81,52 +115,65 @@ def parse_row(raw: dict, labeled: bool = True) -> dict:
         "userid": uid.strip(),
     }
     if labeled:
-        label = str(raw["label"]).strip()
-        if label not in ("0", "1"):
-            raise ValueError("label chỉ nhận 0 hoặc 1")
-        parsed["label"] = int(label)
+        parsed.update(parse_labels(raw))
     return parsed
 
 
-def load_csv(path, labeled: bool = True) -> list[dict]:
-    """Parse CSV a record at a time, then stable-sort the materialized rows.
-
-    Diagnostics identify the line without disclosing the submitted text or ID.
-    Timestamps are UTC whole seconds. Naive date-times assume Vietnam time.
-    """
-    rows = []
+def _records(path, wanted):
+    """Yield (line number, dict) per CSV record. Messages never quote the content."""
     with Path(path).open("rb") as stream:
-        # Decode by physical line so an invalid UTF-8 byte has a precise location.
         def lines():
             for number, data in enumerate(stream, 1):
                 try:
                     yield data.decode("utf-8-sig" if number == 1 else "utf-8")
                 except UnicodeDecodeError:
-                    raise ValueError(f"Dòng {number}: cần tệp UTF-8") from None
+                    raise ValueError(f"Dòng {number}: cần tệp UTF-8 ({Path(path).name})") from None
 
         reader = csv.reader(lines(), strict=True)
         start = 1
         try:
             fields = [v.strip() for v in next(reader, [])]
-            required = FIELDS if labeled else FIELDS[:-1]
-            if (len(set(fields)) != len(fields) or not set(required).issubset(fields)
+            if (len(set(fields)) != len(fields) or not set(wanted).issubset(fields)
                     or set(fields).difference(FIELDS)):
-                raise ValueError("Dòng 1: tiêu đề không hợp lệ, cần " + ", ".join(required))
+                raise ValueError(f"Dòng 1: tiêu đề cần {', '.join(wanted)} ({Path(path).name})")
             while True:
                 start = reader.line_num + 1
                 values = next(reader, None)
                 if values is None:
-                    break
+                    return
                 if not values:
                     continue
                 if len(values) != len(fields):
-                    raise ValueError(f"Dòng {start}: sai số cột")
-                try:
-                    rows.append(parse_row(dict(zip(fields, values)), labeled=labeled))
-                except ValueError as err:
-                    raise ValueError(f"Dòng {start}: {err}") from None
+                    raise ValueError(f"Dòng {start}: sai số cột ({Path(path).name})")
+                yield start, dict(zip(fields, values))
         except csv.Error:
-            raise ValueError(f"Dòng {start}: CSV không hợp lệ") from None
+            raise ValueError(f"Dòng {start}: CSV không hợp lệ ({Path(path).name})") from None
+
+
+def load_csv(path, labeled: bool = True, labels=None) -> list[dict]:
+    """Parse reports, then stable-sort by timestamp so file order breaks ties.
+
+    Labels come from the same CSV or, with labels=path, from a second CSV with
+    the same number of records in the same order.
+    """
+    rows = []
+    if labels is not None:
+        pairs = zip(_records(path, INPUTS), _records(labels, REQUIRED_LABELS), strict=True)
+    else:
+        pairs = ((r, r) for r in _records(path, INPUTS + (REQUIRED_LABELS if labeled else ())))
+    try:
+        for (line, raw), (_, lab) in pairs:
+            try:
+                row = parse_row({k: raw[k] for k in INPUTS}, labeled=False)
+                if labeled or labels is not None:
+                    row.update(parse_labels(lab))
+            except ValueError as err:
+                raise ValueError(f"Dòng {line}: {err}") from None
+            rows.append(row)
+    except ValueError as err:
+        if "zip()" in str(err):
+            raise ValueError("Tệp nhãn và tệp tin báo khác số dòng.") from None
+        raise
     if not rows:
         raise ValueError("Dòng 1: tệp CSV thiếu tin báo")
     rows.sort(key=lambda row: row["timestamp"])
