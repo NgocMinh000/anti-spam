@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiến trúc AntiSpam V9</title>
+<meta name="claude:search" content="Bản vẽ kỹ thuật toàn bộ hệ thống lọc tin rác cho tin báo tiếng Việt: từ năm trường đầu vào, chuẩn hóa, bộ mã hóa văn bản TF-IDF hoặc SetFit với các lớp ẩn transformer, kho hành vi người gửi, 41 đặc trưng, LightGBM, hiệu chỉnh, ngưỡng, 9 nhóm vi phạm và cảnh báo người gửi. Có sơ đồ luồng, sơ đồ kiến trúc mạng chọn được theo bộ mã hóa, ví dụ chấm thật và kết quả đo. Nền tím đen, kiểu sơ đồ kỹ thuật.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe0;--mute:#a796b6;--dusk:#8f7aa8;--rose:#ff8fa3;--line:#3d2b47;--card:#22152a;--card2:#2a1b33;--ok:#9fd8c4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(28px,3.4vw,40px);max-width:28ch}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch;color:var(--soft)}
+.lead{font-size:17px}
+small,.note{font-size:13px;color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+code{color:var(--rose)}
+pre{overflow-x:auto;background:#140b18;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;line-height:1.5;color:var(--soft)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-top:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--soft);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px}
+nav a:hover,nav a:focus-visible{background:var(--card2);color:#fff;outline:none}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor}
+figure{margin:18px 0 0}
+figcaption{font-size:13px;color:var(--mute);margin-top:8px;max-width:90ch}
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#160c1a}
+.diagram svg{display:block;width:100%;min-width:900px;height:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
+.kpi{padding:14px 0;border-top:2px solid var(--line)}
+.kpi b{display:block;font:300 clamp(30px,4vw,44px)/1 "Inter Tight",sans-serif}
+.kpi b.hot{color:var(--rose)}
+.kpi span{font-size:14px;color:var(--soft)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.card .hd .ic{width:22px;height:22px;color:var(--rose)}
+.card p{font-size:15px;margin:0 0 6px}
+.card ul{margin:6px 0 0;padding-left:18px;color:var(--soft);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:99px;color:var(--soft);margin:2px 4px 2px 0}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.seg button{font:500 14px Inter,sans-serif;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--rose);color:#1a0f1f;border-color:var(--rose)}
+.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:7px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:3px;background:var(--dusk)}
+.bar i.hot{background:var(--rose)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.stack3{display:flex;height:14px;border-radius:3px;overflow:hidden;background:#2a1b33}
+.stack3 span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin:8px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.split{display:flex;height:46px;border-radius:8px;overflow:hidden;font-size:12px}
+.split div{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;color:#1a0f1f;font-weight:600;line-height:1.15}
+.folds{display:grid;gap:6px;margin-top:10px}
+.fold{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--soft)}
+.fold .t{position:relative;height:14px;background:#24162b;border-radius:3px}
+.fold .t b,.fold .t u{position:absolute;top:0;height:100%;border-radius:3px;text-decoration:none}
+.fold .t b{background:var(--dusk)}
+.fold .t u{background:var(--rose)}
+.ex{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.ex{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.copy{float:right;font:500 13px Inter,sans-serif;background:var(--card2);color:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:36px;cursor:pointer}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.lv{border-radius:12px;padding:14px;border:1px solid var(--line)}
+.lv h3{display:flex;align-items:center;gap:8px}
+.lv ul{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}
+.risk{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.risk .ic{color:var(--rose);width:22px;height:22px;margin-top:2px}
+.risk p{margin:0}
+footer{font-size:13px;color:var(--mute)}
+footer a{color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3.6em}}
+@media(prefers-reduced-motion:no-preference){.seg button{transition:background .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="border-top:0">
+<div class="wrap">
+<h1>Một tin báo đi qua ba nhánh và nhận ba câu trả lời trong khoảng 3 ms</h1>
+<p class="lead">Đầu vào chỉ có văn bản, thời điểm, tọa độ người gửi và mã người gửi đã băm. Nhánh văn bản cho điểm rác và xác suất 9 nhóm. Kho hành vi đếm những gì người gửi, câu chữ và khu vực đã làm trước đó. LightGBM gộp 41 đặc trưng thành một quyết định. Kết quả là đề xuất cho cán bộ, không tự loại tin.</p>
+<figure>
+<div class="diagram"><svg id="hero" viewBox="0 0 1240 610" role="img" aria-label="Luồng xử lý: tin báo được chuẩn hóa, tách sang bộ mã hóa văn bản, thống kê văn bản và kho hành vi; 41 đặc trưng đi vào LightGBM, hiệu chỉnh và ngưỡng để ra quyết định rác; xác suất nhóm cho nhóm vi phạm; kho hành vi cho hồ sơ người gửi và cảnh báo; quyết định được ghi ngược lại vào kho."></svg></div>
+<figcaption>Luồng chấm một tin. Mũi tên nét đứt là vòng ghi: quyết định của tin này trở thành "tin bị nghi rác" trong hồ sơ của các tin sau, nhưng cây chỉ đọc cờ của riêng mô hình văn bản, nên khi học không có vòng lặp.</figcaption>
+</figure>
+<div class="kpis">
+<div class="kpi"><b class="hot">99,2%</b><span>tin rác bắt được trên tập kiểm thử (1.983/1.998)</span></div>
+<div class="kpi"><b>0,58%</b><span>tin hợp lệ bị báo nhầm (58/10.003)</span></div>
+<div class="kpi"><b>96,0%</b><span>đúng nhóm vi phạm chính; 100% nằm trong tập nhãn</span></div>
+<div class="kpi"><b>3,2 ms</b><span>chấm một tin trên một lõi CPU, có lịch sử</span></div>
+</div>
+<p class="note" style="margin-top:10px">Mọi số đo là trên 120.006 tin <b>mô phỏng</b> (12.001 tin kiểm thử, 10% cuối theo thời gian), với bộ mã hóa TF-IDF đang dùng. Chúng kiểm tra cơ chế, chưa phải độ chính xác trên tin thật.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Các phần">
+<a href="#dau-vao"><span data-i="TextCursorInput"></span>Đầu vào</a>
+<a href="#van-ban"><span data-i="BrainCircuit"></span>Mô hình văn bản</a>
+<a href="#hanh-vi"><span data-i="Database"></span>Kho hành vi</a>
+<a href="#dac-trung"><span data-i="Boxes"></span>41 đặc trưng</a>
+<a href="#cay"><span data-i="Trees"></span>LightGBM và ngưỡng</a>
+<a href="#nhom"><span data-i="Tags"></span>9 nhóm</a>
+<a href="#canh-bao"><span data-i="BellRing"></span>Cảnh báo</a>
+<a href="#vi-du"><span data-i="FileJson"></span>Ví dụ thật</a>
+<a href="#huan-luyen"><span data-i="Workflow"></span>Huấn luyện</a>
+<a href="#ket-qua"><span data-i="Activity"></span>Kết quả</a>
+<a href="#rui-ro"><span data-i="ShieldAlert"></span>Rủi ro</a>
+</nav>
+
+<section class="band" id="dau-vao">
+<div class="wrap">
+<h2>Năm trường đầu vào được kiểm tra và đánh số thứ tự trước khi chấm</h2>
+<p>Chuẩn hóa nằm trong <code>antispam/data.py</code>. Tin phải đến theo thứ tự thời gian; mỗi tin nhận một số <code>seq</code> tăng dần, nhờ đó hai tin trong cùng một giây vẫn phân biệt được trước và sau.</p>
+<div class="grid" id="inputs"></div>
+</div>
+</section>
+
+<section class="band" id="van-ban">
+<div class="wrap">
+<h2>Mô hình văn bản: từ chuỗi ký tự đến 1 điểm rác và 9 xác suất nhóm</h2>
+<p>Mọi bộ mã hóa có cùng một lối ra <code>transform(texts) → (điểm rác, ma trận n×9)</code>, nên phần còn lại của hệ thống không đổi khi thay bộ mã hóa. Chọn một bộ để xem từng lớp, kích thước tensor và cách học.</p>
+<div class="seg" role="group" aria-label="Bộ mã hóa">
+<button id="m-tfidf" data-m="tfidf" aria-pressed="true">TF-IDF (đang chạy)</button>
+<button id="m-minilm" data-m="minilm" aria-pressed="false">SetFit · MiniLM</button>
+<button id="m-bkai" data-m="bkai" aria-pressed="false">SetFit · PhoBERT-v2 (bkai)</button>
+<button id="m-hybrid" data-m="hybrid" aria-pressed="false">Lai TF-IDF + SetFit</button>
+<button id="m-phobert" data-m="phobert" aria-pressed="false">PhoBERT tinh chỉnh (tạm hoãn)</button>
+</div>
+<figure>
+<div class="diagram"><svg id="arch" viewBox="0 0 1240 560" role="img" aria-label="Kiến trúc bộ mã hóa văn bản đã chọn, từ văn bản qua các lớp đến hai đầu ra."></svg></div>
+<figcaption id="arch-cap"></figcaption>
+</figure>
+<div class="two" style="margin-top:20px">
+<div>
+<h3>Thông số</h3>
+<table class="stack" id="spec"><thead><tr><th>Thành phần</th><th>Giá trị</th></tr></thead><tbody></tbody></table>
+</div>
+<div>
+<h3>Cách học</h3>
+<div id="train-steps"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="hanh-vi">
+<div class="wrap">
+<h2>Kho hành vi chỉ nhìn về quá khứ và đếm theo bốn khóa</h2>
+<p>Mỗi tin mới được so với các tin <b>trước</b> nó trong 24 giờ. Cửa sổ <code>w</code> gồm các tin có <code>t − w ≤ ts ≤ t</code>; tin hiện tại không tính, tin trước trong cùng giây vẫn tính nhờ <code>seq</code>. Kho giữ tối đa 200.000 tin và 512 tin mỗi khóa; khi phải cắt bớt, đặc trưng <code>history_limited</code> bật lên.</p>
+<figure>
+<div class="diagram"><svg id="timeline" viewBox="0 0 1240 260" role="img" aria-label="Trục thời gian 24 giờ trước tin hiện tại với bốn cửa sổ 1 giây, 1 phút, 1 giờ, 24 giờ và các tin trước đó của cùng người gửi."></svg></div>
+<figcaption>Ví dụ thật ở mục "Ví dụ thật": máy gửi hàng loạt đã gửi 10 tin trong 1 phút trước đó, 9 tin bị hệ thống nghi rác. Trục được giãn theo từng đoạn để thấy được cả 1 giây lẫn 24 giờ.</figcaption>
+</figure>
+<div class="grid" id="keys" style="margin-top:18px"></div>
+</div>
+</section>
+
+<section class="band" id="dac-trung">
+<div class="wrap">
+<h2>41 đặc trưng: 16 từ văn bản, 25 từ hành vi</h2>
+<p>Đây là toàn bộ vector đi vào cây, đúng thứ tự trong <code>model.names</code>. Độ dài thanh là phần đóng góp vào tổng mức giảm mất mát (gain) của 160 cây trong mô hình đang chạy.</p>
+<div class="two">
+<div>
+<h3>Đóng góp theo gain</h3>
+<div class="bars" id="gain"></div>
+<p class="note" style="margin-top:10px">Hai đặc trưng chiếm 97% gain. Xem mục Rủi ro.</p>
+</div>
+<div>
+<h3>Danh sách đầy đủ</h3>
+<div id="featlist"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="cay">
+<div class="wrap">
+<h2>LightGBM cộng 160 cây, sigmoid đổi thành xác suất, ngưỡng quyết định</h2>
+<figure>
+<div class="diagram"><svg id="gbm" viewBox="0 0 1240 330" role="img" aria-label="Vector 41 đặc trưng đi qua 160 cây quyết định, tổng điểm thô qua hàm sigmoid hiệu chỉnh, so với hai ngưỡng để ra ba quyết định."></svg></div>
+<figcaption>Mỗi cây sâu tối đa 5 tầng, 15 lá, tốc độ học 0,05, ít nhất 15 tin mỗi lá. Điểm thô <i>s</i> là tổng giá trị lá của 160 cây. Sigmoid được khớp trên phần hiệu chỉnh (70–80%) và ngưỡng được chọn trên phần chọn ngưỡng (80–90%).</figcaption>
+</figure>
+<div class="grid" style="margin-top:18px">
+<div class="card"><div class="hd"><span data-i="Sigma"></span><h3>Hiệu chỉnh</h3></div><p><code>p = σ(1,380 · s + 1,735)</code>. Điểm thô của cây không phải xác suất; hồi quy logistic một biến đổi nó thành xác suất khớp với tần suất thật trên dữ liệu chưa thấy.</p></div>
+<div class="card"><div class="hd"><span data-i="Target"></span><h3>Ngưỡng rác 0,0478</h3></div><p>Chọn để bắt được nhiều tin rác nhất mà tỷ lệ báo nhầm trên phần chọn ngưỡng không quá 1%. Xác suất của hai lớp tách xa nhau, nên ngưỡng nằm thấp.</p></div>
+<div class="card"><div class="hd"><span data-i="Scale"></span><h3>Ba quyết định</h3></div><p><b>SUSPECTED_SPAM</b> khi p ≥ 0,0478. <b>REVIEW</b> khi p ≥ 0,0239 (một nửa ngưỡng, tối đa 0,20) hoặc văn bản rỗng. Còn lại <b>ACCEPT</b>. Trên tập kiểm thử: 2.041 / 118 / 9.842.</p></div>
+<div class="card"><div class="hd"><span data-i="ListChecks"></span><h3>Giải thích từng tin</h3></div><p><code>--explain</code> trả 4 đặc trưng có đóng góp SHAP lớn nhất vào điểm thô của tin đó (LightGBM <code>pred_contrib</code>).</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="nhom">
+<div class="wrap">
+<h2>Nhóm vi phạm luôn có một nhóm chính, kèm độ tin cậy và nhóm phụ</h2>
+<div class="two">
+<div>
+<p>Nhóm đến thẳng từ 9 xác suất của mô hình văn bản, không qua cây. Mỗi nhóm có một bộ phân loại riêng (một-với-còn-lại), nên một tin có thể thuộc nhiều nhóm cùng lúc.</p>
+<div class="card" style="margin-top:10px">
+<ul style="padding-left:18px;margin:0">
+<li><b>Nhóm chính</b>: nhóm có xác suất cao nhất.</li>
+<li><b>Độ tin cậy HIGH</b> khi xác suất ≥ 0,491: ngưỡng thấp nhất mà trên phần chọn ngưỡng, các tin vượt nó đúng nhóm ít nhất 90%. Dưới ngưỡng là LOW, kèm gợi ý nhóm 9 "Vi phạm pháp luật".</li>
+<li><b>Nhóm phụ</b>: các nhóm khác có xác suất ≥ 0,5.</li>
+<li>Học chỉ trên tin hợp lệ có nhãn nhóm; tin rác vẫn được gán nhóm để cán bộ biết nội dung nói về gì.</li>
+</ul>
+</div>
+<p class="note" style="margin-top:10px">Nhầm nhiều nhất: 157 tin nhãn chính "Tiếng ồn" được xếp "Quá giờ", 64 tin theo chiều ngược lại. Đây đều là tin nêu cả hai vi phạm; nhóm dự đoán vẫn nằm trong tập nhãn ở 100% trường hợp.</p>
+</div>
+<div>
+<h3>F1 theo nhóm (10.003 tin hợp lệ kiểm thử)</h3>
+<div class="bars" id="f1"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="canh-bao">
+<div class="wrap">
+<h2>Hồ sơ người gửi đếm tin và tin bị nghi rác, rồi so với luật cảnh báo</h2>
+<p>Hồ sơ trả số tin của người gửi trong 1 giây, 1 phút, 1 giờ, 24 giờ trước đó, và số tin trong đó bị chính hệ thống quyết định là rác. Luật đếm cả tin hiện tại. Mức cao nhất khớp được là mức cảnh báo; mọi luật khớp được ghi làm lý do. Đây là giá trị khởi đầu, cần chỉnh trên dữ liệu thật.</p>
+<div class="rules" id="rules"></div>
+<h3 style="margin-top:24px">Cảnh báo theo vai người gửi trên tập kiểm thử</h3>
+<div class="legend" id="lv-legend"></div>
+<div class="bars" id="personas"></div>
+<p class="note" style="margin-top:10px">Không người gửi hợp lệ nào bị cảnh báo, kể cả người báo lặp một quán nhiều đêm. Tin NONE của máy gửi hàng loạt phần lớn là tin đầu tiên, hoặc của máy đổi mã người gửi sau mỗi tin; khi đó việc bắt dựa vào văn bản trùng và vị trí.</p>
+</div>
+</section>
+
+<section class="band" id="vi-du">
+<div class="wrap">
+<h2>Hai tin thật từ tập kiểm thử, chấm bằng mô hình đang chạy</h2>
+<p>Lấy nguyên từ dữ liệu mô phỏng và đầu ra của <code>Session.score(..., explain=True)</code> sau khi phát lại 3.000 tin trước đó.</p>
+<div class="ex" id="examples"></div>
+</div>
+</section>
+
+<section class="band" id="huan-luyen">
+<div class="wrap">
+<h2>Huấn luyện theo thời gian để mọi điểm số đều là điểm ngoài mẫu</h2>
+<p>Dòng tin được cắt theo thời gian, không xáo trộn. Mô hình văn bản được học 4 lần, mỗi lần chỉ trên phần trước, rồi chấm phần kế tiếp. Nhờ vậy cây học trên điểm văn bản giống hệt lúc chạy thật, không bị lộ nhãn.</p>
+<div class="split" id="split" aria-label="Chia dữ liệu theo thời gian"></div>
+<div class="folds" id="folds"></div>
+<div class="legend"><span><i style="background:var(--dusk)"></i>mô hình văn bản học trên</span><span><i style="background:var(--rose)"></i>rồi chấm</span></div>
+<div class="grid" style="margin-top:14px" id="phases"></div>
+</div>
+</section>
+
+<section class="band" id="ket-qua">
+<div class="wrap">
+<h2>Tín hiệu hành vi kéo recall từ 80% lên 99%</h2>
+<div class="two">
+<div>
+<h3>Bỏ từng nhóm đặc trưng (tập kiểm thử)</h3>
+<table class="stack" id="ablation"><thead><tr><th>Mô hình</th><th>Recall</th><th>Báo nhầm</th><th>AP</th></tr></thead><tbody></tbody></table>
+<p class="note" style="margin-top:8px">Ngưỡng của mỗi biến thể được chọn lại riêng, nên so xếp hạng bằng AP. Riêng văn bản bỏ sót 398 tin; 407 trên 412 tin rác có điểm văn bản ≤ 0 là tin gửi hàng loạt chép lại nội dung phản ánh thật.</p>
+</div>
+<div>
+<h3>Recall theo loại tin rác</h3>
+<div class="bars" id="types"></div>
+<h3 style="margin-top:22px">So sánh bộ mã hóa văn bản (P4)</h3>
+<div id="p4"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="rui-ro">
+<div class="wrap">
+<h2>Những điểm cần kiểm chứng trên tin thật trước khi tin vào các con số</h2>
+<div id="risks"></div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>Mã nguồn nhánh <code>multi-labels</code>: <code>antispam/data.py</code> (đầu vào), <code>text.py</code> và <code>neural.py</code> (mô hình văn bản), <code>behavior.py</code> (kho hành vi), <code>model.py</code> (đặc trưng, cây, chấm), <code>training.py</code> (chia thời gian, hiệu chỉnh, ngưỡng), <code>alerts.py</code> (cảnh báo), <code>v9/</code> (dữ liệu mô phỏng, đánh giá, nghiên cứu SetFit, notebook Colab).</p>
+<p>Biểu tượng: Lucide (ISC).</p>
+</div>
+</footer>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+const L = window.lucide || {};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kids = n => (n || []).map(([t, a, c]) => `<${t} ${Object.entries(a || {}).map(([k, v]) => `${k}="${v}"`).join(' ')}>${kids(c)}</${t}>`).join('');
+function ico(name, x, y, s, cls) {
+  const node = L[name] || (L.icons && L.icons[name]);
+  if (!node) return '';
+  const pos = x === undefined ? '' : `x="${x}" y="${y}"`;
+  return `<svg class="${cls || 'ic'}" ${pos} width="${s || 18}" height="${s || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${kids(node[2])}</svg>`;
+}
+document.querySelectorAll('[data-i]').forEach(el => { el.outerHTML = ico(el.dataset.i); });
+const $ = id => document.getElementById(id);
+const C = {ink: '#fff', soft: '#d9cfe0', mute: '#a796b6', dusk: '#8f7aa8', rose: '#ff8fa3', line: '#3d2b47', card: '#22152a', card2: '#2a1b33'};
+const DEFS = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.dusk}"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.rose}"/></marker></defs>`;
+
+function box(b) {
+  const fill = b.hot ? '#3a1d33' : C.card;
+  const stroke = b.hot ? C.rose : C.line;
+  let s = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10" fill="${fill}" stroke="${stroke}"/>`;
+  let ty = b.y + 26;
+  if (b.icon) s += `<g color="${b.hot ? C.rose : C.dusk}">${ico(b.icon, b.x + 12, b.y + 11, 20)}</g>`;
+  s += `<text x="${b.x + (b.icon ? 40 : 14)}" y="${ty}" fill="${C.ink}" font-size="15" font-weight="600">${esc(b.t)}</text>`;
+  (b.s || []).forEach((line, i) => { s += `<text x="${b.x + 14}" y="${ty + 22 + i * 18}" fill="${C.soft}" font-size="13">${esc(line)}</text>`; });
+  return s;
+}
+function edge(pts, label, opt) {
+  opt = opt || {};
+  const d = 'M' + pts.map(p => p.join(' ')).join(' L');
+  const col = opt.hot ? C.rose : C.dusk;
+  let s = `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" ${opt.dash ? 'stroke-dasharray="5 5"' : ''} marker-end="url(#${opt.hot ? 'arr' : 'ar'})"/>`;
+  if (label) {
+    const [lx, ly] = opt.at || pts[0];
+    s += `<text x="${lx}" y="${ly}" fill="${opt.hot ? C.rose : C.mute}" font-size="12" ${opt.anchor ? `text-anchor="${opt.anchor}"` : ''}>${esc(label)}</text>`;
+  }
+  return s;
+}
+
+/* ---------- hero ---------- */
+{
+  const fields = [['MessageSquareText', 'text', 'mô tả của người dân'], ['Clock', 'timestamp', 'ISO hoặc Unix'], ['MapPin', 'longitude, latitude', 'có thể thiếu'], ['Fingerprint', 'userid', 'mã băm']];
+  let s = DEFS;
+  s += `<rect x="20" y="150" width="200" height="300" rx="12" fill="${C.card}" stroke="${C.line}"/>`;
+  s += `<text x="36" y="180" fill="${C.ink}" font-size="16" font-weight="600">Tin báo</text>`;
+  fields.forEach(([i, n, d], k) => {
+    const y = 205 + k * 60;
+    s += `<g color="${C.rose}">${ico(i, 36, y, 20)}</g><text x="66" y="${y + 14}" fill="${C.ink}" font-size="14" font-family="JetBrains Mono, monospace">${n}</text><text x="66" y="${y + 33}" fill="${C.mute}" font-size="12">${d}</text>`;
+  });
+  const B = [
+    {x: 262, y: 250, w: 150, h: 100, t: 'Chuẩn hóa', icon: 'ScanText', s: ['NFC, giờ Việt Nam', 'seq tăng dần']},
+    {x: 462, y: 58, w: 230, h: 104, t: 'Bộ mã hóa văn bản', icon: 'BrainCircuit', hot: true, s: ['TF-IDF hoặc SetFit', 'đầu rác + 9 đầu nhóm']},
+    {x: 462, y: 250, w: 230, h: 100, t: 'Thống kê văn bản', icon: 'Type', s: ['độ dài, đa dạng ký tự', 'tỷ lệ số, giờ trong ngày']},
+    {x: 462, y: 430, w: 230, h: 118, t: 'Kho hành vi 24 giờ', icon: 'Database', s: ['người gửi, câu y hệt,', 'mẫu câu, vùng 300 m', 'chỉ tin trước đó']},
+    {x: 738, y: 232, w: 128, h: 136, t: '41 đặc trưng', icon: 'Boxes', s: ['16 văn bản', '25 hành vi']},
+    {x: 900, y: 214, w: 150, h: 172, t: 'LightGBM', icon: 'Trees', hot: true, s: ['160 cây, 15 lá', 'điểm thô s', 'σ(1,38s + 1,74)', 'ngưỡng 0,048']},
+    {x: 1072, y: 40, w: 156, h: 112, t: 'Nhóm vi phạm', icon: 'Tags', s: ['nhóm chính', 'độ tin cậy', 'nhóm phụ']},
+    {x: 1072, y: 245, w: 156, h: 112, t: 'Tin rác?', icon: 'ShieldAlert', hot: true, s: ['xác suất', 'SUSPECTED_SPAM', 'REVIEW / ACCEPT']},
+    {x: 1072, y: 450, w: 156, h: 112, t: 'Người gửi', icon: 'BellRing', s: ['đếm 1 s → 24 h', 'tin bị nghi rác', 'mức cảnh báo']}
+  ];
+  s += edge([[220, 300], [258, 300]]);
+  s += edge([[412, 288], [437, 288], [437, 110], [458, 110]], 'văn bản', {at: [372, 100]});
+  s += edge([[412, 300], [458, 300]]);
+  s += edge([[412, 312], [437, 312], [437, 489], [458, 489]], 'người gửi · lúc · nơi', {at: [300, 520]});
+  s += edge([[692, 110], [714, 110], [714, 262], [734, 262]], '1 + 9 điểm', {at: [700, 196], anchor: 'end'});
+  s += edge([[692, 300], [734, 300]]);
+  s += edge([[692, 489], [714, 489], [714, 340], [734, 340]], '25 đặc trưng', {at: [700, 420], anchor: 'end'});
+  s += edge([[866, 300], [896, 300]]);
+  s += edge([[1050, 300], [1068, 300]], '', {hot: true});
+  s += edge([[692, 84], [1068, 84]], '9 xác suất, ngưỡng tin cậy 0,49', {at: [720, 74]});
+  s += edge([[692, 530], [1068, 530]], 'đếm theo cửa sổ', {at: [790, 522]});
+  s += edge([[1150, 357], [1150, 446]], 'bị nghi rác', {at: [1158, 408], hot: true});
+  s += edge([[975, 386], [975, 590], [600, 590], [600, 552]], 'ghi tin và quyết định vào kho cho các tin sau', {dash: true, at: [612, 582], hot: true});
+  B.forEach(b => s += box(b));
+  $('hero').innerHTML = s;
+}
+
+/* ---------- inputs ---------- */
+$('inputs').innerHTML = [
+  ['MessageSquareText', 'text', 'Chuỗi Unicode, chuẩn hóa NFC, bỏ khoảng trắng thừa. Có thể rỗng: tin rỗng luôn vào REVIEW. Có dấu, không dấu, viết tắt, lỗi gõ đều được nhận.'],
+  ['Clock', 'timestamp', 'ISO 8601 hoặc giây Unix. Thiếu múi giờ thì hiểu là giờ Việt Nam (UTC+7). Tin phải đến không sớm hơn tin trước; ngược thứ tự bị từ chối.'],
+  ['MapPin', 'longitude, latitude', 'Kinh độ, vĩ độ người gửi, hoặc lồng trong object location. Thiếu thì gps_missing = 1 và các đặc trưng vùng 300 m bằng 0.'],
+  ['Fingerprint', 'userid', 'Mã băm, không cần danh tính. Một máy đổi mã sau mỗi tin sẽ trông như nhiều người, nên hệ thống còn đếm theo văn bản và vị trí.'],
+  ['Hash', 'seq (hệ thống gán)', 'Số thứ tự nhận, tăng dần. Phân biệt hai tin cùng giây; cửa sổ thời gian dùng ts, thứ tự dùng seq.']
+].map(([i, n, d]) => `<div class="card"><div class="hd">${ico(i)}<h3><code style="color:#fff">${n}</code></h3></div><p>${d}</p></div>`).join('');
+
+/* ---------- encoder architecture ---------- */
+const M = {
+  tfidf: {
+    cap: 'TF-IDF không có lớp ẩn: văn bản thành vector thưa 89.138 chiều, rồi 10 hồi quy logistic tuyến tính. Đang dùng khi chạy thật.',
+    spec: [['Loại', 'Tuyến tính trên vector thưa'], ['Từ vựng ký tự', '65.251 n-gram 3–5 ký tự (trần 120.000, xuất hiện ≥ 2 lần)'], ['Từ vựng từ', '23.887 n-gram 1–2 từ (trần 80.000)'], ['Trọng số', 'tf tuyến tính hóa log, idf, chuẩn L2 từng khối'], ['Đầu rác', 'logistic 89.138 → 1, C = 1'], ['Đầu nhóm', '9 logistic độc lập 89.138 → 1, sigmoid'], ['Tham số', '≈ 0,9 triệu trọng số'], ['Tốc độ CPU', '≈ 2,5–3,2 ms/tin cả hệ thống'], ['Kích thước model.joblib', '3,5 MB']],
+    train: [['Học', 'Hồi quy logistic L2 (lbfgs, 400 vòng) trên mọi tin của phần trước mốc. Đầu nhóm chỉ học trên tin có nhãn nhóm.'], ['Thời gian', 'Vài giây cho 84.000 tin trên một lõi.']]
+  },
+  minilm: {
+    enc: true, name: 'paraphrase-multilingual-MiniLM-L12-v2', type: 'BERT', tok: 'SentencePiece (XLM-R)', vocab: '250.037', seg: false, d: 384, L: 12, H: 12, F: 1536, len: 128, params: '≈ 118 triệu (96 triệu là bảng embedding)',
+    cap: 'SetFit với thân MiniLM đa ngữ: 12 khối transformer 384 chiều, trung bình có mặt nạ, chuẩn L2, rồi hai đầu logistic. Thân được tinh chỉnh tương phản trước.',
+    speed: '≈ 103 tin/giây khi mã hóa trên 4 lõi CPU; ≈ 41 ms/tin cả hệ thống'
+  },
+  bkai: {
+    enc: true, name: 'bkai-foundation-models/vietnamese-bi-encoder', type: 'RoBERTa (PhoBERT-base-v2)', tok: 'BPE tiếng Việt', vocab: '64.001', seg: true, d: 768, L: 12, H: 12, F: 3072, len: 256, params: '≈ 135 triệu',
+    cap: 'SetFit với thân PhoBERT-base-v2 đã tinh chỉnh cho truy hồi (bkai): cần tách từ bằng pyvi, 12 khối 768 chiều. Bản mở, không cần đăng nhập Hugging Face.',
+    speed: '≈ 48 tin/giây khi mã hóa trên 4 lõi CPU'
+  },
+  hybrid: {
+    enc: true, hybrid: true, name: 'MiniLM hoặc bkai + TF-IDF', type: 'Ghép thưa + đặc', tok: 'SentencePiece / BPE', vocab: '250.037 / 64.001', seg: false, d: 384, L: 12, H: 12, F: 1536, len: 128, params: '≈ 118 triệu + 0,9 triệu',
+    cap: 'Bản lai: hai đầu logistic đọc vector ghép [TF-IDF 89.138 chiều | embedding 384 chiều]. TF-IDF giữ chi tiết chữ, embedding giữ nghĩa; trên tập kiểm định đây là bản tốt nhất (xem Kết quả).',
+    speed: 'Như MiniLM; phần TF-IDF thêm < 1 ms'
+  },
+  phobert: {
+    enc: true, ft: true, name: 'vinai/phobert-base-v2', type: 'RoBERTa', tok: 'BPE tiếng Việt', vocab: '64.001', seg: true, d: 768, L: 12, H: 12, F: 3072, len: 96, params: '≈ 135 triệu + 7.690 ở đầu ra',
+    cap: 'PhoBERT tinh chỉnh toàn bộ, một lớp tuyến tính 768 → 10 cho 1 logit rác và 9 logit nhóm. Mã đã có, tạm hoãn chạy vì cần GPU và quyền tải checkpoint gốc.',
+    speed: 'Cần GPU để học; ≈ 85–106 ms/tin trên CPU khi chấm'
+  }
+};
+function drawTfidf(m, hybrid) {
+  let s = DEFS;
+  const sample = 'quan bar ngach 157/18 on ao ca dem';
+  s += box({x: 20, y: 200, w: 190, h: 120, t: 'Văn bản', icon: 'MessageSquareText', s: ['"quan bar ngach 157/18', ' on ao ca dem..."', 'chữ thường hóa']});
+  const ch = ['qua', 'uan', 'an ', 'bar', 'ngac', 'on a', 'ca de', ' dem'];
+  const wd = ['quan', 'bar', 'quan bar', 'on', 'ao', 'on ao', 'ca dem'];
+  s += `<rect x="250" y="40" width="300" height="220" rx="10" fill="${C.card}" stroke="${C.line}"/><text x="264" y="66" fill="${C.ink}" font-size="15" font-weight="600">n-gram ký tự 3–5</text>`;
+  ch.forEach((c, i) => { const x = 264 + (i % 4) * 70, y = 86 + Math.floor(i / 4) * 40; s += `<rect x="${x}" y="${y}" width="62" height="28" rx="6" fill="${C.card2}" stroke="${C.line}"/><text x="${x + 31}" y="${y + 19}" text-anchor="middle" fill="${C.soft}" font-size="12" font-family="JetBrains Mono, monospace">${esc(c.replace(/ /g, '·'))}</text>`; });
+  s += `<text x="264" y="190" fill="${C.mute}" font-size="12">65.251 cột · bắt được lỗi gõ, không dấu</text><text x="264" y="208" fill="${C.mute}" font-size="12">tf → 1 + log tf, × idf, chuẩn L2</text><text x="264" y="240" fill="${C.rose}" font-size="13">x₁ ∈ ℝ^65.251 (thưa)</text>`;
+  s += `<rect x="250" y="290" width="300" height="220" rx="10" fill="${C.card}" stroke="${C.line}"/><text x="264" y="316" fill="${C.ink}" font-size="15" font-weight="600">n-gram từ 1–2</text>`;
+  wd.forEach((c, i) => { const x = 264 + (i % 3) * 92, y = 336 + Math.floor(i / 3) * 38; s += `<rect x="${x}" y="${y}" width="84" height="28" rx="6" fill="${C.card2}" stroke="${C.line}"/><text x="${x + 42}" y="${y + 19}" text-anchor="middle" fill="${C.soft}" font-size="12" font-family="JetBrains Mono, monospace">${esc(c)}</text>`; });
+  s += `<text x="264" y="470" fill="${C.mute}" font-size="12">23.887 cột · bắt cụm từ đặc trưng</text><text x="264" y="492" fill="${C.rose}" font-size="13">x₂ ∈ ℝ^23.887 (thưa)</text>`;
+  s += edge([[210, 240], [230, 240], [230, 150], [246, 150]]);
+  s += edge([[210, 280], [230, 280], [230, 400], [246, 400]]);
+  const cx = hybrid ? 620 : 640;
+  s += `<rect x="${cx}" y="170" width="${hybrid ? 120 : 140}" height="180" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${cx + 14}" y="196" fill="${C.ink}" font-size="15" font-weight="600">Ghép</text><text x="${cx + 14}" y="220" fill="${C.soft}" font-size="13">[x₁ | x₂]</text><text x="${cx + 14}" y="244" fill="${C.soft}" font-size="13">89.138 chiều</text><text x="${cx + 14}" y="268" fill="${C.soft}" font-size="13">≈ 150 khác 0</text>${hybrid ? `<text x="${cx + 14}" y="300" fill="${C.rose}" font-size="13">+ e (384)</text><text x="${cx + 14}" y="320" fill="${C.rose}" font-size="13">= 89.522</text>` : ''}`;
+  s += edge([[550, 150], [590, 150], [590, 220], [cx - 4, 220]]);
+  s += edge([[550, 400], [590, 400], [590, 300], [cx - 4, 300]]);
+  return s + heads(cx + (hybrid ? 120 : 140), 260, hybrid ? '89.522' : '89.138', false);
+}
+function heads(x0, y0, dim, ft) {
+  let s = '';
+  const hx = x0 + 70;
+  s += `<rect x="${hx}" y="120" width="200" height="96" rx="10" fill="${C.card}" stroke="${C.line}"/>${'<g color="' + C.rose + '">' + ico('ShieldAlert', hx + 12, 131, 20) + '</g>'}<text x="${hx + 40}" y="146" fill="${C.ink}" font-size="15" font-weight="600">Đầu rác</text><text x="${hx + 14}" y="170" fill="${C.soft}" font-size="13">${ft ? 'logit z₀ của Linear' : 'logistic ' + dim + ' → 1'}</text><text x="${hx + 14}" y="192" fill="${C.mute}" font-size="12">${ft ? 'BCE trên mọi tin' : 'w·x + b, không sigmoid'}</text>`;
+  s += `<rect x="${hx}" y="300" width="200" height="120" rx="10" fill="${C.card}" stroke="${C.line}"/>${'<g color="' + C.rose + '">' + ico('Tags', hx + 12, 311, 20) + '</g>'}<text x="${hx + 40}" y="326" fill="${C.ink}" font-size="15" font-weight="600">9 đầu nhóm</text><text x="${hx + 14}" y="350" fill="${C.soft}" font-size="13">${ft ? 'logit z₁…z₉ → sigmoid' : '9 × logistic ' + dim + ' → 1'}</text><text x="${hx + 14}" y="372" fill="${C.mute}" font-size="12">${ft ? 'BCE có mặt nạ: chỉ tin có nhóm' : 'một-với-còn-lại, sigmoid'}</text><text x="${hx + 14}" y="394" fill="${C.mute}" font-size="12">mỗi nhóm độc lập, đa nhãn</text>`;
+  s += edge([[x0, y0], [x0 + 35, y0], [x0 + 35, 168], [hx - 4, 168]]);
+  s += edge([[x0, y0], [x0 + 35, y0], [x0 + 35, 360], [hx - 4, 360]]);
+  const ox = hx + 240;
+  s += `<rect x="${ox}" y="132" width="${1220 - ox}" height="72" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${ox + 14}" y="160" fill="${C.ink}" font-size="14" font-weight="600">text_margin</text><text x="${ox + 14}" y="184" fill="${C.soft}" font-size="12">1 số thực (log-odds)</text>`;
+  s += `<rect x="${ox}" y="318" width="${1220 - ox}" height="84" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${ox + 14}" y="346" fill="${C.ink}" font-size="14" font-weight="600">group_p1…p9</text><text x="${ox + 14}" y="370" fill="${C.soft}" font-size="12">9 xác suất ∈ [0, 1]</text>`;
+  s += edge([[hx + 200, 168], [ox - 4, 168]], '', {hot: true});
+  s += edge([[hx + 200, 360], [ox - 4, 360]], '', {hot: true});
+  s += `<text x="${ox}" y="450" fill="${C.mute}" font-size="12">→ vào cây và đầu ra nhóm</text>`;
+  return s;
+}
+function drawEncoder(m) {
+  let s = DEFS;
+  const d = m.d;
+  s += box({x: 16, y: 210, w: 150, h: 100, t: 'Văn bản', icon: 'MessageSquareText', s: ['"quán bar ngách', '157/18 ồn ào..."']});
+  const tokY = 120;
+  s += `<rect x="186" y="${tokY}" width="160" height="${m.seg ? 320 : 260}" rx="10" fill="${C.card}" stroke="${C.line}"/>`;
+  let ty = tokY + 26;
+  if (m.seg) { s += `<text x="200" y="${ty}" fill="${C.ink}" font-size="15" font-weight="600">Tách từ pyvi</text><text x="200" y="${ty + 20}" fill="${C.soft}" font-size="12" font-family="JetBrains Mono, monospace">quán_bar ngách</text><text x="200" y="${ty + 38}" fill="${C.soft}" font-size="12" font-family="JetBrains Mono, monospace">ồn_ào ca đêm</text>`; ty += 64; }
+  s += `<text x="200" y="${ty}" fill="${C.ink}" font-size="15" font-weight="600">Token hóa</text><text x="200" y="${ty + 20}" fill="${C.soft}" font-size="12">${esc(m.tok)}</text><text x="200" y="${ty + 38}" fill="${C.soft}" font-size="12">từ vựng ${m.vocab}</text>`;
+  const toks = m.seg ? ['<s>', 'quán_bar', 'ngách', '157', '/', '…', '</s>'] : ['<s>', '▁quán', '▁bar', '▁ng', 'ách', '…', '</s>'];
+  toks.forEach((t, i) => { const y = ty + 54 + i * 24; s += `<rect x="200" y="${y}" width="132" height="20" rx="4" fill="${C.card2}"/><text x="208" y="${y + 14}" fill="${C.soft}" font-size="11" font-family="JetBrains Mono, monospace">${esc(t)}</text>`; });
+  s += edge([[166, 260], [182, 260]]);
+  // embedding
+  s += `<rect x="370" y="150" width="140" height="220" rx="10" fill="${C.card}" stroke="${C.line}"/><text x="384" y="176" fill="${C.ink}" font-size="15" font-weight="600">Embedding</text><text x="384" y="198" fill="${C.soft}" font-size="12">token + vị trí</text><text x="384" y="216" fill="${C.soft}" font-size="12">LayerNorm, dropout</text>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="${384 + i * 18}" y="236" width="12" height="90" rx="2" fill="${i === 5 ? C.card2 : C.dusk}" opacity="${0.45 + i * 0.09}"/>`;
+  s += `<text x="384" y="352" fill="${C.rose}" font-size="13">n × ${d}</text>`;
+  s += edge([[346, 260], [366, 260]]);
+  // encoder stack
+  const ex = 540, ey = 60;
+  for (let i = 4; i >= 0; i--) s += `<rect x="${ex + i * 6}" y="${ey + i * 6}" width="300" height="420" rx="12" fill="${C.card}" stroke="${C.line}"/>`;
+  s += `<text x="${ex + 16}" y="${ey + 28}" fill="${C.ink}" font-size="15" font-weight="600">${m.L} khối encoder (lớp ẩn)</text><text x="${ex + 16}" y="${ey + 48}" fill="${C.mute}" font-size="12">mỗi khối giữ kích thước n × ${d}</text>`;
+  const blk = [
+    ['Tự chú ý nhiều đầu', `${m.H} đầu × ${d / m.H} chiều · Q, K, V`],
+    ['Cộng dư + LayerNorm', `h + Attn(h)`],
+    ['Mạng truyền thẳng', `${d} → ${m.F} → ${d}, GELU`],
+    ['Cộng dư + LayerNorm', `h + FFN(h)`]
+  ];
+  blk.forEach(([a, b], i) => { const y = ey + 72 + i * 80; s += `<rect x="${ex + 16}" y="${y}" width="268" height="62" rx="8" fill="${i % 2 ? C.card2 : '#3a1d33'}" stroke="${i % 2 ? C.line : C.rose}"/><text x="${ex + 30}" y="${y + 26}" fill="${C.ink}" font-size="14" font-weight="600">${a}</text><text x="${ex + 30}" y="${y + 46}" fill="${C.soft}" font-size="12">${b}</text>`; if (i < 3) s += `<path d="M${ex + 150} ${y + 62} v16" stroke="${C.dusk}" stroke-width="1.5" marker-end="url(#ar)"/>`; });
+  s += `<path d="M${ex + 296} ${ey + 390} q 22 -150 0 -300" fill="none" stroke="${C.dusk}" stroke-dasharray="4 4" marker-end="url(#ar)"/><text x="${ex + 250}" y="${ey + 410}" fill="${C.mute}" font-size="12" text-anchor="end">× ${m.L}, tối đa ${m.len} token</text>`;
+  s += edge([[510, 260], [536, 260]]);
+  // pooling
+  const px = 870;
+  s += `<rect x="${px}" y="150" width="130" height="${m.ft ? 140 : 200}" rx="10" fill="${C.card}" stroke="${C.line}"/><text x="${px + 14}" y="176" fill="${C.ink}" font-size="15" font-weight="600">Gộp</text><text x="${px + 14}" y="198" fill="${C.soft}" font-size="12">trung bình token</text><text x="${px + 14}" y="216" fill="${C.soft}" font-size="12">có mặt nạ</text>`;
+  if (!m.ft) s += `<text x="${px + 14}" y="248" fill="${C.ink}" font-size="15" font-weight="600">Chuẩn L2</text><text x="${px + 14}" y="268" fill="${C.soft}" font-size="12">‖e‖ = 1</text>`;
+  else s += `<text x="${px + 14}" y="246" fill="${C.soft}" font-size="12">dropout 0,1</text>`;
+  s += `<text x="${px + 14}" y="${m.ft ? 274 : 330}" fill="${C.rose}" font-size="13">e ∈ ℝ^${d}</text>`;
+  s += edge([[846, 260], [px - 4, 260]]);
+  if (m.hybrid) s += `<rect x="${px}" y="380" width="130" height="80" rx="10" fill="${C.card}" stroke="${C.rose}" stroke-dasharray="4 4"/><text x="${px + 14}" y="406" fill="${C.ink}" font-size="14" font-weight="600">+ TF-IDF</text><text x="${px + 14}" y="426" fill="${C.soft}" font-size="12">89.138 chiều</text><text x="${px + 14}" y="444" fill="${C.soft}" font-size="12">ghép [x | e]</text>`;
+  // heads (compact, at right)
+  const hx = 1030;
+  if (m.ft) {
+    s += `<rect x="${hx}" y="150" width="190" height="140" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${hx + 14}" y="176" fill="${C.ink}" font-size="15" font-weight="600">Linear ${d} → 10</text><text x="${hx + 14}" y="200" fill="${C.soft}" font-size="12">z₀: logit rác (BCE)</text><text x="${hx + 14}" y="220" fill="${C.soft}" font-size="12">z₁…₉: sigmoid nhóm</text><text x="${hx + 14}" y="240" fill="${C.soft}" font-size="12">BCE có mặt nạ</text><text x="${hx + 14}" y="268" fill="${C.mute}" font-size="12">bias khởi tạo theo tỷ lệ nhãn</text>`;
+    s += edge([[px + 130, 220], [hx - 4, 220]], '', {hot: true});
+  } else {
+    const hd = m.hybrid ? '89.522' : String(d);
+    s += `<rect x="${hx}" y="110" width="190" height="96" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${hx + 14}" y="136" fill="${C.ink}" font-size="15" font-weight="600">Đầu rác</text><text x="${hx + 14}" y="158" fill="${C.soft}" font-size="12">logistic ${hd} → 1</text><text x="${hx + 14}" y="178" fill="${C.rose}" font-size="12">text_margin</text>`;
+    s += `<rect x="${hx}" y="300" width="190" height="110" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="${hx + 14}" y="326" fill="${C.ink}" font-size="15" font-weight="600">9 đầu nhóm</text><text x="${hx + 14}" y="348" fill="${C.soft}" font-size="12">9 × logistic ${hd} → 1</text><text x="${hx + 14}" y="368" fill="${C.soft}" font-size="12">sigmoid, đa nhãn</text><text x="${hx + 14}" y="390" fill="${C.rose}" font-size="12">group_p1…p9</text>`;
+    s += edge([[px + 130, 250], [1012, 250], [1012, 160], [hx - 4, 160]], '', {hot: true});
+    s += edge([[px + 130, 250], [1012, 250], [1012, 350], [hx - 4, 350]], '', {hot: true});
+    if (m.hybrid) s += edge([[px + 65, 380], [px + 65, 300]], '', {dash: true, hot: true});
+  }
+  s += `<text x="16" y="540" fill="${C.mute}" font-size="12">${esc(m.name)} · ${esc(m.type)} · ${m.params} tham số</text>`;
+  return s;
+}
+function encoderSpec(m) {
+  return [['Thân', m.name], ['Kiến trúc', `${m.type}, ${m.L} khối, ẩn ${m.d}, ${m.H} đầu chú ý, FFN ${m.F}`], ['Token hóa', `${m.tok}, từ vựng ${m.vocab}${m.seg ? ', cần tách từ pyvi' : ''}`], ['Độ dài tối đa', `${m.len} token`], ['Lối ra thân', m.ft ? `vector ${m.d} chiều sau gộp trung bình` : `embedding ${m.d} chiều, chuẩn L2`], ['Đầu ra', m.ft ? 'Linear 768 → 10 (1 rác + 9 nhóm)' : (m.hybrid ? 'logistic trên [TF-IDF | embedding] 89.522 chiều' : `logistic ${m.d} → 1 và 9 × logistic ${m.d} → 1`)], ['Tham số', m.params], ['Tốc độ', m.speed]];
+}
+const TRAIN = {
+  setfit: [['Bước 1 · chọn mẫu', 'Từ các tin trước mốc, lấy tối đa 48 tin cho mỗi đích trong 10 đích (rác + 9 nhóm), thêm tin hợp lệ không nhóm làm mẫu âm.'], ['Bước 2 · ghép cặp', 'Cặp dương khi hai tin cùng là rác hoặc có chung ít nhất một nhóm; còn lại là cặp âm. 10 vòng ghép trên mẫu.'], ['Bước 3 · học tương phản', 'Hàm mất mát cosine: kéo cặp dương lại gần, đẩy cặp âm ra xa. AdamW, tốc độ 2·10⁻⁵, 1 epoch, batch 32, fp16 trên GPU.'], ['Bước 4 · đầu logistic', 'Mã hóa mọi tin trước mốc bằng thân đã học, rồi học đầu rác và 9 đầu nhóm. Độ mạnh điều chuẩn C chọn trên phần kiểm định.'], ['Đóng băng', 'num_iterations = 0 bỏ qua bước 1–3: dùng thân gốc, chỉ học đầu. Embedding được nhớ đệm, các lần học sau không phải mã hóa lại.']],
+  phobert: [['Dữ liệu', 'Văn bản tách từ pyvi, cắt 96 token. Có thể chỉ học trên N tin gần nhất trước mốc.'], ['Mất mát', 'BCE cho logit rác trên mọi tin, cộng BCE trung bình 9 nhóm chỉ trên tin hợp lệ có nhóm.'], ['Tối ưu', 'AdamW, thân 3·10⁻⁵, đầu 10⁻³, khởi động 10% rồi giảm tuyến tính, cắt gradient 1, fp16 trên GPU, 2 epoch.'], ['Khởi tạo đầu', 'Độ lệch của mỗi đầu ra đặt bằng log-odds tỷ lệ nhãn, để những bước đầu học nội dung thay vì học tỷ lệ.'], ['Tình trạng', 'Tạm hoãn. Chạy thử nhỏ trên CPU cho thấy cần GPU; checkpoint gốc vinai cần đăng nhập Hugging Face.']]
+};
+function setMode(k) {
+  const m = M[k];
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === k)));
+  $('arch').innerHTML = k === 'tfidf' ? drawTfidf(m, false) : drawEncoder(m);
+  $('arch-cap').textContent = m.cap;
+  const spec = k === 'tfidf' ? m.spec : encoderSpec(m);
+  $('spec').tBodies[0].innerHTML = spec.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  const tr = k === 'tfidf' ? m.train : (k === 'phobert' ? TRAIN.phobert : TRAIN.setfit);
+  $('train-steps').innerHTML = tr.map(([a, b]) => `<div class="risk"><span>${ico(k === 'tfidf' ? 'Sigma' : 'Network')}</span><p><b>${esc(a)}.</b> ${esc(b)}</p></div>`).join('');
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+setMode('tfidf');
+
+/* ---------- behaviour timeline ---------- */
+{
+  // piecewise axis: [24h..1h] 40%, [1h..1m] 30%, [1m..1s] 20%, [1s..t] 10%
+  const x0 = 60, x1 = 1180, W = x1 - x0;
+  const segs = [[86400, 3600, 0, .38], [3600, 60, .38, .68], [60, 1, .68, .9], [1, 0, .9, 1]];
+  const X = age => { for (const [a, b, p, q] of segs) if (age <= a && age >= b) return x0 + W * (p + (q - p) * (a - age) / (a - b)); return x0; };
+  let s = DEFS;
+  s += `<line x1="${x0}" y1="150" x2="${x1}" y2="150" stroke="${C.dusk}" stroke-width="1.5"/>`;
+  [[86400, '−24 giờ'], [3600, '−1 giờ'], [60, '−1 phút'], [1, '−1 giây'], [0, 't']].forEach(([a, l]) => { const x = X(a); s += `<line x1="${x}" y1="144" x2="${x}" y2="156" stroke="${C.dusk}"/><text x="${x}" y="176" text-anchor="middle" fill="${C.mute}" font-size="12">${l}</text>`; });
+  [[86400, '24h', 30], [3600, '1h', 54], [60, '1m', 78], [1, '1s', 102]].forEach(([a, l, y]) => { const x = X(a); s += `<rect x="${x}" y="${y}" width="${X(0) - x}" height="16" rx="3" fill="${C.card2}" stroke="${C.line}"/><text x="${x + 6}" y="${y + 12}" fill="${C.soft}" font-size="11">cửa sổ ${l}</text>`; });
+  const ev = [[70000, 0], [30000, 0], [2400, 0], [55, 1], [50, 1], [44, 1], [38, 1], [31, 1], [25, 1], [19, 1], [12, 1], [6, 1], [0.4, 0]];
+  ev.forEach(([a, f]) => { const x = X(a); s += `<circle cx="${x}" cy="150" r="6" fill="${f ? C.rose : C.dusk}" stroke="#160c1a" stroke-width="2"/>`; });
+  s += `<circle cx="${X(0)}" cy="150" r="9" fill="none" stroke="#fff" stroke-width="2"/><text x="${X(0) - 8}" y="214" text-anchor="end" fill="#fff" font-size="13">tin hiện tại: không tự đếm mình</text>`;
+  s += `<circle cx="${x0 + 10}" cy="236" r="6" fill="${C.rose}"/><text x="${x0 + 24}" y="240" fill="${C.soft}" font-size="12">tin trước bị hệ thống nghi rác</text><circle cx="${x0 + 250}" cy="236" r="6" fill="${C.dusk}"/><text x="${x0 + 264}" y="240" fill="${C.soft}" font-size="12">tin trước không bị nghi</text>`;
+  $('timeline').innerHTML = s;
+}
+$('keys').innerHTML = [
+  ['UserRoundSearch', 'Người gửi', 'userid', ['user_n_1s, _1m, _1h, _24h', 'user_no_history_24h', 'user_text_flag_1h, _24h: tin trước có điểm văn bản > 0', 'user_gap_seconds: cách tin trước bao lâu', 'user_exact_24h, user_dup_ratio_24h: tự lặp lại']],
+  ['Copy', 'Văn bản y hệt', 'chuỗi sau chuẩn hóa', ['exact_n_1h, exact_n_24h', 'exact_users_24h: bao nhiêu người gửi cùng câu']],
+  ['Radar', 'Mẫu câu', 'bỏ dấu, bỏ chữ số', ['template_n_1m, _1h, _24h', 'template_users_24h', 'template_text_flag_24h', 'Bắt chuỗi gửi hàng loạt đổi số nhà']],
+  ['MapPin', 'Vùng 300 m trong 1 giờ', 'ô lưới 3D trên mặt cầu', ['gps_missing', 'near_n_1h, near_users_1h', 'near_same_template_1h', 'near_text_flag_1h']],
+  ['GitMerge', 'Gần giống', 'trigram ký tự', ['max_trigram_jaccard: so với tối đa 20 tin gần nhất (6 cùng người gửi, 6 cùng mẫu, 8 cùng vùng)']],
+  ['Timer', 'Giới hạn kho', '200.000 tin, 512 tin mỗi khóa', ['history_limited = 1 khi một khóa đã bị cắt bớt trong cửa sổ']]
+].map(([i, t, k, f]) => `<div class="card"><div class="hd">${ico(i)}<h3>${t}</h3></div><p class="note">khóa: ${k}</p><ul>${f.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+/* ---------- features ---------- */
+const GAIN = [['template_n_24h', 71.5], ['text_margin', 25.7], ['cos_hour', .4], ['sin_hour', .3], ['group_p7', .3], ['length', .3], ['max_trigram_jaccard', .2], ['template_n_1m', .2], ['group_max', .2], ['char_diversity', .2], ['37 đặc trưng còn lại', .7]];
+$('gain').innerHTML = GAIN.map(([n, v], i) => `<div class="bar"><span><code style="color:${i < 2 ? 'var(--rose)' : 'var(--soft)'}">${n}</code></span><span><i class="${i < 2 ? 'hot' : ''}" style="width:${Math.max(v / 71.5 * 100, .8)}%"></i></span><em>${String(v).replace('.', ',')}%</em></div>`).join('');
+const FEATS = [
+  ['MessageSquareText', 'Văn bản (16)', ['text_margin', 'group_p1 … group_p9', 'group_max', 'length', 'char_diversity', 'digit_ratio', 'sin_hour, cos_hour (giờ Việt Nam)']],
+  ['UserRoundSearch', 'Người gửi (10)', ['user_no_history_24h', 'user_n_1s, user_n_1m, user_n_1h, user_n_24h', 'user_text_flag_1h, user_text_flag_24h', 'user_gap_seconds', 'user_exact_24h, user_dup_ratio_24h']],
+  ['Copy', 'Câu chữ lặp lại (9)', ['exact_n_1h, exact_n_24h, exact_users_24h', 'template_n_1m, template_n_1h, template_n_24h', 'template_users_24h, template_text_flag_24h', 'max_trigram_jaccard']],
+  ['MapPin', 'Vị trí (5) và kho (1)', ['gps_missing', 'near_n_1h, near_users_1h', 'near_same_template_1h, near_text_flag_1h', 'history_limited']]
+];
+$('featlist').innerHTML = `<div class="grid">${FEATS.map(([i, t, f]) => `<div class="card"><div class="hd">${ico(i)}<h3>${t}</h3></div><ul>${f.map(x => `<li><code style="color:var(--soft)">${x}</code></li>`).join('')}</ul></div>`).join('')}</div>`;
+
+/* ---------- gbm diagram ---------- */
+{
+  let s = DEFS;
+  s += `<rect x="20" y="80" width="150" height="170" rx="10" fill="${C.card}" stroke="${C.line}"/><text x="34" y="106" fill="${C.ink}" font-size="15" font-weight="600">x ∈ ℝ⁴¹</text>`;
+  for (let i = 0; i < 8; i++) s += `<rect x="34" y="${118 + i * 14}" width="${40 + (i * 37 % 80)}" height="9" rx="2" fill="${i < 2 ? C.rose : C.dusk}" opacity=".8"/>`;
+  s += `<text x="34" y="240" fill="${C.mute}" font-size="12">16 văn bản + 25 hành vi</text>`;
+  const tree = (x, y, sc, hot) => { const p = []; const n = (cx, cy, dx, depth) => { p.push(`<circle cx="${cx}" cy="${cy}" r="${4 * sc}" fill="${hot ? C.rose : C.dusk}"/>`); if (depth) { [-1, 1].forEach(k => { p.push(`<line x1="${cx}" y1="${cy}" x2="${cx + k * dx}" y2="${cy + 26 * sc}" stroke="${C.line}" stroke-width="1.4"/>`); n(cx + k * dx, cy + 26 * sc, dx / 2, depth - 1); }); } }; n(x, y, 30 * sc, 3); return p.join(''); };
+  const tx = [260, 400, 540];
+  tx.forEach((x, i) => { s += tree(x, 96, 1, i === 0); s += `<text x="${x}" y="215" text-anchor="middle" fill="${C.soft}" font-size="13">cây ${i === 2 ? 160 : i + 1}</text><text x="${x}" y="234" text-anchor="middle" fill="${C.mute}" font-size="12">f${i === 2 ? '₁₆₀' : ['₁', '₂'][i]}(x)</text>`; });
+  s += `<text x="470" y="160" fill="${C.mute}" font-size="20">…</text>`;
+  s += edge([[170, 165], [222, 165]]);
+  s += `<rect x="640" y="110" width="150" height="110" rx="10" fill="#3a1d33" stroke="${C.rose}"/><text x="654" y="138" fill="${C.ink}" font-size="15" font-weight="600">Điểm thô</text><text x="654" y="164" fill="${C.soft}" font-size="13">s = Σ fₖ(x)</text><text x="654" y="186" fill="${C.mute}" font-size="12">160 cây × 0,05</text>`;
+  s += edge([[600, 165], [636, 165]]);
+  // sigmoid curve
+  const gx = 830, gy = 60, gw = 220, gh = 200;
+  s += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="10" fill="${C.card}" stroke="${C.line}"/>`;
+  let path = '';
+  for (let i = 0; i <= 60; i++) { const sv = -12 + i * 0.3; const p = 1 / (1 + Math.exp(-(1.38 * sv + 1.735))); const px = gx + 16 + (i / 60) * (gw - 32); const py = gy + gh - 34 - p * (gh - 70); path += (i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); }
+  s += `<path d="${path}" fill="none" stroke="${C.rose}" stroke-width="2"/>`;
+  const thrY = gy + gh - 34 - 0.0478 * (gh - 70);
+  s += `<line x1="${gx + 16}" y1="${thrY}" x2="${gx + gw - 16}" y2="${thrY}" stroke="#fff" stroke-dasharray="3 3"/><text x="${gx + gw - 18}" y="${thrY - 6}" text-anchor="end" fill="#fff" font-size="11">ngưỡng 0,048</text><text x="${gx + 16}" y="${gy + 24}" fill="${C.ink}" font-size="14" font-weight="600">σ(1,38 s + 1,74)</text><text x="${gx + gw / 2}" y="${gy + gh - 12}" text-anchor="middle" fill="${C.mute}" font-size="11">s từ −12 đến 6</text>`;
+  s += edge([[790, 165], [826, 165]]);
+  const out = [['SUSPECTED_SPAM', 'p ≥ 0,0478', true], ['REVIEW', '0,0239 ≤ p < 0,0478', false], ['ACCEPT', 'p < 0,0239', false]];
+  out.forEach(([a, b, h], i) => { const y = 64 + i * 70; s += `<rect x="1090" y="${y}" width="135" height="56" rx="8" fill="${h ? '#3a1d33' : C.card}" stroke="${h ? C.rose : C.line}"/><text x="1102" y="${y + 23}" fill="${C.ink}" font-size="13" font-weight="600">${a}</text><text x="1102" y="${y + 42}" fill="${C.soft}" font-size="11">${b}</text>`; s += edge([[1050, 160], [1070, 160], [1070, y + 28], [1086, y + 28]], '', {hot: h}); });
+  s += `<text x="20" y="300" fill="${C.mute}" font-size="12">Học: mục tiêu nhị phân, 160 vòng, 1 luồng, xác định (deterministic), trên điểm văn bản ngoài mẫu của phần 25–70%.</text>`;
+  $('gbm').innerHTML = s;
+}
+
+/* ---------- groups ---------- */
+const F1 = [['1 · Kinh doanh không phép', .968], ['2 · Kinh doanh sai phép', .969], ['3 · Quá giờ quy định', .932], ['4 · Không khai báo cư trú', .957], ['5 · Tệ nạn xã hội', .955], ['6 · Vi phạm cầm đồ', .989], ['7 · Tiếng ồn trật tự', .961], ['8 · Vi phạm an toàn PCCC', .955], ['9 · Vi phạm pháp luật', .993]];
+$('f1').innerHTML = F1.map(([n, v]) => `<div class="bar" style="grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.4em"><span>${n}</span><span><i class="${v < .94 ? 'hot' : ''}" style="width:${(v - .85) / .15 * 100}%"></i></span><em>${v.toFixed(3).replace('.', ',')}</em></div>`).join('') + `<p class="note" style="margin-top:8px">Trục bắt đầu từ 0,85. Accuracy 95,97%, macro-F1 0,964, đúng trong 2 nhóm đầu 100%.</p>`;
+
+/* ---------- alerts ---------- */
+const LV = [['NONE', '#4a3656'], ['WATCH', '#8f7aa8'], ['WARN', '#e6a0b8'], ['BLOCK_SUGGESTED', '#ff8fa3']];
+$('rules').innerHTML = [
+  ['Eye', 'WATCH', ['≥ 2 tin trong 1 giây', '≥ 5 tin trong 1 giờ', '≥ 2 tin bị nghi rác trong 24 giờ']],
+  ['TriangleAlert', 'WARN', ['≥ 5 tin trong 1 phút', '≥ 10 tin trong 1 giờ', '≥ 3 tin bị nghi rác trong 1 giờ', '≥ 50% tin bị nghi rác khi có ≥ 4 tin trong 24 giờ']],
+  ['Siren', 'BLOCK_SUGGESTED', ['≥ 20 tin trong 1 giờ', '≥ 10 tin bị nghi rác trong 24 giờ', 'Chỉ là đề xuất, không chặn tự động']]
+].map(([i, n, r], k) => `<div class="lv" style="border-color:${LV[k + 1][1]}"><h3 style="color:${LV[k + 1][1]}">${ico(i)}${n}</h3><ul>${r.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+$('lv-legend').innerHTML = LV.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('');
+const PER = [['Người dân báo 1 lần', [5210, 0, 0, 0]], ['Nhóm cùng báo 1 vụ', [2187, 0, 0, 0]], ['Báo lặp 1 quán', [1983, 0, 0, 0]], ['Người gửi thử', [145, 1, 0, 0]], ['Người quảng cáo', [93, 0, 0, 0]], ['Gửi rác thủ công', [726, 450, 368, 10]], ['Máy gửi hàng loạt', [214, 57, 314, 243]]];
+$('personas').innerHTML = PER.map(([n, v]) => { const t = v.reduce((a, b) => a + b, 0); return `<div class="bar" style="grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.4em"><span>${n}</span><span class="stack3">${v.map((x, i) => x ? `<span style="width:${x / t * 100}%;background:${LV[i][1]}" title="${LV[i][0]} ${x}"></span>` : '').join('')}</span><em>${t.toLocaleString('vi-VN')}</em></div>`; }).join('');
+
+/* ---------- examples ---------- */
+const EX = [
+  {t: 'Người dân, gõ không dấu, nêu hai vi phạm', icon: 'Users', note: 'Nhãn: hợp lệ, nhóm chính 7 "Tiếng ồn", phụ 3 "Quá giờ". Mô hình đảo thứ tự hai nhóm nhưng giữ đủ cả hai. Người gửi chưa có lịch sử, không cảnh báo.',
+   input: {text: 'kinh gui cong an phuong, quan bar ngach 157/18 ton duc thang on ao ca dem, ng dan khong ngu dc va mo cua ca dem, khong theo gio quy dinh toi hom kia. mong dc kiem tra som.', timestamp: 1774280002, longitude: 105.814751, latitude: 21.03394, userid: '95346d3ad8eadc66bea2'},
+   out: {is_spam: false, spam_probability: 0.0000716, decision: 'ACCEPT', category: {code: 3, name: 'Quá giờ quy định', score: 0.926, confidence: 'HIGH'}, categories_secondary: [{code: 7, name: 'Tiếng ồn trật tự', score: 0.894}], user_stats: {'1s': {total: 0, suspected_spam: 0}, '1m': {total: 0, suspected_spam: 0}, '1h': {total: 0, suspected_spam: 0}, '24h': {total: 0, suspected_spam: 0}}, user_alert: {level: 'NONE', reasons: []}, duplicate_candidate: false, verification_status: 'UNVERIFIED', top_features: [{name: 'template_n_24h', value: 0, raw_contribution: -1.373}, {name: 'char_diversity', value: 0.164, raw_contribution: -1.293}, {name: 'text_margin', value: -7.25, raw_contribution: -0.684}, {name: 'sin_hour', value: -0.369, raw_contribution: -0.329}]}},
+  {t: 'Máy gửi hàng loạt, tin thứ 11 trong 1 phút', icon: 'Siren', note: 'Nhãn: rác loại FLOOD, nội dung chép một phản ánh thật về lưu trú. Văn bản tự nó trông hợp lệ (điểm −2,27); mẫu câu lặp 10 lần trong 24 giờ đẩy điểm thô lên +9,1.',
+   input: {text: 'báo cáo: nhà nghỉ ở số 81 đường phan đình phùng có nhiều thanh niên lạ ở trọ không khai báo đêm qua. người dân rất bức xúc.', timestamp: 1774250474, longitude: 105.8922, latitude: 21.070794, userid: '54c22158b4126a5269a9'},
+   out: {is_spam: true, spam_probability: 0.99999, decision: 'SUSPECTED_SPAM', category: {code: 4, name: 'Không khai báo cư trú', score: 0.969, confidence: 'HIGH'}, categories_secondary: [], user_stats: {'1s': {total: 0, suspected_spam: 0}, '1m': {total: 10, suspected_spam: 9}, '1h': {total: 10, suspected_spam: 9}, '24h': {total: 10, suspected_spam: 9}}, user_alert: {level: 'BLOCK_SUGGESTED', reasons: ['10 tin bị nghi rác trong 24 giờ', '11 tin trong 1 phút', '11 tin trong 1 giờ', '10 tin bị nghi rác trong 1 giờ', '10/11 tin trong 24 giờ bị nghi rác']}, duplicate_candidate: true, verification_status: 'UNVERIFIED', top_features: [{name: 'template_n_24h', value: 10, raw_contribution: 9.115}, {name: 'max_trigram_jaccard', value: 1, raw_contribution: 1.082}, {name: 'template_n_1m', value: 10, raw_contribution: 0.924}, {name: 'text_margin', value: -2.265, raw_contribution: -0.242}]}}
+];
+$('examples').innerHTML = EX.map((e, i) => `<div class="card"><div class="hd">${ico(e.icon)}<h3>${esc(e.t)}</h3></div><p>${esc(e.note)}</p><p class="note">Đầu vào</p><pre>${esc(JSON.stringify(e.input, null, 1))}</pre><p class="note" style="margin-top:10px">Đầu ra (rút gọn số thập phân) <button class="copy" id="cp${i}" data-k="${i}">Chép JSON</button></p><pre>${esc(JSON.stringify(e.out, null, 1))}</pre></div>`).join('');
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(JSON.stringify(EX[b.dataset.k].out, null, 2)); b.textContent = 'Đã chép'; } catch (err) { b.textContent = 'Không chép được'; } }));
+
+/* ---------- training split ---------- */
+$('split').innerHTML = [['Khởi động 25%', 25, '#4a3656', '#fff'], ['Học cây 45%', 45, '#8f7aa8', '#1a0f1f'], ['Hiệu chỉnh 10%', 10, '#c9a6d8', '#1a0f1f'], ['Ngưỡng 10%', 10, '#e6a0b8', '#1a0f1f'], ['Kiểm thử 10%', 10, '#ff8fa3', '#1a0f1f']].map(([n, w, c, t]) => `<div style="width:${w}%;background:${c};color:${t}">${n}</div>`).join('');
+$('folds').innerHTML = [[0, 25, 25, 40], [0, 40, 40, 55], [0, 55, 55, 70], [0, 70, 70, 100]].map(([a, b, c, d], i) => `<div class="fold"><span>Lần ${i + 1}${i === 3 ? ' (dùng khi chạy)' : ''}</span><span class="t"><b style="left:${a}%;width:${b - a}%"></b><u style="left:${c}%;width:${d - c}%"></u></span></div>`).join('');
+$('phases').innerHTML = [
+  ['BrainCircuit', 'Điểm văn bản ngoài mẫu', '4 lần học văn bản cho điểm của mọi tin từ 25% trở đi, mỗi điểm đến từ mô hình chưa thấy tin đó.'],
+  ['Trees', 'Học cây: 54.003 tin', 'LightGBM học trên 41 đặc trưng của phần 25–70%, kho hành vi được phát lại từ đầu dòng tin.'],
+  ['Gauge', 'Hiệu chỉnh: 12.000 tin', 'Khớp sigmoid trên điểm thô của cây.'],
+  ['Target', 'Chọn ngưỡng: 12.001 tin', 'Ngưỡng rác cho recall cao nhất với FPR ≤ 1%; ngưỡng tin cậy nhóm cho accuracy ≥ 90%.'],
+  ['FlaskConical', 'Kiểm thử: 12.001 tin', 'Chỉ đo một lần. 2.501 họ câu được băm vào từng phần; 46 họ vắt qua hai phần do đợt gửi hàng loạt cắt ngang mốc.']
+].map(([i, t, d]) => `<div class="card"><div class="hd">${ico(i)}<h3>${t}</h3></div><p>${d}</p></div>`).join('');
+
+/* ---------- results ---------- */
+const AB = [['Kết hợp (đang chạy)', 99.2, 58, .997, true], ['Chỉ văn bản', 80.1, 93, .884], ['Bỏ người gửi', 99.2, 65, .997], ['Bỏ vị trí', 99.1, 82, .996], ['Bỏ văn bản trùng', 97.1, 7, .989], ['Bỏ điểm văn bản', 94.4, 150, .979], ['Bỏ giờ trong ngày', 98.4, 11, .993]];
+$('ablation').tBodies[0].innerHTML = AB.map(([n, r, f, ap, h]) => `<tr${h ? ' style="color:var(--rose)"' : ''}><td>${n}</td><td class="n">${String(r).replace('.', ',')}%</td><td class="n">${f}</td><td class="n">${ap.toFixed(3).replace('.', ',')}</td></tr>`).join('');
+$('types').innerHTML = [['Quảng cáo', 100], ['Vô nghĩa', 100], ['Báo đùa', 100], ['Xúc phạm', 100], ['Gửi hàng loạt', 98.2]].map(([n, v]) => `<div class="bar"><span>${n}</span><span><i class="${v < 100 ? 'hot' : ''}" style="width:${v}%"></i></span><em>${String(v).replace('.', ',')}%</em></div>`).join('') + '<p class="note" style="margin-top:6px">Gửi hàng loạt: 813/828 tin.</p>';
+window.P4 = window.P4 || null;
+function p4() {
+  const R = window.P4_ROWS;
+  if (!R) return;
+  $('p4').innerHTML = `<p class="note">${R.note}</p><div class="bars">${R.rows.map(([n, v, h]) => `<div class="bar" style="grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.6em"><span>${n}</span><span><i class="${h ? 'hot' : ''}" style="width:${(v - R.min) / (1 - R.min) * 100}%"></i></span><em>${v.toFixed(3).replace('.', ',')}</em></div>`).join('')}</div><p class="note" style="margin-top:8px">${R.foot}</p>`;
+}
+window.P4_ROWS = {note: 'Chất lượng văn bản thuần (chưa có hành vi), 20.000 tin, AP phát hiện rác trên tập kiểm định 70–80%. Trục bắt đầu từ 0,8.', min: .8,
+  rows: [['MiniLM đóng băng, C=10', .9077], ['MiniLM đóng băng, C=1', .9025], ['Lai TF-IDF + MiniLM, C=1', .9391, true], ['Lai TF-IDF + MiniLM, C=10', .9374, true]],
+  foot: 'Lai tốt hơn embedding đơn (+0,03 AP) và giữ accuracy nhóm 95% so với 81–88%. Kết quả so với TF-IDF và SetFit có tinh chỉnh trên tập kiểm thử đang được chạy; bản này sẽ được cập nhật.'};
+p4();
+
+/* ---------- risks ---------- */
+$('risks').innerHTML = [
+  ['Scale', 'Cây dựa vào hai đặc trưng', 'template_n_24h chiếm 71,5% và text_margin 25,7% gain. Trên dữ liệu mô phỏng, tin rác hoặc lặp mẫu câu hoặc lộ qua chữ. Tin rác thật không lặp và viết giống phản ánh thật sẽ chỉ còn dựa vào văn bản.'],
+  ['Clock', 'Giờ trong ngày học theo lịch của bộ sinh', 'Ở một tin đầu đợt gửi hàng loạt, cos_hour đóng góp +1,51 vào điểm thô. Đó là lịch giả lập của bộ sinh dữ liệu, không phải quy luật thật. Cần kiểm tra lại khi có tin thật; có thể phải bỏ hai đặc trưng giờ.'],
+  ['FlaskConical', 'Dữ liệu là mô phỏng', 'Ngân hàng câu có giới hạn, nên TF-IDF gặp lại cụm từ quen, có lợi hơn thực tế. Cần một tập tin thật được gán nhãn theo hướng dẫn trước khi chọn bộ mã hóa.'],
+  ['Tags', 'Nhãn nhóm chính giữa hai vi phạm', 'Nhầm "Tiếng ồn" với "Quá giờ" chiếm phần lớn lỗi nhóm, đều ở tin nêu cả hai. Quy tắc chọn nhóm chính trong hướng dẫn gán nhãn quyết định con số này nhiều hơn mô hình.'],
+  ['BellRing', 'Ngưỡng cảnh báo và trần báo nhầm là giá trị khởi đầu', 'Chọn theo dữ liệu mô phỏng. Cần đặt lại theo năng lực duyệt của cán bộ và tần suất gửi thật.'],
+  ['Database', 'Kho hành vi trong bộ nhớ một tiến trình', 'Giữ 24 giờ, tối đa 200.000 tin. Chạy nhiều máy cần bản Redis; mất tiến trình thì phải phát lại lịch sử bằng --history.'],
+  ['Cpu', 'Chi phí của SetFit và PhoBERT', 'Chấm một tin mất 41–106 ms trên CPU so với 3 ms của TF-IDF, và model nặng 0,5 GB so với 3,5 MB. Chỉ đáng đổi khi AP trên tin thật tăng rõ.']
+].map(([i, t, d]) => `<div class="risk">${ico(i)}<p><b>${t}.</b> ${d}</p></div>`).join('');
+}
+</script>
+</body>
+</html>
