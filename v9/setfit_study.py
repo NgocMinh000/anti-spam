@@ -33,6 +33,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MINILM = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 BKAI = "bkai-foundation-models/vietnamese-bi-encoder"
 C_GRID = (1, 10, 100)
+# Contrastive budgets: a small one that fits a 4-core CPU, a larger one for a Colab T4.
+TUNED = {"cpu": [("minilm-setfit", dict(body=MINILM, samples_per_label=32, num_iterations=5))],
+         "gpu": [("minilm-setfit", dict(body=MINILM, samples_per_label=64, num_iterations=20)),
+                 ("bkai-setfit", dict(body=BKAI, samples_per_label=64, num_iterations=20))]}
 
 
 def accentless(text):
@@ -133,7 +137,7 @@ def body_family(prefix, fit, train, val, test, results):
     return base
 
 
-def part_a(rows, out):
+def part_a(rows, out, budget="cpu"):
     a, b, c, d, e, f = boundaries(rows)
     train, val, test = rows[:d], rows[d:e], rows[e:]
     results = []
@@ -143,12 +147,12 @@ def part_a(rows, out):
     print(json.dumps(results[-1]["spam"]["ap"]), flush=True)
     body_family("minilm-frozen", backend("setfit", body=MINILM, num_iterations=0), train, val, test, results)
     body_family("bkai-frozen", backend("setfit", body=BKAI, num_iterations=0), train, val, test, results)
-    body_family("minilm-setfit", backend("setfit", body=MINILM, samples_per_label=32, num_iterations=5),
-                train, val, test, results)
+    for prefix, options in TUNED[budget]:
+        body_family(prefix, backend("setfit", **options), train, val, test, results)
     return dict(train_n=len(train), validation_n=len(val), test_n=len(test), results=results)
 
 
-def part_b(rows, audit):
+def part_b(rows, audit, budget="cpu"):
     """Hold out every third behaviour phrasing per group (family = report|group|behaviour|...)."""
     def held(i):
         fam = audit[i]["family"].split("|")
@@ -162,10 +166,10 @@ def part_b(rows, audit):
     texts, y, cats = [r["text"] for r in train], [r["is_spam"] for r in train], [r["categories"] for r in train]
     results = []
     fits = [("tfidf", lambda: fit_text(texts, y, cats))]
-    for prefix, fit in (("minilm-frozen", backend("setfit", body=MINILM, num_iterations=0)),
-                        ("bkai-frozen", backend("setfit", body=BKAI, num_iterations=0)),
-                        ("minilm-setfit", backend("setfit", body=MINILM, samples_per_label=32,
-                                                  num_iterations=5))):
+    bodies = [("minilm-frozen", backend("setfit", body=MINILM, num_iterations=0)),
+              ("bkai-frozen", backend("setfit", body=BKAI, num_iterations=0))]
+    bodies += [(prefix, backend("setfit", **options)) for prefix, options in TUNED[budget]]
+    for prefix, fit in bodies:
         fits.append((prefix, lambda fit=fit: fit(texts, y, cats)))
     for name, make in fits:
         start = perf_counter()
@@ -189,6 +193,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, default=ROOT / "artifacts/v9-mid")
     p.add_argument("--parts", default="a,b")
+    p.add_argument("--budget", choices=sorted(TUNED), default="cpu", help="Contrastive tuning budget")
     args = p.parse_args()
     warnings.filterwarnings("ignore")
     rows = load_csv(args.data / "inputs.csv", labels=args.data / "labels.csv")
@@ -202,7 +207,8 @@ def main():
     if path.exists():
         report = json.loads(path.read_text())
     for part in args.parts.split(","):
-        report[part] = part_a(rows, out) if part == "a" else part_b(rows, audit)
+        report[part] = part_a(rows, out, args.budget) if part == "a" else part_b(rows, audit, args.budget)
+        report[part]["budget"] = args.budget
         path.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     print(path)
 
