@@ -140,6 +140,62 @@ Bản lai với C=1 (giá trị phần A chọn) đạt 88,3% và với C=100 đ
 - **PhoBERT** khi có vài nghìn tin thật đã gán nhãn trở lên, và cần hiểu cách diễn đạt mới mà TF-IDF chưa gặp.
 - Giữ TF-IDF làm mốc so sánh. Chỉ đổi khi AP trên **tin thật** của tập kiểm thử tăng rõ.
 
+
+## Kiểm thử độc lập: 1.000 tin do một mô hình khác tự viết
+
+Để kiểm tra nghi ngờ quá khớp, một tác tử Sonnet tự viết 1.000 tin (`v9/holdout/sonnet_1000.csv`). Tác tử này chỉ được biết bối cảnh, tên 9 nhóm và 5 loại rác. Nó không được đọc mã hay ngân hàng câu của bộ sinh dữ liệu.
+
+- 185 tin rác: quảng cáo 56, vô nghĩa 42, báo đùa 32, xúc phạm 28, gửi hàng loạt 27.
+- 815 tin hợp lệ, trong đó 34 tin có nhóm phụ.
+- 318 người gửi, thời gian 01–14/03/2026, địa bàn Hà Nội, khoảng 17% tin không có tọa độ.
+
+Mô hình giữ nguyên như khi học, chỉ chấm lại các tin theo thứ tự thời gian (`python -m v9.holdout_eval`).
+
+| | Tập kiểm thử mô phỏng (120k) | TF-IDF 120k | TF-IDF 20k | Lai bkai 20k |
+|---|---:|---:|---:|---:|
+| Kết hợp: recall | 99,2% | 84,9% | 87,0% | 93,5% |
+| Kết hợp: báo nhầm | **0,58%** | **23,9%** | **20,0%** | **29,0%** |
+| Kết hợp: precision | 97,2% | 44,6% | 49,7% | 42,3% |
+| Kết hợp: AP | 0,997 | 0,778 | 0,839 | 0,897 |
+| Kết hợp: recall khi báo nhầm 1% | — | 43,2% | 61,1% | 71,9% |
+| Văn bản thuần: AP | 0,884 | 0,681 | 0,734 | 0,829 |
+| Đúng nhóm | 96,0% | 70,9% | 71,4% | 75,8% |
+| Macro-F1 nhóm | 0,964 | 0,691 | 0,694 | 0,736 |
+| Đúng nhóm ở tin tin cậy cao (mục tiêu 90%) | ≥ 90% | 80,8% | 81,4% | 80,5% |
+| Báo đùa bị bắt | 100% | 20/32 | 16/32 | 25/32 |
+
+**Kết luận: các con số trên dữ liệu mô phỏng là quá lạc quan.** Nguyên nhân là dữ liệu học, không phải tầng văn bản thiếu sức chứa:
+
+1. **Giờ trong ngày học theo lịch của bộ sinh.** Mọi tin hợp lệ gửi lúc 4, 5, 6 giờ sáng bị gắn rác (19/19, 12/12, 7/7), và 20–60% tin gửi từ 22h đến 3h cũng vậy. Trong 195 tin bị báo nhầm (TF-IDF 120k), `cos_hour` là đóng góp dương ở 83 tin và `sin_hour` ở 63 tin.
+2. **Điểm văn bản tự tin quá mức.** Trên dữ liệu mô phỏng, tin hợp lệ có điểm rất âm vì câu chữ lặp lại từ ngân hàng câu. Một câu hợp lệ chưa gặp có điểm gần 0, nên cây coi nó là đáng ngờ: `text_margin` là đóng góp dương ở 135/195 tin báo nhầm. Ngưỡng 0,048 được chọn khi hai lớp gần như tách hẳn, nên với dữ liệu khác thì quá thấp.
+3. **Hành vi gửi.** Bản lai còn gắn rác cho người gửi nhiều tin hợp lệ trong ngày: `user_n_24h` là đóng góp dương ở 67/236 tin báo nhầm.
+4. **Văn bản chỉ nhận diện được những dạng rác đã thấy.** Báo đùa hoang đường (ma ám, Ironman, bom), quảng cáo kiểu mới (combo karaoke, văn phòng ảo), câu chửi mới và câu tán gẫu ngắn đều có điểm rác dưới 0,05.
+5. **Nhóm bị gán theo từ khóa bề mặt.** Cứ có "karaoke", "ban đêm", "hát" là thành nhóm 3 hoặc 7; nhóm 9 (khác) có F1 chỉ 0,36–0,39. Trong một mẫu 25 lỗi nhóm, khoảng 10 dự đoán cũng chấp nhận được, vì tin nêu hai vi phạm và nhãn chỉ ghi một (ví dụ "vượt phép, hát quá giờ đến 2h"). Độ đúng nhóm thực chất ước khoảng 80–83%.
+
+**Học trên chính dữ liệu thật hơn thì sao?** Kiểm chứng chéo 5 phần trên 1.000 tin, chia theo người gửi (`python -m v9.holdout_cv`), chỉ tầng văn bản:
+
+| Học trên | Bộ mã hóa | AP rác | Recall khi báo nhầm 5% | Đúng nhóm |
+|---|---|---:|---:|---:|
+| 5.000 tin mô phỏng | TF-IDF | 0,723 | 58,4% | 69,1% |
+| 5.000 tin mô phỏng | bkai | 0,750 | 64,3% | 70,6% |
+| 5.000 tin mô phỏng | Lai | 0,820 | 74,1% | 73,6% |
+| ~800 tin Sonnet | TF-IDF | 0,889 | 75,7% | 78,5% |
+| ~800 tin Sonnet | bkai | 0,880 | 82,7% | 81,3% |
+| ~800 tin Sonnet | **Lai** | **0,916** | **84,9%** | **84,2%** |
+| ~800 tin Sonnet + 5.000 mô phỏng | Lai | 0,896 | 80,5% | 83,4% |
+
+- **800 tin đa dạng tốt hơn 5.000 tin mô phỏng ở mọi bộ mã hóa.** Trộn thêm dữ liệu mô phỏng còn làm giảm kết quả.
+- **Bản lai là kiến trúc văn bản tốt nhất ở mọi cách học.** Khi học trên tin đa dạng, embedding dùng riêng đã vượt TF-IDF về nhóm. Kiến trúc tầng văn bản vì thế không phải điểm nghẽn chính.
+- Con số kiểm chứng chéo vẫn lạc quan, vì 1.000 tin cùng do một tác giả viết.
+
+**Việc cần làm:**
+1. Bỏ `sin_hour`/`cos_hour` khỏi cây, hoặc chỉ giữ khi có tin thật.
+2. Khi học cây, dùng điểm văn bản từ một mô hình chưa thấy họ câu đó, để cây không quen với điểm quá tự tin.
+3. Chọn ngưỡng trên tập có tin đa dạng.
+4. Đổi bộ sinh dữ liệu sang tin do LLM viết theo nhiều phong cách, bỏ ngân hàng câu cố định.
+5. Gán nhãn đa nhóm cho tin nêu nhiều vi phạm, và định nghĩa rõ nhóm 9.
+6. Ưu tiên có vài trăm tin thật được gán nhãn. Đây là chỗ SetFit hoặc bản lai có lợi thế.
+
 ## Vận hành
 
 - Chấm một tin trong phiên đã có lịch sử: khoảng 3,2 ms trên một lõi CPU.
