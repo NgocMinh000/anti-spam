@@ -307,7 +307,13 @@ def fit_phobert(texts, is_spam, categories, model_name=PHOBERT, epochs=2, batch_
     except OSError as exc:
         raise ValueError(f"Không tải được {model_name}. Với vinai/phobert-*, chấp nhận điều khoản trên "
                          f"huggingface.co rồi đặt HF_TOKEN; hoặc dùng model_name={PHOBERT_OPEN}.") from exc
-    net = _phobert_net(encoder, Y.shape[1]).to(device)
+    net = _phobert_net(encoder, Y.shape[1])
+    # Start each output at its training prevalence, so early steps learn content, not the prior.
+    prior = np.r_[Y[:, 0].mean(), Y[mask, 1:].mean(0) if mask.any() else np.full(Y.shape[1] - 1, .1)]
+    prior = np.clip(prior, 1e-3, 1 - 1e-3)
+    with torch.no_grad():
+        net.head.bias.copy_(torch.from_numpy(np.log(prior / (1 - prior)).astype(np.float32)))
+    net = net.to(device)
     if train_layers is not None:
         for p in net.encoder.parameters():
             p.requires_grad = False
