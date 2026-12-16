@@ -83,16 +83,4 @@ tin báo ─► chuẩn hóa, gán số thứ tự nhận (seq)
 - Mọi số đo hiện có là trên **dữ liệu mô phỏng**. Bộ sinh dùng ngân hàng câu có giới hạn, nên điểm cao hơn nhiều so với tin thật. Cần tập kiểm thử tin thật do người gán theo hướng dẫn.
 - Ngưỡng cảnh báo, trần báo nhầm 1% và độ tin cậy nhóm 90% là giá trị khởi đầu.
 - Kho hành vi chạy trong bộ nhớ một tiến trình, giữ 24 giờ và tối đa 200.000 tin. Bản Redis cho nhiều máy chưa làm.
-- SetFit và PhoBERT (P4) mới chạy thử nhỏ trên CPU; bảng so sánh đầy đủ cần chạy notebook T4. Trang xem `AntiSpam.html` vẫn là của V7.
-
-## Thử nghiệm cũ (lưu trữ)
-
-V6, V7, V8 giải bài toán nhị phân trên bộ dữ liệu 7 lĩnh vực và không còn được phát triển. Mã và kết quả được giữ để tham khảo.
-
-| Thành phần | Nội dung |
-|---|---|
-| [V7 · Notebook Colab T4](AntiSpam_V7_Epochs_T4.ipynb) | XLM-R + LightGBM, [kết quả](KET-QUA-V7.md), [mã kiểm tra](v7/check.py). `python v7/build.py` tạo lại notebook |
-| [V8 · Notebook Colab T4](AntiSpam_V8_Recall_T4.ipynb) | Thử epoch 5 và 6, chưa có kết quả |
-| [Dữ liệu V6](v6/README.md) | 100.000 lượt mô phỏng, cột `longtitude` |
-| [AntiSpam.html](AntiSpam.html) | Trang xem kết quả V7, [hướng dẫn](web/README.md) |
-| [Tổng quan nghiên cứu](nghien-cuu-chong-spam-tin-bao.md) | Tài liệu tham khảo ban đầu |
+- SetFit và PhoBERT (P4) mới chạy thử nhỏ trên CPU; bảng so sánh đầy đủ cần chạy notebook T4.
