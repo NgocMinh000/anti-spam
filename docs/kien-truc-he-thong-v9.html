@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích kiến trúc AntiSpam V9</title>
+<meta name="claude:search" content="Bài phân tích kiến trúc hệ thống lọc tin báo rác tiếng Việt V9, trình bày như một bản tin kỹ thuật in trên giấy trắng. Có hình toàn cảnh đánh số từng bước kèm kích thước dữ liệu trên mỗi mũi tên, hình phóng to kho hành vi, vector 41 đặc trưng, thang ngưỡng xác suất, đầu ra 9 nhóm vi phạm, lịch chia dữ liệu huấn luyện theo thời gian, so sánh kết quả với bộ 1.000 tin độc lập, và phân tích giới hạn của bộ dữ liệu mô phỏng mới kèm cách sửa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ecebe8,#141414);--paper:light-dark(#fff,#1d1d1c);--ink:light-dark(#1b1b1a,#ecebe7);--soft:light-dark(#55534f,#b4b1aa);--rule:light-dark(#dedcd7,#383734);
+--acc:light-dark(#c4472d,#f08a6c);
+--in-f:light-dark(#e1ecf8,#1d2a3a);--in-s:light-dark(#4a7fc1,#7eaee6);
+--en-f:light-dark(#fbe4d8,#3a2419);--en-s:light-dark(#d47a52,#eb9a72);
+--be-f:light-dark(#ece3f5,#2c2238);--be-s:light-dark(#8c63b8,#b79ae0);
+--mo-f:light-dark(#dcefe4,#1a3026);--mo-s:light-dark(#3f9a6b,#72c99b);
+--op-f:light-dark(#efeeeb,#2a2a28);--op-s:light-dark(#8b8984,#9d9a94);
+--ou-f:light-dark(#f4f4f2,#232322);--ou-s:light-dark(#2b2b2a,#e2e0da);
+--def:light-dark(#e8f0f8,#1b2633);--panel:light-dark(#f5f3ef,#242422)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Source Serif 4",Georgia,serif;overflow-x:clip}
+.page{max-width:1080px;margin:28px auto;background:var(--paper);padding:clamp(20px,5vw,64px) clamp(16px,6vw,80px);box-shadow:0 1px 3px #0002}
+.run{display:flex;justify-content:space-between;gap:12px;font:500 13px/1.4 "Be Vietnam Pro",sans-serif;color:var(--soft);border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:28px}
+.kick{font:600 14px "Be Vietnam Pro",sans-serif;color:var(--acc);margin:0 0 6px}
+h1,h2,h3{font-family:"Be Vietnam Pro",sans-serif;line-height:1.12;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:700;margin-bottom:18px}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:700;margin:56px 0 14px;display:flex;gap:14px;align-items:baseline}
+h3{font-size:19px;font-weight:600;margin:32px 0 8px;display:flex;gap:12px;align-items:baseline}
+h2 b,h3 b{color:var(--acc);font-weight:600;flex:none}
+p{margin:0 0 14px;max-width:70ch}
+.lede{font-size:19px;max-width:none}
+a{color:var(--acc)}
+code,.m{font:14px "JetBrains Mono",monospace}
+code{background:var(--panel);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.nav{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 14px "Be Vietnam Pro",sans-serif;padding:12px 0;border-block:1px solid var(--rule);margin:26px 0 8px}
+.nav a{text-decoration:none}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px 28px;margin:26px 0 6px}
+.sum div{border-top:2px solid var(--ink);padding-top:8px}
+.sum strong{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Be Vietnam Pro",sans-serif}
+.sum .bad strong{color:var(--acc)}
+.sum span{font-size:15px;color:var(--soft)}
+figure{margin:30px 0}
+.fig{overflow-x:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0 10px}
+.fig svg{display:block;width:100%;height:auto}
+.fig.wide svg{min-width:760px}
+.ftitle{font:600 12px "Be Vietnam Pro",sans-serif;color:var(--acc);margin:0 0 2px}
+.fhead{font:700 18px "Be Vietnam Pro",sans-serif;margin:0 0 12px}
+figcaption{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;font-size:15px;color:var(--soft);margin-top:12px}
+figcaption b{color:var(--acc);font:600 15px "Be Vietnam Pro",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:13px "Be Vietnam Pro",sans-serif;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:13px;border-radius:3px;border:1.5px solid;vertical-align:-2px;margin-right:6px}
+.def{background:var(--def);border-left:4px solid var(--in-s);padding:16px 20px;margin:24px 0;font-size:16px}
+.def p:last-child{margin:0}
+.def .ftitle{color:var(--in-s)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 13px "Be Vietnam Pro",sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+/* svg */
+.bx{stroke-width:1.6;rx:7}
+.in{fill:var(--in-f);stroke:var(--in-s)}.en{fill:var(--en-f);stroke:var(--en-s)}.be{fill:var(--be-f);stroke:var(--be-s)}
+.mo{fill:var(--mo-f);stroke:var(--mo-s)}.op{fill:var(--op-f);stroke:var(--op-s)}.ou{fill:var(--ou-f);stroke:var(--ou-s);stroke-width:2.2}
+svg text{fill:var(--ink);font-family:"Be Vietnam Pro",sans-serif;font-size:13px}
+svg .t{font-weight:600}
+svg .s{font-family:"JetBrains Mono",monospace;font-size:10.5px;fill:var(--soft)}
+svg .lab{font-size:11.5px;fill:var(--soft)}
+svg .acc{fill:var(--acc)}
+.ar{fill:none;stroke:var(--ink);stroke-width:1.3}
+.da{fill:none;stroke:var(--acc);stroke-width:1.3;stroke-dasharray:4 4}
+.zm{fill:none;stroke:var(--op-s);stroke-width:1;stroke-dasharray:3 4}
+.num circle{fill:var(--acc)}.num text{fill:#fff;font-size:11.5px;font-weight:700;text-anchor:middle}
+/* bars */
+.bars{display:grid;gap:14px;margin:18px 0}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 14px;align-items:center;font-size:15px}
+.bar .track{display:grid;gap:4px}
+.bar .r{display:flex;align-items:center;gap:8px;font:13px "JetBrains Mono",monospace}
+.bar .f{height:14px;border-radius:2px;background:var(--mo-s);flex:none}
+.bar .f.h{background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 18px}
+.chips span{font:12.5px "JetBrains Mono",monospace;border:1.5px solid;border-radius:4px;padding:3px 7px}
+.c-en{background:var(--en-f);border-color:var(--en-s)}.c-op{background:var(--op-f);border-color:var(--op-s)}.c-be{background:var(--be-f);border-color:var(--be-s)}
+.grp{font:600 14px "Be Vietnam Pro",sans-serif;margin-top:14px}
+pre{background:var(--panel);padding:16px;border-radius:6px;font:13px/1.5 "JetBrains Mono",monospace;overflow-x:auto;margin:0}
+.codebox{position:relative;margin:16px 0}
+.codebox button{position:absolute;top:8px;right:8px;font:600 13px "Be Vietnam Pro",sans-serif;min-height:36px;padding:0 14px;border-radius:5px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.codebox button:focus-visible{outline:2px solid var(--acc)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 36px}
+ul{padding-left:22px;max-width:70ch}li{margin-bottom:6px}
+.foot{margin-top:56px;padding-top:12px;border-top:1px solid var(--rule);font:13px "Be Vietnam Pro",sans-serif;color:var(--soft)}
+@media(max-width:600px){.page{margin:0}figcaption{grid-template-columns:1fr;gap:2px}.bar{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<article class="page">
+
+<div class="run"><span>AntiSpam · Phân tích kiến trúc V9</span><span>Nhánh multi-labels · 16/12/2026</span></div>
+
+<p class="kick">Tóm tắt</p>
+<h1>Một tin báo đi qua hai nhánh song song, gặp nhau ở một cây LightGBM, rồi ra ba câu trả lời</h1>
+<p class="lede">V9 đọc 5 trường của tin báo. Nhánh văn bản (TF-IDF và 10 đầu logistic) cho 1 điểm rác và 9 xác suất nhóm. Nhánh hành vi đếm lại những gì người gửi, khuôn mẫu câu và khu vực 300 m đã làm trong quá khứ. Hai nhánh ghép thành 41 đặc trưng cho LightGBM. Đầu ra gồm: <b>rác hay không</b>, <b>nhóm vi phạm</b> và <b>mức cảnh báo người gửi</b>. Trên dữ liệu mô phỏng, hệ thống gần như hoàn hảo. Trên 1.000 tin độc lập, tỷ lệ báo nhầm tăng 41 lần. Lỗi nằm ở dữ liệu học, không ở khung kiến trúc.</p>
+
+<div class="sum">
+<div><strong>99,2%</strong><span>bắt được tin rác trên tập kiểm tra nội bộ (12.001 tin), với 0,58% báo nhầm</span></div>
+<div class="bad"><strong>23,9%</strong><span>báo nhầm trên 1.000 tin độc lập do Sonnet viết, cùng mô hình 120k</span></div>
+<div><strong>96,0% → 70,9%</strong><span>độ đúng nhóm vi phạm: nội bộ so với bộ độc lập</span></div>
+<div><strong>≈ 3,2 ms</strong><span>chấm một tin trên một lõi CPU, bản TF-IDF, khi phiên đã có lịch sử</span></div>
+</div>
+
+<nav class="nav scroll" aria-label="Mục lục">
+<a href="#toan-canh">1. Toàn cảnh</a><a href="#van-ban">2. Nhánh văn bản</a><a href="#hanh-vi">3. Nhánh hành vi</a><a href="#ghep">4. Ghép và quyết định</a><a href="#nhom">5. Nhóm và cảnh báo</a><a href="#hoc">6. Cách học</a><a href="#ket-qua">7. Kết quả</a><a href="#gioi-han">8. Giới hạn dữ liệu v1</a>
+</nav>
+
+<!-- ============ 1 ============ -->
+<h2 id="toan-canh"><b>1</b>Toàn cảnh: mười bước từ tin báo đến quyết định</h2>
+<p>Hình 1 đi từ trên xuống dưới, theo đúng thứ tự mà <code>Session.score()</code> trong <code>antispam/model.py</code> gọi các thành phần. Mỗi mũi tên ghi kích thước dữ liệu cho <b>một</b> tin (batch = 1). Ô bên phải phóng to kho hành vi, phần duy nhất của hệ thống có trạng thái.</p>
+
+<figure>
+<p class="ftitle">Hình 1 · Kiến trúc chạy thật</p>
+<p class="fhead">Hai nhánh, một cây, ba đầu ra</p>
+<div class="fig wide">
+<svg viewBox="0 0 1160 790" role="img" aria-label="Sơ đồ toàn cảnh V9: tin báo được chuẩn hóa, tách thành nhánh văn bản TF-IDF với đầu rác và 9 đầu nhóm, nhánh kho hành vi với 25 đặc trưng, ghép thành 41 đặc trưng vào LightGBM, hiệu chỉnh sigmoid, ra quyết định; nhóm vi phạm lấy thẳng từ 9 xác suất; cảnh báo lấy từ hồ sơ người gửi.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g style="color:var(--ink)">
+<text x="20" y="22" class="t acc" style="font-size:12px">(a) Toàn cảnh</text>
+
+<!-- R1 input -->
+<rect class="bx in" x="200" y="40" width="320" height="52"/>
+<text x="360" y="62" text-anchor="middle" class="t">Tin báo của người dân</text>
+<text x="360" y="80" text-anchor="middle" class="s">text · timestamp · lon · lat · userid</text>
+<path class="ar" d="M360 92V118" marker-end="url(#a)"/>
+<!-- R2 normalize -->
+<rect class="bx op" x="200" y="120" width="320" height="44"/>
+<text x="360" y="139" text-anchor="middle" class="t">Chuẩn hoá · data.py</text>
+<text x="360" y="155" text-anchor="middle" class="s">NFC, chữ thường, ISO → giây Unix</text>
+<path class="ar" d="M260 164V186H170V208" marker-end="url(#a)"/>
+<path class="ar" d="M460 164V186H590V208" marker-end="url(#a)"/>
+<path class="ar" d="M400 164V318" marker-end="url(#a)"/>
+<text x="176" y="182" class="lab">văn bản</text>
+<text x="478" y="182" class="lab">uid, giờ, GPS, văn bản</text>
+
+<!-- R3 -->
+<rect class="bx en" x="20" y="210" width="300" height="56"/>
+<text x="170" y="233" text-anchor="middle" class="t">TF-IDF ký tự 3–5 + từ 1–2</text>
+<text x="170" y="252" text-anchor="middle" class="s">vector thưa (1, 89 138)</text>
+<rect class="bx be" x="480" y="210" width="220" height="56"/>
+<text x="590" y="233" text-anchor="middle" class="t">Kho hành vi</text>
+<text x="590" y="252" text-anchor="middle" class="s">chỉ đọc quá khứ · 24 h</text>
+<path class="ar" d="M90 266V318" marker-end="url(#a)"/>
+<path class="ar" d="M250 266V318" marker-end="url(#a)"/>
+<path class="ar" d="M590 266V318" marker-end="url(#a)"/>
+
+<!-- R4 -->
+<rect class="bx en" x="20" y="320" width="140" height="56"/>
+<text x="90" y="343" text-anchor="middle" class="t">9 đầu nhóm</text>
+<text x="90" y="362" text-anchor="middle" class="s">OvR LR → (1, 9)</text>
+<rect class="bx en" x="180" y="320" width="140" height="56"/>
+<text x="250" y="343" text-anchor="middle" class="t">Đầu rác</text>
+<text x="250" y="362" text-anchor="middle" class="s">LR → biên s₀ (1, 1)</text>
+<rect class="bx op" x="340" y="320" width="120" height="56"/>
+<text x="400" y="343" text-anchor="middle" class="t">Đặc trưng thô</text>
+<text x="400" y="362" text-anchor="middle" class="s">(1, 5)</text>
+<rect class="bx be" x="480" y="320" width="220" height="56"/>
+<text x="590" y="343" text-anchor="middle" class="t">Đặc trưng hành vi</text>
+<text x="590" y="362" text-anchor="middle" class="s">(1, 25)</text>
+
+<!-- bus -->
+<path class="ar" d="M120 376V400M250 376V400M400 376V400M590 376V400M120 400H590"/>
+<path class="ar" d="M390 400V428" marker-end="url(#a)"/>
+<text x="402" y="418" class="lab">9 + max + 1 + 5 = 16 văn bản, 25 hành vi</text>
+
+<!-- group output -->
+<path class="ar" d="M50 376V598" marker-end="url(#a)"/>
+<rect class="bx ou" x="20" y="600" width="180" height="60"/>
+<text x="110" y="624" text-anchor="middle" class="t">Nhóm chính + phụ</text>
+<text x="110" y="644" text-anchor="middle" class="s">tin cậy ≥ 0,491 · phụ ≥ 0,5</text>
+
+<!-- R5..R8 -->
+<rect class="bx op" x="230" y="430" width="320" height="52"/>
+<text x="390" y="452" text-anchor="middle" class="t">Ghép vector đặc trưng</text>
+<text x="390" y="470" text-anchor="middle" class="s">x (1, 41)</text>
+<path class="ar" d="M390 482V508" marker-end="url(#a)"/>
+<rect class="bx mo" x="230" y="510" width="320" height="56"/>
+<text x="390" y="533" text-anchor="middle" class="t">LightGBM · 160 cây</text>
+<text x="390" y="552" text-anchor="middle" class="s">15 lá · sâu 5 → điểm thô s (1, 1)</text>
+<path class="ar" d="M390 566V592" marker-end="url(#a)"/>
+<rect class="bx op" x="230" y="594" width="320" height="46"/>
+<text x="390" y="614" text-anchor="middle" class="t">Hiệu chỉnh sigmoid</text>
+<text x="390" y="631" text-anchor="middle" class="s">p = σ(1,38·s + 1,74)</text>
+<path class="ar" d="M390 640V670" marker-end="url(#a)"/>
+<rect class="bx ou" x="230" y="672" width="320" height="64"/>
+<text x="390" y="696" text-anchor="middle" class="t">Quyết định</text>
+<text x="390" y="714" text-anchor="middle" class="s">p ≥ 0,0478 → SUSPECTED_SPAM</text>
+<text x="390" y="728" text-anchor="middle" class="s">p ≥ 0,0239 → REVIEW · còn lại ACCEPT</text>
+
+<!-- alerts -->
+<path class="ar" d="M550 704H573" marker-end="url(#a)"/>
+<rect class="bx ou" x="575" y="672" width="150" height="64"/>
+<text x="650" y="698" text-anchor="middle" class="t">Cảnh báo</text>
+<text x="650" y="716" text-anchor="middle" class="s">8 luật + tỷ lệ 50%</text>
+<path class="ar" d="M700 238H740V658H680V670" marker-end="url(#a)"/>
+<text x="748" y="470" class="lab" transform="rotate(90 748 470)" text-anchor="middle">hồ sơ người gửi 1s · 1m · 1h · 24h</text>
+<path class="da" d="M560 736V760H760V250H702" marker-end="url(#a)"/>
+<text x="572" y="776" class="lab acc">ghi lại cờ nghi rác sau khi chấm</text>
+
+<!-- numbers -->
+<g class="num">
+<circle cx="200" cy="40" r="10"/><text x="200" y="44">1</text>
+<circle cx="200" cy="120" r="10"/><text x="200" y="124">2</text>
+<circle cx="20" cy="210" r="10"/><text x="20" y="214">3</text>
+<circle cx="480" cy="210" r="10"/><text x="480" y="214">4</text>
+<circle cx="20" cy="320" r="10"/><text x="20" y="324">5</text>
+<circle cx="230" cy="430" r="10"/><text x="230" y="434">6</text>
+<circle cx="230" cy="510" r="10"/><text x="230" y="514">7</text>
+<circle cx="230" cy="594" r="10"/><text x="230" y="598">8</text>
+<circle cx="230" cy="672" r="10"/><text x="230" y="676">9</text>
+<circle cx="575" cy="672" r="10"/><text x="575" y="676">10</text>
+</g>
+
+<!-- zoom connectors -->
+<path class="zm" d="M700 210L780 34M700 266L780 742"/>
+
+<!-- (b) panel -->
+<rect x="780" y="34" width="370" height="708" rx="10" fill="var(--panel)" stroke="var(--rule)"/>
+<text x="796" y="58" class="t acc" style="font-size:12px">(b) Phóng to: kho hành vi</text>
+<text x="796" y="76" class="lab">Đọc thống kê trước, rồi mới ghi tin mới vào</text>
+
+<rect class="bx in" x="800" y="90" width="330" height="48"/>
+<text x="965" y="110" text-anchor="middle" class="t">Tin mới tại thời điểm t</text>
+<text x="965" y="127" text-anchor="middle" class="s">uid · khuôn mẫu · điểm GPS · cờ s₀ &gt; 0</text>
+<path class="ar" d="M850 138V172M965 138V172M1080 138V172" marker-end="url(#a)"/>
+<text x="858" y="160" class="lab">đọc</text>
+
+<g>
+<rect class="bx be" x="800" y="174" width="100" height="150"/>
+<rect class="bx be" x="915" y="174" width="100" height="150"/>
+<rect class="bx be" x="1030" y="174" width="100" height="150"/>
+<text x="850" y="194" text-anchor="middle" class="t" style="font-size:12px">Người gửi</text>
+<text x="965" y="194" text-anchor="middle" class="t" style="font-size:12px">Khuôn mẫu</text>
+<text x="1080" y="194" text-anchor="middle" class="t" style="font-size:12px">Ô lưới 300 m</text>
+<text x="850" y="210" text-anchor="middle" class="s">blake2b(uid)</text>
+<text x="965" y="210" text-anchor="middle" class="s">bỏ dấu, số → #</text>
+<text x="1080" y="210" text-anchor="middle" class="s">3×3×3 ô quanh</text>
+</g>
+<g fill="var(--be-s)" opacity=".55">
+<rect x="815" y="222" width="70" height="9" rx="2"/><rect x="815" y="235" width="70" height="9" rx="2"/><rect x="815" y="248" width="70" height="9" rx="2"/><rect x="815" y="261" width="70" height="9" rx="2"/>
+<rect x="930" y="222" width="70" height="9" rx="2"/><rect x="930" y="235" width="70" height="9" rx="2"/><rect x="930" y="248" width="70" height="9" rx="2"/>
+</g>
+<g fill="none" stroke="var(--be-s)">
+<rect x="1047" y="222" width="20" height="20"/><rect x="1067" y="222" width="20" height="20"/><rect x="1087" y="222" width="20" height="20"/>
+<rect x="1047" y="242" width="20" height="20"/><rect x="1067" y="242" width="20" height="20" fill="var(--be-s)" fill-opacity=".45"/><rect x="1087" y="242" width="20" height="20"/>
+<rect x="1047" y="262" width="20" height="20"/><rect x="1067" y="262" width="20" height="20"/><rect x="1087" y="262" width="20" height="20"/>
+</g>
+<text x="850" y="292" text-anchor="middle" class="s">≤ 512 tin/khoá</text>
+<text x="965" y="292" text-anchor="middle" class="s">≤ 512 tin/khoá</text>
+<text x="1080" y="300" text-anchor="middle" class="s">chỉ 1 h gần nhất</text>
+<text x="850" y="310" text-anchor="middle" class="s">cửa sổ 24 h</text>
+<text x="965" y="310" text-anchor="middle" class="s">cửa sổ 24 h</text>
+
+<!-- windows axis -->
+<text x="800" y="356" class="lab">Cửa sổ đếm, chỉ gồm tin trước t</text>
+<path class="ar" d="M806 402H1124" marker-end="url(#a)"/>
+<g class="s"><text x="806" y="420">−24 h</text><text x="1000" y="420" text-anchor="middle">−1 h</text><text x="1078" y="420" text-anchor="middle">−1 m</text><text x="1126" y="420" text-anchor="end">t</text></g>
+<g fill="none" stroke="var(--be-s)" stroke-width="2">
+<path d="M808 394V386H1116V394"/><path d="M1000 382V374H1116V382"/><path d="M1078 370V362H1116V370"/>
+</g>
+<path d="M1110 396V388H1116V396" fill="none" stroke="var(--acc)" stroke-width="2"/>
+<text x="1104" y="438" class="s" text-anchor="end">1 s: đếm dồn trong cùng giây</text>
+
+<!-- output families -->
+<text x="800" y="470" class="t" style="font-size:12.5px">25 đặc trưng ra (1, 25)</text>
+<g class="s">
+<text x="800" y="494">user_*      10  tần suất, khoảng cách, trùng</text>
+<text x="800" y="514">exact_*      3  cùng nguyên văn trong 24 h</text>
+<text x="800" y="534">template_*   5  cùng khuôn, bao nhiêu uid</text>
+<text x="800" y="554">near_*       4  300 m quanh điểm, 1 h</text>
+<text x="800" y="574">gps_missing  1</text>
+<text x="800" y="594">max_trigram_jaccard  1</text>
+<text x="800" y="614">history_limited      1  chạm trần bộ nhớ</text>
+</g>
+<rect class="bx op" x="800" y="640" width="330" height="80"/>
+<text x="965" y="662" text-anchor="middle" class="t" style="font-size:12.5px">Sau khi đọc: ghi tin t vào 3 chỉ mục</text>
+<text x="965" y="682" text-anchor="middle" class="s">xoá tin cũ hơn 24 h hoặc khi đủ 200 000</text>
+<text x="965" y="700" text-anchor="middle" class="s">cờ nghi rác cuối chỉ dùng cho hồ sơ, không</text>
+<text x="965" y="713" text-anchor="middle" class="s">quay lại làm đặc trưng → không vòng lặp</text>
+</g>
+</svg>
+</div>
+<div class="legend">
+<span><i style="background:var(--in-f);border-color:var(--in-s)"></i>Đầu vào</span>
+<span><i style="background:var(--en-f);border-color:var(--en-s)"></i>Mô hình văn bản (học từ dữ liệu)</span>
+<span><i style="background:var(--be-f);border-color:var(--be-s)"></i>Kho hành vi (có trạng thái, không học)</span>
+<span><i style="background:var(--mo-f);border-color:var(--mo-s)"></i>Cây kết hợp</span>
+<span><i style="background:var(--op-f);border-color:var(--op-s)"></i>Phép biến đổi cố định</span>
+<span><i style="background:var(--ou-f);border-color:var(--ou-s)"></i>Đầu ra</span>
+<span style="color:var(--acc)">- - - ghi ngược sau khi chấm</span>
+</div>
+<figcaption><b>Hình 1</b><span>Kiến trúc V9 (a) và kho hành vi phóng to (b). Số đo lấy từ lần học chính <code>artifacts/v9/run</code> trên 120.006 tin mô phỏng. Số chiều 89.138 là số n-gram còn lại sau <code>min_df=2</code>. Ô 4 dùng <b>cờ văn bản</b> (biên s₀ của đầu rác &gt; 0), có ngay khi tin đến, nên không cần chờ quyết định cuối.</span></figcaption>
+</figure>
+
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Bước</th><th>Thành phần</th><th>Tệp</th><th>Vai trò</th><th>Có học từ dữ liệu?</th></tr></thead>
+<tbody>
+<tr><td>1–2</td><td>Đọc và chuẩn hoá</td><td><code>data.py</code></td><td>Kiểm tra 5 trường, đổi giờ về giây Unix, sắp theo thời gian</td><td>Không</td></tr>
+<tr><td>3, 5</td><td>Mô hình văn bản</td><td><code>text.py</code></td><td>Biến chuỗi chữ thành 1 điểm rác và 9 xác suất nhóm</td><td>Có, 84.004 tin</td></tr>
+<tr><td>4</td><td>Kho hành vi</td><td><code>behavior.py</code></td><td>Đếm tin trước đó theo người gửi, khuôn câu, vị trí</td><td>Không, chỉ đếm</td></tr>
+<tr><td>6–7</td><td>Ghép + LightGBM</td><td><code>model.py</code></td><td>Cân văn bản với hành vi thành một điểm</td><td>Có, 54.003 tin</td></tr>
+<tr><td>8</td><td>Sigmoid</td><td><code>training.py</code></td><td>Đổi điểm thô thành xác suất</td><td>Có, 12.000 tin</td></tr>
+<tr><td>9</td><td>Ngưỡng</td><td><code>evaluation.py</code></td><td>Chọn ngưỡng bắt nhiều rác nhất mà báo nhầm vẫn ≤ 1%</td><td>Chọn trên 12.001 tin</td></tr>
+<tr><td>10</td><td>Cảnh báo</td><td><code>alerts.py</code></td><td>Gợi ý theo dõi hoặc chặn người gửi, không xoá tin</td><td>Không, luật cố định</td></tr>
+</tbody></table>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="van-ban"><b>2</b>Nhánh văn bản: một bộ mã hoá chung, mười đầu logistic</h2>
+<p>Chuỗi đã chuẩn hoá được cắt theo hai cách cùng lúc. <b>N-gram ký tự 3–5</b> chịu được lỗi gõ, thiếu dấu và từ dính liền, vì "karaoke", "karaok" và "karaoke45" vẫn chung nhiều mảnh. <b>N-gram từ 1–2</b> giữ cụm nghĩa như "hát to" hay "không đăng ký". Hai khối được nối lại (<code>FeatureUnion</code>), mỗi khối chuẩn L2 riêng và trọng số tf được log hoá.</p>
+
+<figure>
+<p class="ftitle">Hình 2 · Mô hình văn bản</p>
+<p class="fhead">Từ chuỗi ký tự đến biên rác và 9 xác suất</p>
+<div class="fig wide">
+<svg viewBox="0 0 1000 300" role="img" aria-label="Một câu tin báo được tách thành n-gram ký tự 3 đến 5 và n-gram từ 1 đến 2, nối thành vector 89 138 chiều, đưa vào một đầu logistic rác cho biên s0 và 9 đầu logistic độc lập cho xác suất nhóm.">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g style="color:var(--ink)">
+<rect class="bx in" x="10" y="110" width="190" height="70"/>
+<text x="105" y="135" text-anchor="middle" class="t">Văn bản đã chuẩn hoá</text>
+<text x="105" y="156" text-anchor="middle" class="s">"karaoke 45 trần duy</text>
+<text x="105" y="170" text-anchor="middle" class="s">hưng hát to tới 1h"</text>
+<path class="ar" d="M200 135H230V70H258M200 155H230V220H258" marker-end="url(#b)"/>
+<rect class="bx en" x="260" y="40" width="220" height="62"/>
+<text x="370" y="62" text-anchor="middle" class="t">Ký tự 3–5</text>
+<text x="370" y="80" text-anchor="middle" class="s">"kar" "ara" "rao" … "hát t"</text>
+<text x="370" y="94" text-anchor="middle" class="s">trần 120 000 n-gram</text>
+<rect class="bx en" x="260" y="190" width="220" height="62"/>
+<text x="370" y="212" text-anchor="middle" class="t">Từ 1–2</text>
+<text x="370" y="230" text-anchor="middle" class="s">"karaoke" "hát to" "tới 1h"</text>
+<text x="370" y="244" text-anchor="middle" class="s">trần 80 000 n-gram</text>
+<path class="ar" d="M480 71H510V135H538M480 221H510V155H538" marker-end="url(#b)"/>
+<rect class="bx op" x="540" y="110" width="170" height="70"/>
+<text x="625" y="135" text-anchor="middle" class="t">Nối + L2 từng khối</text>
+<text x="625" y="156" text-anchor="middle" class="s">(1, 89 138) thưa</text>
+<text x="625" y="170" text-anchor="middle" class="s">min_df = 2</text>
+<path class="ar" d="M710 135H740V70H768M710 155H740V220H768" marker-end="url(#b)"/>
+<rect class="bx en" x="770" y="40" width="220" height="62"/>
+<text x="880" y="62" text-anchor="middle" class="t">Đầu rác · 1 logistic</text>
+<text x="880" y="80" text-anchor="middle" class="s">89 138 → 1</text>
+<text x="880" y="94" text-anchor="middle" class="s">biên s₀ = w·x + b (log-odds)</text>
+<rect class="bx en" x="770" y="190" width="220" height="62"/>
+<text x="880" y="212" text-anchor="middle" class="t">9 đầu nhóm · OvR</text>
+<text x="880" y="230" text-anchor="middle" class="s">9 × (89 138 → 1), sigmoid</text>
+<text x="880" y="244" text-anchor="middle" class="s">học trên tin có nhóm</text>
+<text x="880" y="285" text-anchor="middle" class="lab">9 xác suất độc lập, tổng không bằng 1</text>
+</g>
+</svg>
+</div>
+<figcaption><b>Hình 2</b><span>Mô hình văn bản <code>TextModel</code> trong <code>text.py</code>. Câu ví dụ là tin mô phỏng. Khoảng 0,9 triệu trọng số; cả hai đầu dùng chung một vector nên chỉ mã hoá một lần.</span></figcaption>
+</figure>
+
+<div class="def">
+<p class="ftitle">Định nghĩa</p>
+<p><b>Biên (margin) s₀</b>: giá trị <code>w·x + b</code> của đầu rác trước khi qua sigmoid, tức log-odds. s₀ &gt; 0 nghĩa là riêng văn bản đã nghiêng về rác. <b>OvR (one-vs-rest)</b>: mỗi nhóm có một logistic riêng trả lời "có phải nhóm này không", nên một tin có thể cao ở cả nhóm 3 và nhóm 7. Đây là chỗ hệ thống hỗ trợ đa nhãn.</p>
+</div>
+
+<h3><b>2.1</b>Bộ mã hoá thay thế được</h3>
+<p><code>neural.py</code> giữ nguyên giao diện <code>transform(texts) → (biên, 9 xác suất)</code>, nên mọi bước sau không đổi. <b>SetFit</b>: mặc định ghép TF-IDF với vector của <code>bkai-foundation-models/vietnamese-bi-encoder</code> (thân PhoBERT, giữ nguyên trọng số), rồi học các đầu logistic trên vector ghép. <b>PhoBERT</b> fine-tune: thêm lớp tuyến tính 768 → 10 (1 rác + 9 nhóm). Bản lai bkai bắt tin rác tốt hơn trên bộ độc lập (AP 0,897 so với 0,778), nhưng báo nhầm nhiều hơn (29,0%) và model nặng gấp khoảng 270 lần. Vì vậy TF-IDF vẫn là mặc định.</p>
+
+<!-- ============ 3 ============ -->
+<h2 id="hanh-vi"><b>3</b>Nhánh hành vi: đếm quá khứ theo ba khoá</h2>
+<p><code>BehaviorStore.observe()</code> nhận tin theo đúng thứ tự thời gian. Với mỗi tin, kho làm hai việc theo thứ tự cố định. Trước hết <b>đọc</b>: đếm các tin đã thấy theo người gửi, theo khuôn mẫu câu và trong bán kính 300 m. Sau đó mới <b>ghi</b> tin này vào. Vì vậy tin hiện tại không bao giờ tự đếm chính nó. Cùng một đoạn mã chạy khi học, khi phát lại lịch sử và khi chấm thật.</p>
+
+<div class="two">
+<div>
+<p><b>Khuôn mẫu câu</b> (<code>template_key</code>): chữ thường, bỏ dấu, mọi dãy số thành <code>#</code>, bỏ dấu câu. "Quán 45 hát to!!" và "quan 47 hat to" thành cùng khoá <code>quan # hat to</code>. Đây là cách bắt một bot đổi số nhà mỗi lần gửi.</p>
+<p><b>Vị trí</b>: đổi kinh độ, vĩ độ sang toạ độ 3 chiều quanh tâm Trái Đất, chia lưới ô 300 m. Chỉ xét 27 ô quanh điểm, rồi lọc đúng khoảng cách ≤ 300 m. Cửa sổ vị trí là 1 giờ.</p>
+</div>
+<div>
+<p><b>Độ giống</b> (<code>max_trigram_jaccard</code>): Jaccard trên bộ 3 ký tự liền nhau, so với tối đa 6 tin gần nhất của người gửi, 6 tin cùng khuôn và 8 tin lân cận. Không so với toàn bộ kho, để giữ thời gian chấm ổn định.</p>
+<p><b>Giới hạn bộ nhớ</b>: giữ 24 giờ, tối đa 200.000 tin, mỗi khoá đọc tối đa 512 tin. Khi chạm trần, <code>history_limited = 1</code> báo cho cây biết các con số đếm chỉ là cận dưới.</p>
+</div>
+</div>
+
+<div class="def">
+<p class="ftitle">Định nghĩa</p>
+<p><b>Chỉ quá khứ (past-only)</b>: mọi đặc trưng của tin tại thời điểm t chỉ dùng tin có giờ ≤ t và đến trước nó. Nhờ vậy giá trị lúc học giống hệt lúc chạy thật, và mô hình không thể "nhìn trước" một đợt gửi hàng loạt sẽ đến.</p>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="ghep"><b>4</b>Ghép và quyết định: 41 đặc trưng, 160 cây, hai ngưỡng</h2>
+
+<figure>
+<p class="ftitle">Hình 3 · Vector đặc trưng</p>
+<p class="fhead">41 ô theo đúng thứ tự cột mà LightGBM nhìn thấy</p>
+<div class="fig" id="vec"></div>
+<div class="legend">
+<span><i style="background:var(--en-f);border-color:var(--en-s)"></i>Từ mô hình văn bản (11)</span>
+<span><i style="background:var(--op-f);border-color:var(--op-s)"></i>Tính thẳng từ chuỗi và giờ (5)</span>
+<span><i style="background:var(--be-f);border-color:var(--be-s)"></i>Từ kho hành vi (25)</span>
+</div>
+<figcaption><b>Hình 3</b><span>Danh sách lấy từ <code>TEXT_FEATURES</code> trong <code>model.py</code> và từ điển <code>f</code> trong <code>behavior.py</code>. Giờ được mã hoá thành <code>sin</code> và <code>cos</code> theo giờ Việt Nam (UTC+7), để 23 h và 0 h nằm gần nhau.</span></figcaption>
+</figure>
+
+<p><b>LightGBM</b> (<code>fit_tree</code>): 160 cây, mỗi cây tối đa 15 lá và sâu 5, tốc độ học 0,05, mỗi lá ít nhất 15 tin, một luồng và cố định seed để lần học nào cũng ra cùng kết quả. Cây trả <b>điểm thô</b> s, là tổng điểm của 160 cây. Cây học được những kết hợp như "văn bản trung tính nhưng cùng khuôn đã xuất hiện từ 6 uid trong 1 phút", điều mà riêng nhánh văn bản không thấy.</p>
+<p><b>Sigmoid</b>: một logistic một biến, học trên 12.000 tin hiệu chỉnh, đổi s thành xác suất p = σ(1,38·s + 1,74). Nhờ bước này, ngưỡng chọn trên một tập có nghĩa ổn định ở tập sau.</p>
+
+<figure>
+<p class="ftitle">Hình 4 · Ngưỡng quyết định</p>
+<p class="fhead">Hai ngưỡng thấp vì tin rác chỉ chiếm 16% và cây đã tách rất rõ</p>
+<div class="fig">
+<svg viewBox="0 0 900 170" role="img" aria-label="Thang xác suất logarit từ 0,001 đến 1. Dưới 0,0239 là ACCEPT, từ 0,0239 đến 0,0478 là REVIEW, từ 0,0478 trở lên là SUSPECTED_SPAM.">
+<g style="color:var(--ink)">
+<rect x="40" y="60" width="377" height="40" fill="var(--mo-f)" stroke="var(--mo-s)"/>
+<rect x="417" y="60" width="82" height="40" fill="var(--en-f)" stroke="var(--en-s)"/>
+<rect x="499" y="60" width="361" height="40" fill="var(--acc)" fill-opacity=".18" stroke="var(--acc)"/>
+<text x="228" y="85" text-anchor="middle" class="t">ACCEPT</text>
+<text x="458" y="85" text-anchor="middle" class="t" style="font-size:11px">REVIEW</text>
+<text x="680" y="85" text-anchor="middle" class="t">SUSPECTED_SPAM</text>
+<g class="s" text-anchor="middle"><text x="40" y="122">0,001</text><text x="313" y="122">0,01</text><text x="587" y="122">0,1</text><text x="860" y="122">1</text></g>
+<path d="M417 50V110M499 50V110" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="411" y="42" text-anchor="end" class="s">0,0239 = ngưỡng / 2</text>
+<text x="505" y="42" class="s">0,0478 · báo nhầm ≤ 1% trên tập chọn ngưỡng</text>
+<text x="40" y="150" class="lab">Thang logarit. Tin có văn bản rỗng luôn ít nhất là REVIEW.</text>
+</g>
+</svg>
+</div>
+<figcaption><b>Hình 4</b><span><code>choose_threshold</code> chọn ngưỡng bắt được nhiều rác nhất trên 12.001 tin của tập chọn ngưỡng mà tỷ lệ báo nhầm vẫn ≤ 1%. Ngưỡng xem lại là <code>min(0,20; ngưỡng/2)</code>. Trên tập kiểm tra: 1.983 tin rác bị bắt, 15 tin lọt, 58 tin thật bị nghi nhầm.</span></figcaption>
+</figure>
+
+<!-- ============ 5 ============ -->
+<h2 id="nhom"><b>5</b>Nhóm vi phạm và cảnh báo: hai đầu ra không đi qua cây</h2>
+<p>Nhóm vi phạm lấy <b>thẳng</b> từ 9 xác suất của nhánh văn bản, không qua LightGBM. Nhóm có xác suất cao nhất là nhóm chính. Nếu xác suất đó ≥ 0,491 thì độ tin cậy là HIGH. Nếu thấp hơn, hệ thống gợi ý nhóm 9 "Vi phạm pháp luật" làm nhóm dự phòng. Các nhóm khác có xác suất ≥ 0,5 thành nhóm phụ.</p>
+
+<figure>
+<p class="ftitle">Hình 5 · Đầu ra nhóm (số liệu minh hoạ)</p>
+<p class="fhead">"karaoke 45 trần duy hưng hát to tới 1h sáng"</p>
+<div class="fig"><div class="bars" id="grp" style="margin:4px 0"></div></div>
+<figcaption><b>Hình 5</b><span>Các xác suất trên là ví dụ minh hoạ, không phải đầu ra thật. Vạch đứng màu cam ở 0,491 là ngưỡng tin cậy, là mức thấp nhất trên tập chọn ngưỡng mà các tin có điểm từ đó trở lên vẫn đúng nhóm ít nhất 90%. Kết quả: nhóm chính 3 (HIGH) và nhóm phụ 7.</span></figcaption>
+</figure>
+
+<h3><b>5.1</b>Cảnh báo người gửi: luật đọc được, không tự chặn</h3>
+<p><code>alerts.py</code> đọc hồ sơ người gửi (số tin và số tin bị nghi rác trong 1 s, 1 m, 1 h, 24 h, đã cộng tin hiện tại) và trả về mức cao nhất mà một luật chạm tới. Cảnh báo chỉ là gợi ý cho cán bộ, không xoá tin nào.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Mức</th><th>Điều kiện (bất kỳ một)</th></tr></thead>
+<tbody>
+<tr><td>WATCH</td><td>≥ 2 tin trong 1 giây · ≥ 5 tin trong 1 giờ · ≥ 2 tin nghi rác trong 24 giờ</td></tr>
+<tr><td>WARN</td><td>≥ 5 tin trong 1 phút · ≥ 10 tin trong 1 giờ · ≥ 3 tin nghi rác trong 1 giờ · ≥ 50% tin nghi rác khi đã có ≥ 4 tin trong 24 giờ</td></tr>
+<tr><td>BLOCK_SUGGESTED</td><td>≥ 20 tin trong 1 giờ · ≥ 10 tin nghi rác trong 24 giờ</td></tr>
+</tbody></table>
+</div>
+
+<h3><b>5.2</b>Một tin ra khỏi hệ thống trông như thế nào</h3>
+<div class="codebox"><button type="button" id="cp">Sao chép</button>
+<pre id="out">{
+  "seq": 84211, "timestamp": 1772712000,
+  "is_spam": false, "spam_probability": 0.0061, "decision": "ACCEPT",
+  "category": {"code": 3, "name": "Quá giờ quy định", "score": 0.81, "confidence": "HIGH"},
+  "categories_secondary": [{"code": 7, "name": "Tiếng ồn trật tự", "score": 0.58}],
+  "user_stats": {"1s": {"total": 0, "suspected_spam": 0}, "1m": {...}, "1h": {...}, "24h": {...}},
+  "user_alert": {"level": "NONE", "reasons": []},
+  "duplicate_candidate": false, "history_limited": false,
+  "verification_status": "UNVERIFIED", "model_kind": "synthetic_v9"
+}</pre></div>
+<p style="font-size:14px;color:var(--soft)">Giá trị minh hoạ. Các khoá lấy đúng từ <code>Session.score()</code>. Thêm <code>--explain</code> thì có <code>top_features</code>: 4 đặc trưng đóng góp nhiều nhất vào điểm thô của cây.</p>
+
+<!-- ============ 6 ============ -->
+<h2 id="hoc"><b>6</b>Cách học: chia theo thời gian để mọi điểm số đều là điểm ngoài mẫu</h2>
+<p>120.006 tin được xếp theo giờ rồi cắt ở các mốc 25, 40, 55, 70, 80 và 90%. Điểm mấu chốt: cây LightGBM cần học trên điểm văn bản <b>giống như lúc chạy thật</b>, tức điểm của một mô hình chưa từng thấy tin đó. Vì vậy mô hình văn bản được học 4 lần, mỗi lần chỉ trên phần trước mốc, rồi chấm đoạn ngay sau.</p>
+
+<figure>
+<p class="ftitle">Hình 6 · Lịch học trên 120.006 tin</p>
+<p class="fhead">Mô hình văn bản học 4 lần trên phần quá khứ; lần 4 là mô hình chạy thật</p>
+<div class="fig wide">
+<svg viewBox="0 0 1000 330" role="img" aria-label="Trục thời gian 0 đến 100%. Khởi động 0-25%, học cây 25-70%, hiệu chỉnh 70-80%, chọn ngưỡng 80-90%, kiểm tra 90-100%. Mô hình văn bản học lần 1 trên 0-25% chấm 25-40%, lần 2 trên 0-40% chấm 40-55%, lần 3 trên 0-55% chấm 55-70%, lần 4 trên 0-70% chấm 70-100%.">
+<defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--en-f)"/><path d="M0 0V6" stroke="var(--en-s)" stroke-width="2"/></pattern></defs>
+<g style="color:var(--ink)">
+<g stroke="var(--rule)" stroke-dasharray="3 3"><path d="M180 30V300M380 30V300M500 30V300M620 30V300M740 30V300M820 30V300M900 30V300M980 30V300"/></g>
+<g class="s" text-anchor="middle"><text x="180" y="22">0%</text><text x="380" y="22">25</text><text x="500" y="22">40</text><text x="620" y="22">55</text><text x="740" y="22">70</text><text x="820" y="22">80</text><text x="900" y="22">90</text><text x="980" y="22">100%</text></g>
+<text x="10" y="60" class="t" style="font-size:12px">Phần dữ liệu</text>
+<rect x="180" y="40" width="200" height="34" class="bx op"/>
+<rect x="380" y="40" width="360" height="34" class="bx mo"/>
+<rect x="740" y="40" width="80" height="34" class="bx op"/>
+<rect x="820" y="40" width="80" height="34" class="bx in"/>
+<rect x="900" y="40" width="80" height="34" class="bx ou"/>
+<text x="280" y="62" text-anchor="middle" class="t" style="font-size:12px">Khởi động</text>
+<text x="560" y="62" text-anchor="middle" class="t" style="font-size:12px">Học cây LightGBM</text>
+<g class="s" text-anchor="middle"><text x="280" y="90">30 001 · 4 734 rác</text><text x="560" y="90">54 003 · 8 841 rác</text><text x="780" y="90">12 000</text><text x="780" y="102">hiệu chỉnh</text><text x="860" y="90">12 001</text><text x="860" y="102">ngưỡng</text><text x="940" y="90">12 001</text><text x="940" y="102">kiểm tra</text></g>
+
+<text x="10" y="150" class="t" style="font-size:12px">Lần 1</text><text x="10" y="164" class="s">học 30 001</text>
+<rect x="180" y="135" width="200" height="22" fill="var(--en-s)" rx="3"/><rect x="380" y="135" width="120" height="22" fill="url(#h)" rx="3"/>
+<text x="10" y="195" class="t" style="font-size:12px">Lần 2</text><text x="10" y="209" class="s">học 48 002</text>
+<rect x="180" y="180" width="320" height="22" fill="var(--en-s)" rx="3"/><rect x="500" y="180" width="120" height="22" fill="url(#h)" rx="3"/>
+<text x="10" y="240" class="t" style="font-size:12px">Lần 3</text><text x="10" y="254" class="s">học 66 003</text>
+<rect x="180" y="225" width="440" height="22" fill="var(--en-s)" rx="3"/><rect x="620" y="225" width="120" height="22" fill="url(#h)" rx="3"/>
+<text x="10" y="285" class="t acc" style="font-size:12px">Lần 4 · chạy thật</text><text x="10" y="299" class="s">học 84 004</text>
+<rect x="180" y="270" width="560" height="22" fill="var(--en-s)" rx="3"/><rect x="740" y="270" width="240" height="22" fill="url(#h)" rx="3" stroke="var(--acc)" stroke-width="1.5"/>
+<text x="190" y="128" class="lab">đặc ruột: học mô hình văn bản · gạch chéo: chấm điểm ngoài mẫu</text>
+</g>
+</svg>
+</div>
+<figcaption><b>Hình 6</b><span>Số lấy từ <code>split_counts</code> và <code>folds</code> trong <code>artifacts/v9/run/metrics.json</code>. Mốc cắt được dời sang trái để hai tin cùng một giây không nằm ở hai phần khác nhau. Kho hành vi chạy một lượt trên cả 120.006 tin; phần khởi động chỉ để kho có lịch sử trước khi cây bắt đầu học.</span></figcaption>
+</figure>
+
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Thành phần</th><th class="n">Số tin học</th><th>Học trên</th><th>Kiểm tra trên</th></tr></thead>
+<tbody>
+<tr><td>Mô hình văn bản (lần 4)</td><td class="n">84.004</td><td>0–70%; 9 đầu nhóm chỉ dùng tin có nhóm</td><td>Điểm 70–100% đều ngoài mẫu</td></tr>
+<tr><td>LightGBM</td><td class="n">54.003</td><td>25–70%, điểm văn bản từ lần 1–3</td><td>90–100%</td></tr>
+<tr><td>Sigmoid</td><td class="n">12.000</td><td>70–80%</td><td>90–100%</td></tr>
+<tr><td>Ngưỡng rác 0,0478</td><td class="n">12.001</td><td>80–90%, báo nhầm ≤ 1%</td><td>90–100%</td></tr>
+<tr><td>Ngưỡng tin cậy nhóm 0,491</td><td class="n">10.118</td><td>80–90%, chỉ tin thật có nhóm</td><td>10.003 tin thật 90–100%</td></tr>
+</tbody></table>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="ket-qua"><b>7</b>Kết quả: gần chạm trần trên dữ liệu mô phỏng, hụt mạnh khi đổi người viết</h2>
+
+<figure>
+<p class="ftitle">Hình 7 · Cùng một mô hình, hai bộ kiểm tra</p>
+<p class="fhead">Tập kiểm tra nội bộ so với 1.000 tin Sonnet viết độc lập</p>
+<div class="fig"><div class="bars" id="cmp" style="margin:4px 0"></div></div>
+<div class="legend"><span><i style="background:var(--mo-s);border-color:var(--mo-s)"></i>Kiểm tra nội bộ, 12.001 tin</span><span><i style="background:var(--acc);border-color:var(--acc)"></i>Bộ độc lập, 1.000 tin (185 rác)</span></div>
+<figcaption><b>Hình 7</b><span>Mô hình TF-IDF học trên 120k. Nguồn: <code>artifacts/v9/run/metrics.json</code> và <code>artifacts/holdout/holdout.json</code>. Với báo nhầm, cột ngắn hơn là tốt hơn.</span></figcaption>
+</figure>
+
+<h3><b>7.1</b>Bỏ từng nhóm tín hiệu</h3>
+<p>Mỗi dòng học lại cây khi bỏ một họ đặc trưng, rồi chọn lại ngưỡng cho báo nhầm ≤ 1% trên tập chọn ngưỡng. Nhánh hành vi đưa tỷ lệ bắt rác từ 80% (chỉ văn bản) lên 99%. Bỏ giờ hoặc bỏ độ giống làm báo nhầm giảm nhưng bắt rác cũng giảm. Điều đó cho thấy cây đang dựa vào những tín hiệu mà dữ liệu mô phỏng làm quá rõ (xem mục 8).</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Biến thể</th><th class="n">Bắt rác</th><th class="n">Báo nhầm</th><th class="n">AP</th></tr></thead>
+<tbody id="abl"></tbody></table>
+</div>
+
+<h3><b>7.2</b>Ba bộ mã hoá trên bộ độc lập</h3>
+<div class="scroll">
+<table>
+<thead><tr><th>Mô hình</th><th class="n">Bắt rác</th><th class="n">Báo nhầm</th><th class="n">AP</th><th class="n">Đúng nhóm</th></tr></thead>
+<tbody>
+<tr><td>TF-IDF, học 120k</td><td class="n">84,9%</td><td class="n">23,9%</td><td class="n">0,778</td><td class="n">70,9%</td></tr>
+<tr><td>TF-IDF, học 20k</td><td class="n">87,0%</td><td class="n">20,0%</td><td class="n">0,839</td><td class="n">71,4%</td></tr>
+<tr><td>Lai TF-IDF + bkai, học 20k</td><td class="n">93,5%</td><td class="n">29,0%</td><td class="n">0,897</td><td class="n">75,8%</td></tr>
+</tbody></table>
+</div>
+<p>Học thêm 100.000 tin mô phỏng không giúp; bản 20k còn tốt hơn bản 120k. Thêm dữ liệu cùng kiểu chỉ làm mô hình thuộc kỹ hơn các mẫu câu của bộ sinh. Nhóm bị nhầm nhiều nhất là 3 → 7 (36 tin): "quá giờ" bị đọc thành "tiếng ồn".</p>
+
+<!-- ============ 8 ============ -->
+<h2 id="gioi-han"><b>8</b>Giới hạn của dữ liệu v1: báo nhầm đã giảm mạnh, nhưng văn bản ghép mảnh làm mất nhãn</h2>
+<p><b>Nguồn của mục này.</b> Bản trước của mục 8 phân tích bộ V9 cũ (120.006 tin trong <code>artifacts/v9/</code>). Bản này phân tích bộ mới <code>data/v1/dataset.csv</code>: 120.000 tin từ 01/01 đến 29/06/2026, gồm 96.000 tin thật, 24.000 tin rác, 39.570 userid. Bộ này do <code>data/scripts/generate_text.py</code> sinh từ kế hoạch <code>data/plan/plan.csv</code>. Để đo, mình chạy nguyên pipeline V9 (TF-IDF, có bỏ từng nhóm tín hiệu) học trên v1, rồi chấm trên cùng 1.000 tin độc lập mà mô hình V9 đã được chấm.</p>
+
+<figure>
+<p class="ftitle">Hình 8 · Cùng kiến trúc, đổi dữ liệu học</p>
+<p class="fhead">Trên 1.000 tin độc lập: v1 báo nhầm ít hơn 7 lần, nhưng bỏ lọt FLOOD</p>
+<div class="fig"><div class="bars" id="cmp2" style="margin:4px 0"></div></div>
+<div class="legend"><span><i style="background:var(--op-s);border-color:var(--op-s)"></i>Học trên V9, 120k</span><span><i style="background:var(--mo-s);border-color:var(--mo-s)"></i>Học trên data/v1, 120k</span></div>
+<figcaption><b>Hình 8</b><span>Cả hai đều là TF-IDF, cùng mã V9, cùng 1.000 tin của <code>v9/holdout/sonnet_1000.csv</code> (185 rác). Với báo nhầm, cột ngắn hơn là tốt hơn. Trên tập kiểm tra nội bộ của v1 (12.000 tin cuối): bắt rác 90,3%, báo nhầm 0,76%, AP 0,977, đúng nhóm 82,9%.</span></figcaption>
+</figure>
+
+<p><b>Những gì v1 đã làm tốt hơn V9:</b></p>
+<ul>
+<li>Báo nhầm trên tin độc lập giảm từ 23,9% xuống 3,2%; độ chính xác tăng từ 44,6% lên 84,0%. AP của riêng nhánh văn bản tăng từ 0,681 lên 0,823.</li>
+<li>Từ vựng rộng hơn: 13.445 từ không dấu, so với 2.510 của V9.</li>
+<li>Không còn lối tắt theo giờ: tỷ lệ rác ở mọi giờ nằm trong khoảng 17,5–23,3%. Bỏ đặc trưng giờ không đổi kết quả (bắt rác 90,4%, so với 90,3% khi đủ).</li>
+<li>Không còn từ đơn nào chỉ ra nhóm vi phạm: chỉ 3 từ (≥ 200 lần xuất hiện) rơi ≥ 98% vào một nhóm.</li>
+<li>Đa nhãn 18,8%, có 72 cặp nhóm khác nhau (V9 chỉ có 9 cặp cố định).</li>
+</ul>
+<p>Còn 9 giới hạn dưới đây, xếp theo mức ảnh hưởng. Mỗi giới hạn ghi số đo, chỗ gây ra trong mã sinh, và cách sửa cho bản v2.</p>
+
+<h3><b>8.1</b>Cắt câu cho đủ độ dài làm mất bằng chứng của nhãn</h3>
+<p><code>enforce_length()</code> chạy sau khi đã ghép phần mở đầu, tên cơ sở, địa chỉ và thời gian. Với tin S (4–10 từ), hàm cắt còn 6–10 từ đầu, nên cụm mô tả hành vi thường bị cắt mất. Kết quả: tin vẫn mang nhãn nhóm, nhưng văn bản không còn chữ nào nói về vi phạm.</p>
+<ul>
+<li><b>11.353 trên 12.866 tin thật loại S (88%)</b> không còn mảnh nào của cụm hành vi. Tính trên mọi độ dài: 9.613 tin (14,7%) không còn bằng chứng và không phải ca khó.</li>
+<li>9,8% tin thật kết thúc bằng một từ dở dang, như "quán ăn nhậu bình dân tại ngõ 81 đường" (nhãn 9), "tiem xong hoi dem qua toi" (nhãn 8), "cua hang thuoc la dien tu" (nhãn 9).</li>
+<li>Hậu quả đo được trên tập kiểm tra của v1: đúng nhóm <b>96,6%</b> ở tin còn cụm hành vi, nhưng chỉ <b>38,4%</b> ở tin đã mất. Tin loại S chỉ đúng 44,6%. Phần lớn khoảng hụt từ 96% xuống 82,9% đến từ nhãn không học được. Ma trận nhầm cũng trải đều qua mọi cặp nhóm, đúng dấu hiệu của nhiễu nhãn, không phải nhầm giữa các nhóm gần nghĩa.</li>
+</ul>
+<p><b>Cách sửa:</b> sinh phần lõi hành vi trước. Chỉ thêm phần mở đầu, địa chỉ và thời gian khi còn chỗ trong độ dài. Không cắt theo số từ. Tin S chỉ gồm lõi và tối đa một chi tiết. Loại mọi tin kết thúc bằng từ dở dang. Thêm phép kiểm "mọi tin thật không phải ca khó phải chứa bằng chứng cho nhóm chính".</p>
+
+<h3><b>8.2</b>Ghép mảnh theo thứ tự cố định tạo câu không tự nhiên</h3>
+<p>Mỗi tin được ráp theo cùng một khuôn: mở đầu, cơ sở, địa chỉ, thời gian, hành vi, phương ngữ, kết. Mảnh thời gian được chèn bất kể có hợp câu hay không:</p>
+<ul>
+<li>"từ 8h tối tới {giờ}h giờ vẫn" xuất hiện trong 13.625 tin. Chữ "giờ" bị lặp sau "h" ở 13.435 tin. Có tin còn mâu thuẫn ngay trong câu: "từ 8h tối tới 18h h vẫn".</li>
+<li>Một số câu không có nghĩa: "bây giờ 0h sáng rồi mà vẫn hành lang tối om", "bây giờ 1h sáng rồi mà vẫn sau 2h khuya vẫn thấy mở cửa".</li>
+<li>Tin rác cũng được lắp cùng khung tin báo: 24,1% tin quảng cáo có địa chỉ hoặc giờ kiểu tin báo đứng trước lời rao, ví dụ "quán đó tại ngõ 18 đường Phạm vaynhanh247.example/…".</li>
+</ul>
+<p>Mô hình học được các "đường nối" giữa các mảnh thay vì học ngôn ngữ. Vì vậy nó bỏ lọt các quảng cáo ngắn, tự nhiên trong bộ độc lập, như "combo hát karaoke + buffet chỉ 199k/người" hay "giảm 30% massage chân tại foot spa phúc lộc, gọi zalo".</p>
+<p><b>Cách sửa:</b> dùng script để sinh thẻ kịch bản và 5 trường, còn câu chữ thì để LLM hoặc người viết theo thẻ, đúng như hướng dẫn <code>06-sinh-van-ban.md</code>. Nếu vẫn dùng ghép mảnh, mỗi mảnh thời gian phải là một câu hoàn chỉnh, khớp với giờ gửi, và đặt ở nhiều vị trí khác nhau. Tin rác thì viết nguyên một lời rao, không lắp vào khung tin báo.</p>
+
+<h3><b>8.3</b>Quá ít câu gốc: 3 cách nói cho mỗi hành vi</h3>
+<p>Mỗi hành vi trong <code>BEHAVIOUR_PHRASES</code> có đúng 3 câu, tổng cộng 450 câu. Các kho khác cũng nhỏ: 83 mẫu tin rác, 10 câu ngoài phạm vi, 15 câu bối cảnh, 38 câu mở đầu, 16 câu kết. Trong 10% tin cuối, <b>100%</b> câu hành vi đã xuất hiện trong 90% đầu. Vì vậy điểm nội bộ chỉ đo khả năng nhận lại 450 câu đã biết.</p>
+<p><b>Cách sửa:</b> mỗi hành vi có ít nhất 20 cách nói, đến từ nhiều người viết hoặc nhiều họ LLM. Giữ riêng 20–30% cách nói chỉ dùng cho tập kiểm tra. Mở rộng tin rác lên hơn 400 mẫu và tin ngoài phạm vi lên hơn 100 tình huống.</p>
+
+<h3><b>8.4</b>Siêu dữ liệu ghi nguồn gốc không đúng với cách sinh</h3>
+<p>Cột <code>author</code> ghi tên 8 tác giả (gpt-4o-2026, gemini-2.5-pro, claude-sonnet-4, vistral-7b-vn, human-01 đến human-04). Nhưng toàn bộ 120.000 tin đều do một script với một seed sinh ra. Cột <code>review_status</code> là <code>RELABELED_AGREE</code> ở 100% số tin, và <code>relabel_by</code> được script bốc ngẫu nhiên; thực tế không có lượt gán lại nhãn nào. Vì vậy các phép kiểm trong <code>report.md</code> dựa trên tác giả (AUC tác giả 0,508, kiểm tra giữ lại một tác giả) và độ đồng thuận nhãn đều không có ý nghĩa.</p>
+<p><b>Cách sửa:</b> ghi <code>author = script-v1</code> và <code>review_status = UNREVIEWED</code> cho đến khi thật sự có người hoặc LLM gán lại một mẫu. Rút 1.000 tin, cho hai bên gán nhãn độc lập, rồi đo kappa.</p>
+
+<h3><b>8.5</b>Vẫn còn các lối tắt từ vựng và định dạng</h3>
+<ul>
+<li><b>Chữ viết tắt một ký tự</b> chỉ có trong tin rác: "k" 293 lần, "j" 355, "s" 340, "d" 259; trong tin thật là 0–1 lần. Người thật vẫn hay gõ "k" (không) và "j" (gì), nên trên tin thật các ký tự này sẽ gây báo nhầm.</li>
+<li><b>Từ nối của tin đa nhãn</b>: "ngoài ra còn", "kèm theo đó là", "chưa hết, bên trong còn" xuất hiện trong 5.284 tin, và 100% số đó là tin đa nhãn. Mô hình có thể đoán nhóm phụ từ các từ nối này thay vì từ nội dung.</li>
+<li><b>Tin ngoài phạm vi</b>: 1.693 trên 2.400 tin kết thúc bằng khuôn "(khu vực đường …, …, số N)", một khuôn gần như không xuất hiện ở loại tin khác, và cả 2.400 tin đều mang nhãn nhóm 9.</li>
+<li>27 từ xuất hiện ≥ 200 lần có ≥ 98% thuộc tin rác. Một số là tín hiệu thật, như cccd, vip88, nhacai, vneid. Một số khác do kho mẫu tạo ra, như "tuyệt", "phút", "xấu", "chút", "alo", "duyên".</li>
+</ul>
+<p><b>Cách sửa:</b> áp bảng viết tắt dùng chung cho cả hai lớp, gồm cả k/j/s/d. Đa dạng hóa cách nối nhiều hành vi và dùng chung cả cho tin một nhãn ("quán này còn…"). Tin ngoài phạm vi viết tự nhiên, không đóng khung địa chỉ trong ngoặc. Bổ sung phép kiểm "từ đơn có độ chính xác rác ≥ 98%" vào báo cáo.</p>
+
+<h3><b>8.6</b>Các cột bề mặt ghép lại vẫn đoán được rác</h3>
+<p>Từng cột riêng lẻ đều qua ngưỡng AUC trong <code>report.md</code>. Nhưng một cây nông (sâu 3) chỉ dùng các cột bề mặt (điện thoại, link, emoji, nhắc cơ sở, độ chi tiết địa chỉ, nhắc giờ, độ dài, vị trí, giọng văn, dấu, chữ hoa, viết tắt, vùng, giờ) đạt <b>AP 0,52, AUC 0,76</b> trên 20% tin cuối, vượt mức tối đa 0,45 trong <code>08-kiem-dinh-va-chia.md</code>. Thêm loại cơ sở vào thì đoán đúng nhóm 38,9%.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Cột</th><th class="n">Tin thật</th><th class="n">Tin rác</th></tr></thead>
+<tbody>
+<tr><td>Có số điện thoại</td><td class="n">4,0%</td><td class="n">17,5%</td></tr>
+<tr><td>Có link</td><td class="n">2,0%</td><td class="n">8,6%</td></tr>
+<tr><td>Không nhắc cơ sở</td><td class="n">14,6%</td><td class="n">29,5%</td></tr>
+<tr><td>Không có địa chỉ</td><td class="n">22,4%</td><td class="n">43,9%</td></tr>
+<tr><td>Có nhắc giờ</td><td class="n">50,3%</td><td class="n">26,0%</td></tr>
+<tr><td>Gửi từ vị trí ngẫu nhiên</td><td class="n">3,2%</td><td class="n">10,2%</td></tr>
+</tbody></table>
+</div>
+<p><b>Cách sửa:</b> kéo các tỷ lệ này lại gần nhau. Ví dụ: số điện thoại trong tin thật lên 8–10%, rác 12%; không có địa chỉ ở tin thật 30%, ở rác 35%. Đưa phép kiểm "cây nông trên mọi cột bề mặt cùng lúc" vào <code>report.md</code>, không chỉ đo AUC từng cột.</p>
+
+<h3><b>8.7</b>Đợt FLOOD quá đồng dạng và khác định nghĩa của bộ độc lập</h3>
+<p>v1 có 555 đợt FLOOD. Trung vị 12 tin mỗi đợt (10% nhỏ nhất vẫn có 7 tin), trải trong 80 giây, và hơn 90% đợt chỉ từ một userid. Biến thể chỉ là thêm "số 177", "gấp", "!!!" hoặc dấu chấm vào cuối. Trong bộ độc lập, FLOOD là <b>3–5 tin trong 40 giây đến 7 phút</b>, và mô hình học trên v1 chỉ bắt được <b>7/27</b> tin (mô hình V9 bắt 22/27). Ngoài ra, bộ độc lập gán FLOOD cho cả đợt 3–4 tin, khác ngưỡng của hướng dẫn. <b>Đã chốt giữ ngưỡng 5 tin trong 30 phút</b>: 17 tin trong 5 đợt 3–4 tin của bộ độc lập cần gán lại thành tin hợp lệ.</p>
+<p><b>Cách sửa:</b> v1 không có đợt FLOOD nào đúng 5 tin và không có đợt gửi lặp hợp lệ nào đúng 4 tin, nên mô hình không học được ranh giới. Ở v2: số tin mỗi đợt FLOOD từ 5 đến 30, trong đó 35% là đợt 5–6 tin; thêm ít nhất 300 đợt hợp lệ 4 tin; cả đợt trải từ 30 giây đến 30 phút; 20–30% đợt gửi từ nhiều userid. Biến thể phải viết lại câu thật sự, không chỉ thêm đuôi.</p>
+
+<h3><b>8.8</b>Hồ sơ người gửi chưa giúp được mô hình</h3>
+<p>7.719 trên 23.353 người gửi nhiều tin (33%) có cả tin thật lẫn tin rác, gấp 10 lần mức sàn 3% trong hướng dẫn. Khi bỏ nhóm đặc trưng người gửi, bắt rác chỉ giảm từ 90,3% xuống 89,1%; bỏ vị trí hoặc bỏ độ giống cũng gần như không đổi. Chỉ cảnh báo WATCH và WARN được kích hoạt trên bộ độc lập 21 lần, so với 63 lần với mô hình V9.</p>
+<p><b>Cách sửa:</b> giảm tỷ lệ người gửi có cả hai loại tin xuống 5–10%. Thêm nhiều kịch bản mà chỉ hành vi mới nhận ra được: bot đổi số nhà, nhiều userid cùng một khuôn câu trong vài phút, một người báo dồn dập về nhiều cơ sở khác nhau.</p>
+
+<h3><b>8.9</b>Nhiễu chữ cơ học chưa giống lỗi gõ thật</h3>
+<p>Các lỗi như "cchiếu", "chíhn", "tiiêu", "ường", "Truuong", "àBu Cát", hay "c cu" (từ "công cụ") rơi vào giữa câu với tần suất cao. Lỗi gõ thật thường là bỏ dấu cả câu, gõ telex sót ("dduwowngf"), hoặc viết tắt theo thói quen. Trên 47 tin không dấu của bộ độc lập, đúng nhóm chỉ 63,8% (V9 là 74,5%); mẫu nhỏ nên chỉ xem là tín hiệu.</p>
+<p><b>Cách sửa:</b> giảm lỗi nhân đôi hoặc đảo chữ xuống dưới 3% số tin. Thêm lỗi telex/VNI và bỏ dấu cả câu theo thói quen của từng người gửi, không thay đổi ngẫu nhiên từng tin.</p>
+
+<div class="def">
+<p class="ftitle">Ưu tiên cho bản v2</p>
+<p>(1) Sửa cách cắt độ dài và thêm phép kiểm bằng chứng nhãn (8.1). (2) Viết câu theo thẻ kịch bản thay vì ghép mảnh, và mở rộng kho câu (8.2, 8.3). (3) Thêm vùng biên 4 / 5 tin cho FLOOD, làm đa dạng các đợt, và gán lại bộ độc lập theo ngưỡng 5 tin (8.7). (4) Ghi đúng nguồn gốc và gán lại nhãn thật trên một mẫu (8.4). Kiến trúc V9 giữ nguyên. Sau mỗi bản dữ liệu, chạy lại đúng hai phép đo của Hình 8: tập kiểm tra nội bộ và 1.000 tin độc lập. Danh sách đầy đủ các điểm cần sửa, kèm mục tiêu và phép kiểm, nằm ở <code>data/09-sua-v1-thanh-v2.md</code>.</p>
+</div>
+
+<div class="foot">Mục 1–7 đo trên bộ V9 (<code>artifacts/v9</code>), mục 8 đo trên bộ <code>data/v1</code>. Tất cả là dữ liệu mô phỏng, chưa phải tin thật. Mã nguồn: <code>antispam/</code>, nhánh <code>multi-labels</code>.</div>
+</article>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fam=[
+ ['en','text_margin'],...[1,2,3,4,5,6,7,8,9].map(i=>['en','group_p'+i]),['en','group_max'],
+ ['op','length'],['op','char_diversity'],['op','digit_ratio'],['op','sin_hour'],['op','cos_hour'],
+ ...['user_no_history_24h','user_n_1s','user_n_1m','user_n_1h','user_n_24h','user_text_flag_1h','user_text_flag_24h','user_gap_seconds','user_exact_24h','user_dup_ratio_24h','exact_n_1h','exact_n_24h','exact_users_24h','template_n_1m','template_n_1h','template_n_24h','template_users_24h','template_text_flag_24h','gps_missing','near_n_1h','near_users_1h','near_same_template_1h','near_text_flag_1h','max_trigram_jaccard','history_limited'].map(n=>['be',n])];
+const groups=[['Văn bản · 16',0,16],['Hành vi · 25',16,41]];
+document.getElementById('vec').innerHTML=groups.map(([t,a,b])=>`<div class="grp">${t}</div><div class="chips">${fam.slice(a,b).map(([c,n],i)=>`<span class="c-${c}">${a+i+1}. ${esc(n)}</span>`).join('')}</div>`).join('');
+
+const names=['1 Kinh doanh không phép','2 Kinh doanh sai phép','3 Quá giờ quy định','4 Không khai báo cư trú','5 Tệ nạn xã hội','6 Vi phạm cầm đồ','7 Tiếng ồn trật tự','8 Vi phạm PCCC','9 Vi phạm pháp luật'];
+const pr=[.04,.03,.81,.02,.06,.01,.58,.02,.07];
+document.getElementById('grp').innerHTML=pr.map((p,i)=>`<div class="bar"><span>${names[i]}</span><div class="r" style="position:relative"><div class="f${p>=.491?' h':''}" style="width:calc(${p*100}% - ${p*60}px);background:${p>=.491?'':'var(--op-s)'}"></div>${p.toFixed(2)}<span style="position:absolute;left:calc(49.1% - 29px);top:-4px;bottom:-4px;border-left:2px dashed var(--acc)"></span></div></div>`).join('');
+
+const cmp=[['Bắt rác (recall)',99.25,84.9,'%'],['Độ chính xác',97.2,44.6,'%'],['Báo nhầm (FPR)',0.58,23.9,'%'],['AP',99.7,77.8,'%'],['Đúng nhóm',96.0,70.9,'%']];
+const fmt=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:2});
+document.getElementById('cmp').innerHTML=cmp.map(([t,a,b,u])=>`<div class="bar"><span>${t}</span><div class="track"><div class="r"><div class="f" style="width:calc(${a}% * .8)"></div>${fmt(a)}${u}</div><div class="r"><div class="f h" style="width:calc(${b}% * .8)"></div>${fmt(b)}${u}</div></div></div>`).join('');
+
+const cmp2=[['Báo nhầm (FPR)',23.9,3.19],['Độ chính xác',44.6,84.0],['Bắt rác (recall)',84.9,73.5],['AP',77.8,85.3],['AP chỉ văn bản',68.1,82.3],['Bắt FLOOD',81.5,25.9],['Đúng nhóm',70.9,71.0]];
+document.getElementById('cmp2').innerHTML=cmp2.map(([t,a,b])=>`<div class="bar"><span>${t}</span><div class="track"><div class="r"><div class="f" style="width:calc(${a}% * .8);background:var(--op-s)"></div>${fmt(a)}%</div><div class="r"><div class="f" style="width:calc(${b}% * .8)"></div>${fmt(b)}%</div></div></div>`).join('');
+const abl=[['Đầy đủ (chạy thật)',99.25,0.58,0.997],['Chỉ văn bản',80.08,0.93,0.884],['Bỏ người gửi (user_*)',99.20,0.65,0.997],['Bỏ vị trí (gps, near)',99.10,0.82,0.996],['Bỏ độ giống (exact, template, trigram)',97.05,0.07,0.989],['Bỏ văn bản (margin, group)',94.44,1.50,0.979],['Bỏ giờ (sin, cos)',98.40,0.11,0.993]];
+document.getElementById('abl').innerHTML=abl.map(([t,r,f,a],i)=>`<tr${i?'':' style="font-weight:600"'}><td>${t}</td><td class="n">${fmt(r)}%</td><td class="n">${fmt(f)}%</td><td class="n">${a.toLocaleString('vi-VN',{minimumFractionDigits:3})}</td></tr>`).join('');
+
+document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);e.target.textContent='Đã chép'}catch{e.target.textContent='Không chép được'}});
+}
+</script>
+</body>
+</html>

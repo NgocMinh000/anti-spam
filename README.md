@@ -13,6 +13,7 @@ Kết quả là đề xuất cho cán bộ, luôn kèm `verification_status: UNV
 | [Kế hoạch V9](docs/KE-HOACH-V9.md) | Phân tích bài toán, tham khảo nghiên cứu và doanh nghiệp, kiến trúc, lộ trình |
 | [Hướng dẫn gán nhãn](docs/huong-dan-gan-nhan.md) | Định nghĩa tin rác, 9 nhóm, ca dễ nhầm, quy trình gán hai người |
 | [Kết quả V9](docs/KET-QUA-V9.md) | Số đo trên dữ liệu mô phỏng 120.000 tin |
+| [Hướng dẫn tạo dữ liệu V10](data/README.md) | Lược đồ, nhãn, kịch bản, hạn ngạch chống thiên kiến, mẫu prompt, ví dụ, kiểm định và cách chia |
 
 ## Chạy thử
 

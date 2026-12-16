@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
+data/scripts/__pycache__/
 *.pyc
 *.joblib
 *.csv
@@ -24,3 +25,7 @@ artifacts/v9-mid/run-hybrid-bkai/model.joblib
 artifacts/v9-small/phobert/model.joblib
 artifacts/v9-small/phobert-prior/model.joblib
 artifacts/v9-small/setfit/model.joblib
+
+# Bộ dữ liệu V10 và các lô sinh trong data/ được lưu vào repo.
+!data/**/*.csv
+!data/**/*.jsonl
