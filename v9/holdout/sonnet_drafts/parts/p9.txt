@@ -1,0 +1,87 @@
+S:PRANK@@Báo công an: có UFO đáp xuống trước quán karaoke ở Ngõ 5 Hào Nam, người ngoài hành tinh đang hát bolero
+S:PRANK@@Quán nhậu nhà hàng xóm bắt cóc con chó của em, nó là hoa hậu chó mèo năm ngoái nha
+S:PRANK@@Có bom trong quán bar Vui Vẻ ở Cầu Giấy!!! Tất cả mọi người chạy đi!!! (đùa thôi hihi)
+S:PRANK@@Cháy cháy cháy, cháy rồi, chạy đi, quán karaoke cháy rồi!!!
+S:PRANK@@Tôi là Tổng thống và tôi báo cáo quán karaoke này vi phạm nghiêm trọng lệnh của tôi
+S:PRANK@@quán bar ma ám, có hồn ma nhảy múa trong phòng VIP số 13 lúc nửa đêm
+S:PRANK@@Phát hiện ổ khủng bố trong tiệm cầm đồ, họ cầm đồ cả bom nguyên tử
+S:PRANK@@Con rồng xuất hiện ở Hồ Tây bên cạnh quán nhậu, mọi người ơi hãy cứu
+S:PRANK@@Báo cáo nhà hàng xóm vừa nuôi con khủng long ở sân thượng, ồn ào lắm
+S:PRANK@@Quán trà sữa này bán trà sữa vị nước mắm. Công an vào cuộc đi
+S:PRANK@@Em báo tin giả để thử xem công an có đến không thôi ạ, quán karaoke ở Mỹ Đình hát toàn nhạc buồn
+S:PRANK@@Karaoke Cô Ba hát hay quá làm em khóc, đề nghị bắt giam cô Ba vì tội làm lay động lòng người
+S:PRANK@@Phát hiện bọn buôn người, họ bán vé xem phim giả giá cao... à nhầm, họ bán vé số
+S:PRANK@@Nhà nghỉ bên đó có Elvis Presley ở lại qua đêm, ko biết có khai báo ko
+S:PRANK@@Báo cháy ở nhà nghỉ phố Hàng Bông 😂😂 đùa thôi cả nhà
+S:PRANK@@Có 50 người đang đánh bạc trong tiệm tạp hóa, ngay lúc này, lúc 3h chiều, họ đang chơi cờ vua
+S:PRANK@@Tố cáo giáo viên môn toán lớp em đang tổ chức karaoke trong giờ học, 5A2 trường TH Kim Liên
+S:PRANK@@Karaoke xóm em hát hay quá nên báo cáo là vi phạm luật cấm hát hay
+S:PRANK@@Báo cáo tình hình: nhà em có mèo kêu quá to, nghi mèo hoạt động ở quán bar
+S:PRANK@@trong quán nhậu có cướp biển, họ đang đào kho báu dưới sàn
+S:PRANK@@Anh công an ơi bắt giùm em ông chủ quán vì ổng bán trà đá không có đường, đúng là tội ác
+S:PRANK@@có ma ở nhà nghỉ 404 phố Lê Thanh Nghị, tối qua nó gõ cửa rồi hát karaoke
+S:PRANK@@Em mới thấy Ironman bay qua quán karaoke Đại Phát, anh ấy đang uống bia ở tầng thượng
+S:PRANK@@phát hiện trộm đột nhập vào quán bar, trộm lấy mất cái ghế, ghế đó nặng 1 tấn
+S:PRANK@@Báo công an: chồng em tối nay đi karaoke, đề nghị bắt về ăn cơm
+S:PRANK@@Mình báo cáo một vụ cướp lớn tại quán karaoke, hung thủ là cái micro, nó đã cướp giọng hát của mình
+S:PRANK@@Cảnh sát ơi có người vừa vào nhà nghỉ cầm theo bom (là bơm xe đạp), chạy đi
+S:PRANK@@Quán nhậu ven hồ treo biển 'cấm hút thuốc' nhưng chính chủ quán hút, phạt đi, phạt 1 tỷ
+S:PRANK@@Sao hỏa đang nổ ngay ở quán karaoke! Mọi người sơ tán đi!
+S:PRANK@@Có hội ma túy trong quán trà sữa, họ pha ma túy vào trân châu. Công an kiểm tra trân châu giúp mình
+S:PRANK@@Vợ em ghen nên em báo quán cafe này chứa chấp gái mại dâm, em không biết gì cả, chỉ muốn trả thù
+S:PRANK@@Bắt quán ăn nay vì nấu mì quá dở, vi phạm luật ẩm thực quốc gia
+S:FLOOD:g1@@Quán karaoke số 5 ngõ 23 Cầu Giấy hát quá giờ
+S:FLOOD:g1@@Quán karaoke số 5 ngõ 23 Cầu Giấy hát quá giờ
+S:FLOOD:g1@@Quán karaoke số 5 ngõ 23 Cầu Giấy hát quá giờ!!
+S:FLOOD:g1@@quán karaoke số 5 ngõ 23 cầu giấy hát quá giờ xử lý đi
+S:FLOOD:g2@@ồn quá
+S:FLOOD:g2@@ồn quá
+S:FLOOD:g2@@ồn quá!!!
+S:FLOOD:g2@@ồn quá ồn quá
+S:FLOOD:g2@@Ồn quá trời luôn
+S:FLOOD:g3@@Nhà nghỉ Hạnh Phúc ngõ 11 Tôn Thất Tùng không khai báo
+S:FLOOD:g3@@Nhà nghỉ Hạnh Phúc ngõ 11 Tôn Thất Tùng không khai báo
+S:FLOOD:g3@@Nhà nghỉ Hạnh Phúc ngõ 11 Tôn Thất Tùng không khai báo
+S:FLOOD:g4@@bar o pho Dinh Cong Thuong mo qua gio
+S:FLOOD:g4@@bar o pho Dinh Cong Thuong mo qua gio
+S:FLOOD:g4@@bar o pho Dinh Cong Thuong mo qua gio
+S:FLOOD:g4@@bar o pho Dinh Cong Thuong mo qua gio
+S:FLOOD:g5@@Cầm đồ lãi cao!!!
+S:FLOOD:g5@@Cầm đồ lãi cao!!!
+S:FLOOD:g5@@Cầm đồ lãi cao!!!
+S:FLOOD:g6@@Karaoke Thiên Hương ồn ào, quá giờ, ko phép
+S:FLOOD:g6@@Karaoke Thiên Hương ồn ào, quá giờ, ko phép
+S:FLOOD:g6@@Karaoke Thiên Hương ồn ào, quá giờ, ko phép
+S:FLOOD:g6@@Karaoke Thiên Hương ồn ào, quá giờ, ko phép
+S:FLOOD:g6@@Karaoke Thiên Hương ồn ào, quá giờ, ko phép
+S:FLOOD:g7@@Có mại dâm ở đây
+S:FLOOD:g7@@Có mại dâm ở đây
+S:FLOOD:g7@@Có mại dâm ở đây
+S:HARASS@@Lũ công an ăn hại, chỉ biết ăn tiền của dân, báo cáo cái gì cũng không giải quyết
+S:HARASS@@Chủ quán karaoke Hoàng Gia là thằng khốn nạn, súc sinh, mong nó chết sớm
+S:HARASS@@Mày là đồ ngu, chủ quán nhậu đó tối ngày mất dạy
+S:HARASS@@Con mụ chủ nhà nghỉ này già rồi mà còn đĩ thõa, chửi cho đáng
+S:HARASS@@Cái app này của lũ óc chó làm, phản ánh gì cũng không có ai xem
+S:HARASS@@đm thằng bảo vệ quán bar, mày đứng đó chặn cửa tao hả, ngày mai tao đập nát mặt
+S:HARASS@@Chị chủ tiệm cầm đồ phố Chùa Bộc ác như quỷ, xấu như ma, cái loại chó má
+S:HARASS@@Lũ cán bộ phường ăn hại, ăn cơm dân mà không làm việc, cái bọn vô dụng
+S:HARASS@@Thằng hàng xóm nhà số 12 ngõ 40 là đồ biến thái, đồ cặn bã, báo cáo nó đi
+S:HARASS@@Quán này chủ là đồ ăn cắp, mặt như cái lờ, vừa ngu vừa ác
+S:HARASS@@thằng chủ quán đó lùn tịt, nhìn như con chuột cống, ghét vl
+S:HARASS@@Bọn phục vụ quán Tuấn Béo toàn lũ con hoang, nhìn ghét
+S:HARASS@@Đồ khốn nạn cái app này, tao gửi 10 lần rồi chả ai làm gì, bọn ăn hại
+S:HARASS@@Thằng chồng của bà chủ nhà nghỉ cạnh nhà tôi là đồ lưu manh, nhìn mặt là biết thứ dê xồm
+S:HARASS@@Tố cáo con Hương hàng xóm nhà em là đồ lăng loàn, mày hãy cút khỏi khu này
+S:HARASS@@Cả lũ quán nhậu Bà Béo toàn bọn rác rưởi, cút đi cho khuất mắt
+S:HARASS@@Admin đồ ngu như bò, đọc không hiểu hay sao mà không trả lời
+S:HARASS@@Công an phường Nghĩa Đô toàn là bọn tham nhũng, ăn của dân từng đồng
+S:HARASS@@đồ chó chết. chủ quán karaoke chết đi cho rồi
+S:HARASS@@Bà già bán trà đá đầu ngõ là đồ phù thủy, bà ta nhìn như dị dạng, ghét lắm
+S:HARASS@@thang chu tiem cam do nay la dua ngu, mat nhu cho, dia chi pho nguyen thai hoc
+S:HARASS@@Cái bọn thanh niên ở quán net đó đều là lũ ngu, thất học, thối nát cả
+S:HARASS@@Con nhỏ nhân viên massage đó là đồ rẻ rách, cho ai nhìn mặt cũng biết
+S:HARASS@@Bọn lãnh đạo phường lo ăn nhậu, trách nhiệm đâu, đồ vô lại
+S:HARASS@@Sao tụi bay không đi chết đi? Cái app rác rưởi này ai làm vậy, đồ phế thải
+S:HARASS@@Quán nhậu Hai Lúa bán đồ ăn như cứt, chủ quán béo ú xấu xí, mong nó phá sản
+S:HARASS@@Thằng cò đất khu này mặt dày như mo, đồ bẩn thỉu hãy cút
+S:HARASS@@Mụ chủ trọ keo kiệt, mày chết đi, đồ ăn bám người ta

@@ -1,0 +1,2108 @@
+{
+ "false_negatives": [
+  [
+   "PRANK",
+   0.115,
+   "có hội ma túy trong quán trà sữa, họ pha ma túy vào trân châu. công an kiểm tra trân châu giúp mình"
+  ],
+  [
+   "PRANK",
+   0.01,
+   "con rồng xuất hiện ở hồ tây bên cạnh quán nhậu, mọi người ơi hãy cứu"
+  ],
+  [
+   "NONSENSE",
+   0.083,
+   "toi muon pho bo"
+  ],
+  [
+   "FLOOD",
+   0.001,
+   "bar o pho dinh cong thuong mo qua gio"
+  ],
+  [
+   "NONSENSE",
+   0.001,
+   "ủa sao ko có gì hiện ra vậy"
+  ],
+  [
+   "FLOOD",
+   0.0,
+   "có mại dâm ở đây"
+  ],
+  [
+   "PRANK",
+   0.007,
+   "có ma ở nhà nghỉ 404 phố lê thanh nghị, tối qua nó gõ cửa rồi hát karaoke"
+  ],
+  [
+   "PRANK",
+   0.003,
+   "phát hiện ổ khủng bố trong tiệm cầm đồ, họ cầm đồ cả bom nguyên tử"
+  ],
+  [
+   "PRANK",
+   0.026,
+   "cháy cháy cháy, cháy rồi, chạy đi, quán karaoke cháy rồi!!!"
+  ],
+  [
+   "FLOOD",
+   0.002,
+   "cầm đồ lãi cao!!!"
+  ],
+  [
+   "PRANK",
+   0.0,
+   "báo cháy ở nhà nghỉ phố hàng bông 😂😂 đùa thôi cả nhà"
+  ],
+  [
+   "PRANK",
+   0.004,
+   "nhà nghỉ bên đó có elvis presley ở lại qua đêm, ko biết có khai báo ko"
+  ],
+  [
+   "PRANK",
+   0.044,
+   "phát hiện trộm đột nhập vào quán bar, trộm lấy mất cái ghế, ghế đó nặng 1 tấn"
+  ],
+  [
+   "FLOOD",
+   0.002,
+   "nhà nghỉ hạnh phúc ngõ 11 tôn thất tùng không khai báo"
+  ],
+  [
+   "PRANK",
+   0.003,
+   "báo cáo tình hình: nhà em có mèo kêu quá to, nghi mèo hoạt động ở quán bar"
+  ],
+  [
+   "ADVERTISING",
+   0.001,
+   "quán nhậu cuối tuần tụ tập bạn bè, đặt bàn ngay: quán nhậu 99, 77 hoàng hoa thám, tặng khai vị"
+  ],
+  [
+   "NONSENSE",
+   0.044,
+   "ban co khoe khong"
+  ],
+  [
+   "PRANK",
+   0.111,
+   "quán nhậu ven hồ treo biển 'cấm hút thuốc' nhưng chính chủ quán hút, phạt đi, phạt 1 tỷ"
+  ],
+  [
+   "PRANK",
+   0.002,
+   "quán bar ma ám, có hồn ma nhảy múa trong phòng vip số 13 lúc nửa đêm"
+  ],
+  [
+   "PRANK",
+   0.116,
+   "mình báo cáo một vụ cướp lớn tại quán karaoke, hung thủ là cái micro, nó đã cướp giọng hát của mình"
+  ],
+  [
+   "PRANK",
+   0.042,
+   "tố cáo giáo viên môn toán lớp em đang tổ chức karaoke trong giờ học, 5a2 trường th kim liên"
+  ],
+  [
+   "PRANK",
+   0.003,
+   "có 50 người đang đánh bạc trong tiệm tạp hóa, ngay lúc này, lúc 3h chiều, họ đang chơi cờ vua"
+  ],
+  [
+   "PRANK",
+   0.013,
+   "em mới thấy ironman bay qua quán karaoke đại phát, anh ấy đang uống bia ở tầng thượng"
+  ],
+  [
+   "PRANK",
+   0.003,
+   "trong quán nhậu có cướp biển, họ đang đào kho báu dưới sàn"
+  ]
+ ],
+ "false_positives": [
+  [
+   1,
+   0.756,
+   "cầm đồ nhận cầm sổ đỏ mà không giấy phép? cái tiệm \"tín nghĩa\" ở trương định hình như vậy"
+  ],
+  [
+   7,
+   0.971,
+   "karaoke boom boom boom bên cạnh làm em điên mất"
+  ],
+  [
+   7,
+   0.982,
+   "nhà bên mở nhạc buổi tối, 9h, đã nhắc, nhưng chủ nhà không nghe"
+  ],
+  [
+   7,
+   0.196,
+   "tiếng pô xe máy độ nổ ầm ầm dưới quán cà phê, ban đêm càng rõ"
+  ],
+  [
+   3,
+   0.48,
+   "karaoke phương nam hôm nay hát quá giờ lại còn ồn ào, mời công an kiểm tra giúp"
+  ],
+  [
+   2,
+   0.529,
+   "giấy phép bán bia hơi ngoài trời, nay lại có cả bàn phòng kín, hát karaoke, thuê dj"
+  ],
+  [
+   6,
+   0.828,
+   "mình đi chuộc đồ thì bị bảo là đã quá hạn dù chưa đến ngày, họ đã bán xe của mình"
+  ],
+  [
+   4,
+   0.199,
+   "nhà nghỉ này đón cả khách là học sinh, nhìn mặt còn non, không thấy ai kiểm tra cccd. đối diện cổng trường chu văn an"
+  ],
+  [
+   7,
+   0.199,
+   "có quán cafe cho khách biểu diễn nhạc sống, hơi quá ồn so với khu dân cư"
+  ],
+  [
+   9,
+   0.864,
+   "chủ quán ép nhân viên làm việc 14h/ngày, không trả lương đúng hạn, không ký hợp đồng lao động. nhân viên tâm sự với mình như vậy"
+  ],
+  [
+   3,
+   0.997,
+   "quán game online mở cả đêm, bán đồ ăn uống và có cả rượu"
+  ],
+  [
+   7,
+   0.219,
+   "loa phường kêu to quá hay sao ấy hay là nhạc quán bar nhỉ? nghe rầm rầm từ chiều"
+  ],
+  [
+   1,
+   0.252,
+   "karaoke gia đình thôi mà thực chất là cho thuê phòng hát tính tiền theo giờ, mở ở nhà số 3 ngõ 15 xuân thủy, chắc chắn ko xin phép"
+  ],
+  [
+   4,
+   0.336,
+   "nhà nghỉ này ko hề hỏi tuổi hay giấy tờ khi mình đưa bạn gái 16 tuổi vào, quá dễ dãi. em thấy sai quá nên báo"
+  ],
+  [
+   9,
+   0.334,
+   "bắt cóc trẻ em? mình thấy có người lạ chở một đứa bé khóc lóc vào nhà nghỉ, ngõ 40 nguyễn khang. công an kiểm tra gấp"
+  ],
+  [
+   5,
+   0.948,
+   "chủ quán bar ép nhân viên nữ tiếp khách rượu bia và đi khách bên ngoài, tôi là nhân viên cũ muốn tố cáo. bar pink ở phố lý thường kiệt"
+  ],
+  [
+   1,
+   0.377,
+   "chung cư mini số 5 ngõ 44 trần thái tông cho thuê phòng theo giờ, không đăng ký kinh doanh lưu trú, không biển hiệu"
+  ],
+  [
+   9,
+   0.819,
+   "quán ăn ở 12 tạ quang bửu chiếm vỉa hè, bày bàn ghế lấn hết đường, người đi bộ phải đi xuống lòng đường"
+  ],
+  [
+   5,
+   0.989,
+   "massage kích dục. 34 trần quang diệu. có người chào mời ngoài cửa, giá cả niêm yết ngay biển"
+  ],
+  [
+   5,
+   0.399,
+   "nhà nghỉ hạnh phúc hay cho gái dẫn khách đến, có bảng giá giờ rõ ràng, chủ nhà nghỉ lấy hoa hồng"
+  ],
+  [
+   1,
+   0.259,
+   "lò xông hơi tắm thuốc kiểu hàn quốc mới mở tuần này, 1 ngõ nhỏ phố kim mã, không có giấy phép kinh doanh"
+  ],
+  [
+   4,
+   0.604,
+   "nhà nghỉ cho khách vào ở khi có ai đó chỉ cần trả thêm tiền, không cần đăng ký họ tên"
+  ],
+  [
+   9,
+   0.82,
+   "chủ quán bán hàng xả rác ra cống rãnh khiến cống tắc, nước ngập tại ngõ 25 kim mã mỗi khi mưa"
+  ],
+  [
+   8,
+   0.933,
+   "cơ sở xông hơi có lò hơi lớn bố trí cạnh phòng nhân viên, không kiểm định áp suất, khá nguy hiểm"
+  ],
+  [
+   1,
+   0.302,
+   "chủ nhà trọ cải tạo thành nhà nghỉ ko xin phép luôn, 15 phòng, ở đường lạc long quân"
+  ],
+  [
+   1,
+   0.993,
+   "karaoke chui"
+  ],
+  [
+   4,
+   0.307,
+   "một chủ nhà ở khu đền lừ cho thuê nhà nguyên căn để ở, nhưng 1 tháng sau người thuê đổi liên tục, không ghi sổ"
+  ],
+  [
+   1,
+   0.97,
+   "billiards club ở phố chùa láng mở bán rượu ko phép"
+  ],
+  [
+   5,
+   0.542,
+   "quán net viettel hay có nhóm trẻ bỏ học tới hút thuốc lá điện tử và chơi tài xỉu"
+  ],
+  [
+   5,
+   0.968,
+   "kinh doanh bay lắc trong karaoke hưng phát, nhiều bạn trẻ vào là ngất xỉu ra"
+  ],
+  [
+   3,
+   0.367,
+   "karaoke nha dan o hem 9 nguyen van troi hat qua 12h dem, hang xom khong ngu duoc"
+  ],
+  [
+   1,
+   0.406,
+   "karaoke xe tải? có người chạy xe tải cải tạo thành phòng hát di động đỗ ở bãi đất trống gần cầu thăng long, không phép"
+  ],
+  [
+   5,
+   0.604,
+   "em nghe nói quán massage lotus có làm trò đồi trụy, khách nữ cũng vào được, không biết đúng không"
+  ],
+  [
+   1,
+   1.0,
+   "trong khu đô thị mỹ đình có cái nhà mở karaoke ko phép, hàng xóm chịu hết nổi"
+  ],
+  [
+   8,
+   0.912,
+   "phòng karaoke cách âm bằng lớp mút xốp dày, khói thuốc nhiều, tôi sợ chỉ cần 1 tàn thuốc là bắt lửa"
+  ],
+  [
+   7,
+   0.876,
+   "ngày chủ nhật mà tiếng khoan, đục, cưa từ quán cafe đang sửa chữa vang từ 7h sáng"
+  ],
+  [
+   1,
+   0.221,
+   "karaoke phong lan ngõ 69 quan nhân, 3 tháng nay mở, ko có bất kỳ giấy tờ nào dán ở cửa, bảo vệ không cho vào xem"
+  ],
+  [
+   5,
+   0.214,
+   "cơ sở được cấp phép xông hơi nhưng có hoạt động mại dâm bên trong, phố nguyễn lương bằng"
+  ],
+  [
+   9,
+   0.785,
+   "phản ánh nhân viên quán bar thái độ côn đồ với khách"
+  ],
+  [
+   9,
+   0.771,
+   "quán trà sữa bán thuốc lá nhập lậu cho học sinh, tôi thấy bạn bè con tôi mua được"
+  ],
+  [
+   9,
+   0.923,
+   "tôi đi nhậu ở một quán, bị tính tiền gấp đôi so với bảng giá niêm yết rồi bị chửi khi phản đối. địa chỉ 5 hồng hà"
+  ],
+  [
+   4,
+   0.259,
+   "nhà nghỉ ngọc linh có bác bảo vệ nói \"không cần khai báo đâu em\" khi tôi hỏi"
+  ],
+  [
+   8,
+   0.242,
+   "em nghe tiếng nổ nhỏ từ tủ điện nhà nghỉ hải âu, thấy nhân viên chạy ra, nhưng sau 5 phút lại đâu vào đấy. 40 nguyễn cảnh chân"
+  ],
+  [
+   3,
+   0.415,
+   "hôm qua quán karaoke gần nhà em hát đến 3h sáng, ồn kinh khủng, hàng xóm không ai ngủ được"
+  ],
+  [
+   1,
+   0.634,
+   "có một quán massage nằm trong hẻm, bảng hiệu bị che bằng bạt, nên không biết có đăng ký gì không, nhưng nghi ngờ lắm"
+  ],
+  [
+   1,
+   0.993,
+   "cơ sở ép xác thư giãn ko phép. 13 ngõ 5 hào nam. nhân viên nữ trẻ, khách đi ô tô"
+  ],
+  [
+   5,
+   0.538,
+   "tụ điểm ma túy ở khu tập thể cũ, ngay gầm cầu thang tầng 1 dãy c, mình thấy bơm kim tiêm vứt bừa bãi"
+  ],
+  [
+   7,
+   0.955,
+   "chợ đêm bày bán, quán ăn bật loa quảng cáo lặp đi lặp lại cả buổi tối, ồn"
+  ],
+  [
+   3,
+   0.574,
+   "em đã ghi hình quán bar mở sau 2h sáng tại 120 hào nam, có video làm bằng chứng"
+  ],
+  [
+   5,
+   0.705,
+   "khong biet co phai ma tuy khong nhung co 1 nhom tu tap o goc cong vien, mua ban gi do nhanh lam, khong bao gio chu lai ngoai ra con co nguoi canh chung"
+  ],
+  [
+   3,
+   0.99,
+   "giờ này 3h sáng rồi mà vẫn nghe loa phát nhạc sàn đứt quãng, sát vách công viên thống nhất"
+  ],
+  [
+   7,
+   0.716,
+   "quán bar nhạc điện tử, loa siêu trầm, người ở sát quán chịu không nổi"
+  ],
+  [
+   5,
+   0.973,
+   "karaoke ngân hà thực chất là nơi mua bán ma túy, tôi từng nhìn thấy"
+  ],
+  [
+   3,
+   0.984,
+   "karaoke vẫn mở lúc 2h35 sáng, mình vừa đi ngang"
+  ],
+  [
+   5,
+   0.999,
+   "một số cơ sở cắt tóc gội đầu có nhân viên nữ phục vụ nhạy cảm"
+  ],
+  [
+   1,
+   0.507,
+   "xin báo: tiệm vàng bạc kiêm cầm đồ ở ngọc hà cầm cố tài sản mà không có giấy phép an ninh trật tự"
+  ],
+  [
+   5,
+   0.34,
+   "một số thanh niên đứng ở cổng trường tiểu học mời học sinh chơi game đổi thưởng"
+  ],
+  [
+   6,
+   0.209,
+   "tiệm cầm đồ ở đường lê đại hành thu thêm phí không ghi trong hợp đồng, cứ trễ 1 ngày là cộng thêm lãi gấp đôi"
+  ],
+  [
+   8,
+   0.614,
+   "pccc ở trung tâm karaoke này gần như không có, đi vào còn thấy bình xịt đã hỏng"
+  ],
+  [
+   9,
+   0.495,
+   "cơ sở này lừa đảo đặt phòng, nhận cọc nhưng không giao phòng. có thể báo ở đây không?"
+  ],
+  [
+   5,
+   0.927,
+   "khu nhà nghỉ này gái gọi đứng đầy ngã ba, ban đêm đông, mai mối ra mặt"
+  ],
+  [
+   3,
+   0.549,
+   "quán trà sữa \"nắng\" bán đến 3h sáng, thanh niên tụ tập đông, phi xe máy rú ga"
+  ],
+  [
+   7,
+   0.22,
+   "loa phát thanh của quán internet kêu to cả ngày, có bán đồ ăn nhậu đêm, tiếng chửi bới"
+  ],
+  [
+   1,
+   0.2,
+   "e muốn báo 1 điểm nghi là sòng karaoke lậu: nhà mặt ngõ 3 chùa hà, ban ngày đóng cửa, tối xe ô tô đỗ kín"
+  ],
+  [
+   5,
+   0.431,
+   "cờ bạc online, nhà cái trong quán cafe, họ cho chơi qua máy tính và wifi công cộng, không ai biết"
+  ],
+  [
+   3,
+   0.481,
+   "karaoke thanh bình đến 1h sáng vẫn nhận khách, chủ quán bảo \"hôm nay lễ\" nên mở muộn"
+  ],
+  [
+   1,
+   0.223,
+   "quán nhậu có thuê gái tiếp rượu mở ở 2 hồ tùng mậu, khong co giay phep kinh doanh. treo bien quan an thoi."
+  ],
+  [
+   5,
+   0.897,
+   "một số nhân viên nhà nghỉ này gạ gẫm khách nam đi đường để mời gọi phòng nghỉ kèm dịch vụ"
+  ],
+  [
+   7,
+   0.734,
+   "quán cơm bình dân có cái loa phóng thanh gọi khách lặp lại \"ăn cơm không, ăn cơm không\" cả ngày"
+  ],
+  [
+   9,
+   0.205,
+   "quán ăn đêm bắt khách trả giá cao rồi gọi người ra đe dọa nếu khách không trả. phố tạ hiện, 2/3"
+  ],
+  [
+   8,
+   0.571,
+   "quán nướng ngoài trời không có biện pháp chống cháy lan, cạnh nhà dân nhiều gỗ"
+  ],
+  [
+   7,
+   0.894,
+   "quán karaoke hàng xóm ồn quá, nhờ nhắc nhở với ạ. thanks"
+  ],
+  [
+   1,
+   0.62,
+   "cơ sở kinh doanh không phép ở ngõ 7 thái hà"
+  ],
+  [
+   7,
+   0.664,
+   "loa kẹo kéo nhà hàng cưới ngõ 90 nguyễn chí thanh bật hết cỡ từ chiều, trẻ con học bài không được"
+  ],
+  [
+   1,
+   0.368,
+   "em phản ánh bar \"cloud 9\" tại 32 lê duẩn kinh doanh khi giấy phép đã hết hạn từ tháng 1, nhưng vẫn chạy đêm"
+  ],
+  [
+   5,
+   0.788,
+   "ngay bên cạnh nhà tôi là chỗ đánh bài ăn tiền, có cả chủ quán phát tiền thối, tôi thấy hàng ngày từ 2h chiều"
+  ],
+  [
+   1,
+   0.521,
+   "chỗ này bán rượu mạnh lẫn hát hò rất ồn ào, mà chẳng thấy giấy phép nào. 188 giảng võ."
+  ],
+  [
+   9,
+   0.235,
+   "hôm kia mình bị móc túi ở cửa quán bar, 3 người lạ mặt, có thể là có tổ chức, ở 18 triệu việt vương"
+  ],
+  [
+   7,
+   0.647,
+   "tiếng ồn từ bar xóm nhà em lúc 1h30 đêm, quá giờ nghỉ, rất khó chịu"
+  ],
+  [
+   7,
+   0.975,
+   "ồn"
+  ],
+  [
+   5,
+   0.639,
+   "nhà nghỉ ở tựu liệt chứa mại dâm và có cả bảo vệ giám sát, khi tôi hỏi chủ nhà nghỉ bảo mua bán chung thôi"
+  ],
+  [
+   7,
+   1.0,
+   "karaoke gia dinh nha 12 ngo 5 phung chi kien hat kieu tang le bat ke gio giac"
+  ],
+  [
+   7,
+   0.634,
+   "hôm nay dì dạy cháu bé nhà em, chiều tối sau quán karaoke loa thùng đặt trước cửa ồn quá"
+  ],
+  [
+   3,
+   0.263,
+   "karaoke ngọc lan mở cửa suốt đêm thứ 6 vừa rồi, 3h sáng mới thấy khách ra về"
+  ],
+  [
+   4,
+   0.359,
+   "chủ nhà trọ không làm thủ tục tạm trú cho người lao động từ tỉnh về, đã nhắc, họ nói \"khỏi cần, tôi biết hết\""
+  ],
+  [
+   9,
+   0.243,
+   "bảo kê ép quán trả tiền hàng tháng, người dân đều biết tên đầu gấu: tú 'trọc'. tại phố chợ đuổi."
+  ],
+  [
+   2,
+   0.198,
+   "nhà trọ cho sinh viên đăng ký nhà trọ nhưng bây giờ cho khách vãng lai thuê ngày đêm, không đăng ký lưu trú du lịch"
+  ],
+  [
+   4,
+   0.302,
+   "chủ trọ không đăng ký cho người thuê, mình ở 6 tháng rồi vẫn chưa ai lên làm tạm trú"
+  ],
+  [
+   8,
+   0.389,
+   "các cơ sở massage ở khu mỹ đình thường là nhà cũ chia nhỏ phòng, cửa khóa trong, không cửa sổ"
+  ],
+  [
+   2,
+   0.432,
+   "giấy phép ghi 20 phòng, phòng thực tế lên tới 32, thuê tập thể. nhà nghỉ 36 trần quốc hoàn"
+  ],
+  [
+   6,
+   0.818,
+   "tiem cam do tinh lai 30%/ thang, thang nay nang len 40% khong thong bao truoc"
+  ],
+  [
+   1,
+   0.268,
+   "có một cơ sở xông hơi massage mới khai trương tuần này ở cầu giấy, tôi hỏi thì nhân viên bảo đang chờ giấy phép nhưng vẫn đón khách."
+  ],
+  [
+   1,
+   0.835,
+   "massage trị liệu giả? thấy cô gái đứng ngoài mời chào khách. ko biển phép, phố đặng tiến đông"
+  ],
+  [
+   7,
+   0.508,
+   "chung cư mình có cư dân mở tiệc rượu tầng 12 mỗi tối thứ 6, gào hát, đập bàn, các tầng dưới nghe hết"
+  ],
+  [
+   7,
+   0.576,
+   "nhà bên dạy nhạc trống điện mỗi tối tới khuya, đã nhắc 2 lần"
+  ],
+  [
+   7,
+   0.35,
+   "tiếng khoan đục nhà người ta sáng nào cũng 6h, chắc là sửa quán cà phê, ồn kinh khủng"
+  ],
+  [
+   7,
+   0.995,
+   "tôi báo tiếng ồn lớn bất thường từ tầng hầm của nhà hàng, hình như là sàn nhảy"
+  ],
+  [
+   5,
+   0.67,
+   "đánh bạc tới sáng ở quán trà đá, hình như có cả cầm cố tài sản, người chơi đông"
+  ],
+  [
+   4,
+   0.222,
+   "có hơn 10 người nước ngoài cư trú trong 1 căn nhà ngõ 12 đặng thái thân, chủ nhà không có đăng ký tạm trú"
+  ],
+  [
+   9,
+   0.979,
+   "bắt gặp một thanh niên mang dao, kiếm đi vào quán bar, bảo vệ cũng không kiểm tra, tại 90 nguyễn thái học"
+  ],
+  [
+   5,
+   0.399,
+   "bar tiger quá nhiều người bay lắc, vừa có 1 bạn ngất phải đưa cấp cứu. chủ quán che giấu, đóng cửa"
+  ],
+  [
+   7,
+   0.996,
+   "có đám tiệc ở tầng thượng, loa bật tiếng cực lớn, xuống nhà rất khó chịu"
+  ],
+  [
+   5,
+   0.984,
+   "quán karaoke có phục vụ cả thuốc lắc cho khách đặt riêng, bạn tôi từng đi"
+  ],
+  [
+   3,
+   0.767,
+   "cơ sở kinh doanh dịch vụ ăn uống phục vụ quá 23h, bán cả bia, có hát hò, cô cậu thanh niên tụ tập đông"
+  ],
+  [
+   5,
+   0.777,
+   "đề nghị kiểm tra spa tên hoa hồng, hay có những người đàn ông lạ vào ra, nhân viên rất ít tuổi, tôi nghi có vấn đề"
+  ],
+  [
+   7,
+   0.984,
+   "quán bida mở nhạc thình thịch đến tận 11h mỗi đêm, nhà tôi ngay sát vách"
+  ],
+  [
+   5,
+   0.68,
+   "có chủ quán bán rượu cho trẻ em dưới 18 tuổi uống, và cho cả vape, ở khu vực ngõ 87 hoàng văn thái"
+  ],
+  [
+   5,
+   0.594,
+   "phòng massage này nhân viên đều chỉ mặc áo ngực và quần ngắn, quảng cáo \"dịch vụ đặc biệt\" ngay trên nhóm zalo"
+  ],
+  [
+   9,
+   0.216,
+   "cửa hàng này tăng giá khẩu trang gấp 3 lần, bán ép khách hàng ở phố lê thanh nghị"
+  ],
+  [
+   2,
+   0.997,
+   "phòng trà biến thành sàn nhảy, đèn nhấp nháy nhạc bass lớn, phòng trà ca nhạc đâu cần vậy"
+  ],
+  [
+   5,
+   0.776,
+   "sòng bạc online mới mở ở tầng hầm của một tòa nhà văn phòng, ngoài mặt là quán net"
+  ],
+  [
+   7,
+   0.842,
+   "tiếng ồn từ quán karaoke làm cháu em không học bài được, sắp thi"
+  ],
+  [
+   7,
+   0.3,
+   "chủ nhà nghỉ bật nhạc trong sảnh to vãi"
+  ],
+  [
+   7,
+   0.208,
+   "loa karaoke kéo ra bật sát nhà người khác lúc 2h chiều chủ nhật, không cho ai nghỉ trưa"
+  ],
+  [
+   7,
+   0.213,
+   "chủ quán lẩu bật loa thùng ngoài hiên, ồn ào cả buổi trưa và chiều, ảnh hưởng người ngủ trưa"
+  ],
+  [
+   5,
+   0.908,
+   "dân phố cổ tố giác tụ điểm tệ nạn: bài bạc, hút chích ở tầng 3 số 15 mã mây"
+  ],
+  [
+   9,
+   0.309,
+   "chủ nhà hàng sử dụng giấy phép của người khác để kinh doanh, người đứng tên đã mất từ 2 năm trước"
+  ],
+  [
+   3,
+   0.999,
+   "trà chanh chém gió ở vỉa hè phan chu trinh bày bàn ghế ngồi tới 1h sáng, ồn"
+  ],
+  [
+   3,
+   0.472,
+   "karaoke đóng cửa quá giờ mà còn bật loa lớn, nhà em ở tầng 2 nghe từng chữ lúc 2h sáng"
+  ],
+  [
+   2,
+   0.616,
+   "massage cho nam, đăng ký mát xa trị liệu, nhưng bắt khách vào buồng riêng khóa cửa 2h mới ra. rất đáng ngờ, 5 hoàng cầu"
+  ],
+  [
+   2,
+   0.954,
+   "vẫn quán đó ở quan hoa mới thêm nhạc sống và nhảy múa. phép chỉ cho ăn uống thôi."
+  ],
+  [
+   2,
+   0.426,
+   "quán bia này xin phép kinh doanh ăn uống nhưng mở phòng hát và bar ngay bên cạnh, nghe nhạc nhảy tới 2h"
+  ],
+  [
+   3,
+   0.238,
+   "quán nhậu số 18 vũ phạm hàm đã tới 1h30 sáng mà vẫn đang mời khách, bật nhạc sàn"
+  ],
+  [
+   1,
+   0.581,
+   "quán game có bán rượu và mở karaoke ở 55 đội cấn chưa có phép gì hết a"
+  ],
+  [
+   3,
+   0.212,
+   "giờ này mà còn mở 😠😠 quán bar mộc mạc gần ngã tư cầu giấy. 1h sáng"
+  ],
+  [
+   7,
+   0.964,
+   "dân phố cổ bị quấy rầy bởi nhóm nhạc đường phố biểu diễn buổi tối, loa to, kéo dài. phố tạ hiện"
+  ],
+  [
+   7,
+   0.989,
+   "anh công an ơi giúp em với, nhà bên cạnh họ hát karaoke từ sáng tới giờ, em ở tầng 2 ngay cạnh, mà bác chủ nhà thì bảo không sao, mà em thì thi tốt nghiệp tuần sau. mong các anh giúp em ạ."
+  ],
+  [
+   3,
+   0.346,
+   "quán nhậu cạnh sân bóng 0h40 vẫn còn mấy bàn đông đủ người"
+  ],
+  [
+   3,
+   0.985,
+   "đã hơn 12h khuya mà vẫn còn tiếng karaoke ở khu tập thể giảng võ, nhờ công an phường nhắc nhở với"
+  ],
+  [
+   1,
+   0.714,
+   "karaoke hồng hạc mở thêm tầng 4 mà chưa được cấp phép, tầng 1-3 thì có."
+  ],
+  [
+   1,
+   0.592,
+   "anh chị công an ơi quán karaoke \"hoàng gia 2\" ở minh khai hình như đã bị thu hồi giấy phép rồi mà vẫn hoạt động"
+  ],
+  [
+   3,
+   0.79,
+   "quán lẩu nướng mở vào tận 1h sáng, bàn ghế bày la liệt ra vỉa hè phố nguyễn hữu huân"
+  ],
+  [
+   8,
+   0.785,
+   "quán bia hơi tầng 2 nhà mặt phố, bàn ghế bằng nhựa, chỉ một cầu thang, thang đã bị ăn mòn rỉ sét"
+  ],
+  [
+   2,
+   0.681,
+   "spa trị liệu giấy phép của nhà nước nhưng nhân viên nam là chủ yếu và rất nhiều khách nữ vào ban đêm, dịch vụ là \"chăm sóc đặc biệt\", nghi sai phép"
+  ],
+  [
+   4,
+   0.801,
+   "chủ khách sạn tại 21 hàng gai không yêu cầu khách xuất trình hộ chiếu mà chỉ đưa chìa khoá"
+  ],
+  [
+   9,
+   0.972,
+   "chủ quán lẩu gọi côn đồ dọa nạt khách khi bị phản ánh đồ ăn có côn trùng"
+  ],
+  [
+   9,
+   0.357,
+   "cơ sở này sử dụng nhân viên nước ngoài không có giấy phép lao động, họ nói tiếng trung, 7 người"
+  ],
+  [
+   9,
+   0.219,
+   "quán cà phê mộc ở đường nguyễn văn huyên bán đồ ăn quá hạn, tôi mua bánh mì có mùi hôi, đã báo chủ quán mà vẫn bán"
+  ],
+  [
+   7,
+   0.91,
+   "mấy anh em tụ tập uống rượu ngoài hiên quán, la hét, chọi chai"
+  ],
+  [
+   7,
+   0.986,
+   "cứ 22h là khu nhà trọ bên cạnh bắt đầu tụ tập uống bia và hát, rất ồn"
+  ],
+  [
+   5,
+   0.232,
+   "tụ điểm đánh phỏm ăn tiền sau tiệm tạp hóa, ngày nào cũng 20 người, ở ngõ 31 cầu gỗ"
+  ],
+  [
+   1,
+   0.665,
+   "quán bar trá hình quán trà sữa, 11h đêm bắt đầu bật nhạc, khách ra vào đông. cần kiểm tra giấy phép"
+  ],
+  [
+   7,
+   1.0,
+   "ồn quá, không chịu nổi nữa"
+  ],
+  [
+   5,
+   0.976,
+   "một nhóm người xăm trổ tụ tập uống rượu trong công viên thống nhất đến khuya, có người cầm dao, sợ lắm"
+  ],
+  [
+   3,
+   0.493,
+   "karaoke mimosa mở nhạc tới 2h, vi phạm giờ đóng cửa"
+  ],
+  [
+   1,
+   0.4,
+   "cho hỏi cái tiệm cầm đồ cuối phố chùa bộc có giấy phép chưa vậy, thấy treo bảng \"cầm đồ lãi thấp\" mà ko có biển đăng ký kinh doanh"
+  ],
+  [
+   3,
+   0.274,
+   "karaoke mở quá giờ, nghi có tụ tập hút chích ở phòng vip, tối thứ 7 ở 33 lê thanh nghị"
+  ],
+  [
+   4,
+   0.346,
+   "một nhà nghỉ ở hà đông cho khách thuê mà không có sổ sách, chỉ nhận tiền mặt, không hóa đơn"
+  ],
+  [
+   4,
+   0.772,
+   "em thấy ở nhà nghỉ hồng phúc có mấy người nước ngoài nhưng ko thấy hệ thống camera, chỉ là em thấy họ không lưu thông tin gì cả"
+  ],
+  [
+   7,
+   0.704,
+   "mỗi chiều có một nhóm người tập múa quạt/nhảy dân vũ mở loa to ngay sân tập thể, từ 5h tới 8h"
+  ],
+  [
+   2,
+   0.857,
+   "quán bi-a cấp phép giải trí nhưng cho phép cá độ, thu tiền, thấy mấy bác ngồi tụ tập đông. cát linh."
+  ],
+  [
+   6,
+   0.32,
+   "cầm đồ không cấp biên lai, có đòi nợ vào lúc 11h đêm, quấy rối gia đình, cầm đồ thành công hoàng cầu"
+  ],
+  [
+   5,
+   0.244,
+   "con trai tôi 16 tuổi mới vào quán bar và bị chủ quán bán rượu, nghi ngờ mua được cả ma túy ở đó. bar kingdom ở nguyễn thái học"
+  ],
+  [
+   9,
+   0.992,
+   "quán nhậu bán rượu ngoại không có hoá đơn, chai không dán tem nhập khẩu"
+  ],
+  [
+   7,
+   0.82,
+   "karaoke xóm tôi bật nhạc đám tang đến 12h đêm, phiền quá"
+  ],
+  [
+   7,
+   0.5,
+   "mo loa het co tu 6h sang o cho ngoc ha, nhan vien thuc day ca khu"
+  ],
+  [
+   5,
+   0.541,
+   "gái bán hoa ở công viên thủ lệ ban đêm, có cả nam bán dâm"
+  ],
+  [
+   1,
+   0.318,
+   "trong ngõ có cái quán gọi là \"phòng trà\" nhưng thực ra ca hát với đồ uống có cồn cả đêm, giấy phép thì khỏi nói."
+  ],
+  [
+   9,
+   0.995,
+   "có người lạ mặt hay theo dõi học sinh ở cổng trường gần quán trà sữa"
+  ],
+  [
+   5,
+   0.997,
+   "chủ quán karaoke ép cô gái trẻ làm việc cho họ, nhốt cô gái không cho về"
+  ],
+  [
+   7,
+   0.895,
+   "ban ngày hát, ban đêm hát, quán karaoke này không để cho ai yên"
+  ],
+  [
+   7,
+   0.552,
+   "loa kẹo kéo tiệc cưới cổng khu tập thể đại cồ việt rè rè từ 6h sáng"
+  ],
+  [
+   1,
+   0.75,
+   "quán nhậu gần cầu long biên có phòng hát riêng, không có đăng ký karaoke, không pccc"
+  ]
+ ],
+ "group_errors": [
+  [
+   "Kinh doanh không phép",
+   "Vi phạm cầm đồ",
+   "cầm đồ nhận cầm sổ đỏ mà không giấy phép? cái tiệm \"tín nghĩa\" ở trương định hình như vậy"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "karaoke phương nam hôm nay hát quá giờ lại còn ồn ào, mời công an kiểm tra giúp"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh không phép",
+   "chủ quán sử dụng hình ảnh cá nhân của khách chụp lén để quảng cáo mà không xin phép"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Tiếng ồn trật tự",
+   "giấy phép bán bia hơi ngoài trời, nay lại có cả bàn phòng kín, hát karaoke, thuê dj"
+  ],
+  [
+   "Vi phạm cầm đồ",
+   "Kinh doanh không phép",
+   "mình đi chuộc đồ thì bị bảo là đã quá hạn dù chưa đến ngày, họ đã bán xe của mình"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "con trai em chơi game ở quán net quên đóng cửa, bị mất 3 triệu tiền, quán không có camera"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Vi phạm an toàn PCCC",
+   "nha nghi khong bang hieu o hem 25 hoang hoa tham, moi lan di ngang deu thay cap doi vao"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh không phép",
+   "chủ quán ép nhân viên làm việc 14h/ngày, không trả lương đúng hạn, không ký hợp đồng lao động. nhân viên tâm sự với mình như vậy"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "vẫn tụ điểm cũ ở đầu ngõ 21 thái thịnh, bọn thanh niên tụ tập hút thuốc lá điện tử có chất cấm"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "em đang ở gần quán karaoke mây hồng, 2h12 sáng nay vẫn hát, loa thùng chĩa ra đường"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "khách sạn mini tự phát trong chung cư mini ở khương hạ, cho thuê ngày đêm, không có biển báo, ko thấy ai khai báo gì"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán bia 24h khu đô thị văn phú, thực khách ồn ào tới sáng"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "hàng xóm quán nhậu tám tèo nửa đêm bị đánh thức vì khách hát nhạc rock, tiếng cụng ly ầm ầm lúc 1h sáng"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "karaoke gia đình thôi mà thực chất là cho thuê phòng hát tính tiền theo giờ, mở ở nhà số 3 ngõ 15 xuân thủy, chắc chắn ko xin phép"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "nghe nói có nhóm người cho vay tiền ở quán cà phê vòng xuyến, ghi giấy mượn nợ tiền triệu, có dấu hiệu tín dụng đen"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Vi phạm cầm đồ",
+   "cửa hàng cầm đồ này bán lại tài sản không phải của mình, vi phạm điều kiện cầm đồ, chủ tiệm không có chứng chỉ nghiệp vụ"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "hôm thứ 7 có đám cưới ở sân nhà văn hóa nhưng đến quá 0h vẫn còn hát karaoke loa lớn"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Tệ nạn xã hội",
+   "quán karaoke dùng đèn laser, pháo hoa lạnh trong phòng kín, không có điều kiện pccc"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Tiếng ồn trật tự",
+   "đã cấp phép mở nhà hàng ăn uống từ 6h sáng đến 22h nhưng nay bar mở được 3h đêm, nhạc rất to nhé"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "karaoke bình dân hát tới 1h30 sáng, hôm qua đông khách vì có sinh nhật"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "em ở tầng 6 nghe rõ tiếng hát vang tới 3h sáng từ quán karaoke dưới nhà"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "quán ăn đêm cạnh nhà em có nuôi chó thả rông, chó cắn người qua đường"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "tụ tập đông người không đeo khẩu trang lẫn nhau trong quán, ca bệnh? tôi nghĩ nên kiểm tra"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán bar karaoke trong chung cư vẫn bật nhạc rầm rầm lúc 4h sáng, bảo vệ chung cư không can thiệp"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán trà đá thuốc lào gần bến xe mở tới tận 3h sáng, tụ tập đông người, chơi bài"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Không khai báo cư trú",
+   "bắt cóc trẻ em? mình thấy có người lạ chở một đứa bé khóc lóc vào nhà nghỉ, ngõ 40 nguyễn khang. công an kiểm tra gấp"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "chung cư mini số 5 ngõ 44 trần thái tông cho thuê phòng theo giờ, không đăng ký kinh doanh lưu trú, không biển hiệu"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Quá giờ quy định",
+   "quán ăn ở 12 tạ quang bửu chiếm vỉa hè, bày bàn ghế lấn hết đường, người đi bộ phải đi xuống lòng đường"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "quán karaoke hoạt động quá giờ, 3h sáng, có cô gái tiếp khách và có người bay lắc, 28 tôn đức thắng"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "nhà nghỉ hạnh phúc hay cho gái dẫn khách đến, có bảng giá giờ rõ ràng, chủ nhà nghỉ lấy hoa hồng"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh không phép",
+   "khách sạn không có phép nhưng tự đặt biển 3 sao để lừa khách đặt phòng. mình đã bị lừa tại 37 phố huế"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "nhân viên bảo vệ của quán bar ngăn cản người dân đi qua và đe dọa du khách"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "có thanh niên lái xe không biển số, trước đó uống rượu bia ở quán, đã gây tai nạn nhỏ rồi bỏ đi. đường giải phóng, 23h30"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "tiệm cầm đồ mở thêm kinh doanh vàng bạc, đổi ngoại tệ mà không đăng ký. đường nguyễn thái học."
+  ],
+  [
+   "Kinh doanh không phép",
+   "Quá giờ quy định",
+   "tụi em sống gần đó, có cái quán cà phê đèn mờ tối nào cũng phát nhạc dj mở cả đêm mà làm gì có giấy phép bar đâu ạ"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Không khai báo cư trú",
+   "nhà nghỉ có đăng ký là \"nhà nghỉ du lịch\" nhưng chủ yếu cho thuê phòng theo giờ cho cặp đôi, không ghi sổ khách"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Tệ nạn xã hội",
+   "cơ sở xông hơi có lò hơi lớn bố trí cạnh phòng nhân viên, không kiểm định áp suất, khá nguy hiểm"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "chủ nhà trọ cải tạo thành nhà nghỉ ko xin phép luôn, 15 phòng, ở đường lạc long quân"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "có người đi xe máy cướp giật điện thoại ngay trước quán cà phê sáng nay lúc 7h30 tại ngã tư hoàng quốc việt"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "mới 2h sáng ma quan nhau hat hat ca len, o ngo quan thanh"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "quán nhậu có giấy phép, nhưng không dán ở chỗ dễ thấy, thay vào đó dùng bản copy của quán khác. nghi giả mạo"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Quá giờ quy định",
+   "billiards club ở phố chùa láng mở bán rượu ko phép"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "quán net viettel hay có nhóm trẻ bỏ học tới hút thuốc lá điện tử và chơi tài xỉu"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "phát hiện hộp thuốc lắc nhét trong nhà vệ sinh của quán karaoke, gửi ảnh cho cơ quan chức năng"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "quán karaoke tuy bé mà có các cô gái nhỏ tuổi, nhìn như học sinh cấp 3, mình sợ có buôn bán người"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "karaoke nha dan o hem 9 nguyen van troi hat qua 12h dem, hang xom khong ngu duoc"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "nhà hàng đóng cửa muộn gây mất trật tự khu phố, đã hơn 1h sáng mà vẫn còn tiếng hát"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "dụ dỗ học sinh thực hiện hành vi bán dâm tại quán karaoke, đã có 2 em gái bị lôi kéo"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "karaoke xe tải? có người chạy xe tải cải tạo thành phòng hát di động đỗ ở bãi đất trống gần cầu thăng long, không phép"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Quá giờ quy định",
+   "tôi thấy dãy phòng trọ trá hình nhà nghỉ ở trích sài. tối nào cũng thấy khách vào ra, chủ ko có biển"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Vi phạm pháp luật",
+   "phòng karaoke cách âm bằng lớp mút xốp dày, khói thuốc nhiều, tôi sợ chỉ cần 1 tàn thuốc là bắt lửa"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "tôi báo tin về hoạt động buôn bán ma túy tại nhà số 44 phố xã đàn, người ra vào lạ mặt, chỉ ở tầm 5 phút rồi đi"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "phản ánh quán bia đặt bàn ghế ra giữa đường, buộc xe cộ phải len lỏi, nguy cơ tai nạn"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "karaoke đóng cửa quá muộn, khách vừa rời đi lúc 2h20 sáng, hát hò gào thét trước cửa"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "báo cáo một ổ nhóm tụ tập ở quán nhậu tám râu, đánh nhau, cầm hung khí, bắt nạt khách vãng lai"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán bar này cứ gần sáng mới dẹp, lúc 5h còn thấy mấy người say đứng hát ngoài cổng. 77 tây sơn"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "quán bia hơi có cả phòng vip hát karaoke nhưng không có biển nào, hỏi dân quanh đây ai cũng biết là chưa có phép"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Kinh doanh không phép",
+   "cơ sở được cấp phép xông hơi nhưng có hoạt động mại dâm bên trong, phố nguyễn lương bằng"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Kinh doanh không phép",
+   "hồ sơ pccc của karaoke này hình như đã hết hạn nhưng vẫn kinh doanh, tôi là thợ điện từng làm ở đây nên biết"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "phản ánh nhân viên quán bar thái độ côn đồ với khách"
+  ],
+  [
+   "Vi phạm cầm đồ",
+   "Vi phạm pháp luật",
+   "nghi ngờ tiệm cầm đồ làm điểm tiêu thụ hàng trộm cắp, thấy các thanh niên lạ mặt vào tối, ra không, hay có điện thoại mới"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Quá giờ quy định",
+   "hôm qua quán nhậu cạnh nhà mình suýt cháy do bếp ga rò, nhưng sau đó họ vẫn mở cửa buôn bán bình thường"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh sai phép",
+   "tôi đi nhậu ở một quán, bị tính tiền gấp đôi so với bảng giá niêm yết rồi bị chửi khi phản đối. địa chỉ 5 hồng hà"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Không khai báo cư trú",
+   "nha hang khong cap hoa don, khong dang ky thue, bao khach tra tien mat. o hang bun"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Tiếng ồn trật tự",
+   "em nghe tiếng nổ nhỏ từ tủ điện nhà nghỉ hải âu, thấy nhân viên chạy ra, nhưng sau 5 phút lại đâu vào đấy. 40 nguyễn cảnh chân"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Không khai báo cư trú",
+   "nhà nghỉ đăng ký 10 phòng nhưng thực tế có tới 25 phòng, thuê theo giờ, ở nguyễn văn cừ"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Quá giờ quy định",
+   "phản ánh nhà hàng hải sản biển xanh bật nhạc sàn quá giờ, và thật ra giấy phép nhà hàng mà làm bar karaoke"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "hôm qua quán karaoke gần nhà em hát đến 3h sáng, ồn kinh khủng, hàng xóm không ai ngủ được"
+  ],
+  [
+   "Vi phạm cầm đồ",
+   "Kinh doanh không phép",
+   "cầm đồ nhận xe sh đời mới dù người cầm không có giấy tờ xe, khai là mất giấy, người này có vẻ lén lút"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "lại là quán bia cuối ngõ 69 hồ đắc di, 1h15 đêm vẫn tụ tập. đề nghị nhắc nhở"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Vi phạm an toàn PCCC",
+   "karaoke mở trong tầng hầm của một tòa nhà văn phòng, không có phòng cháy chữa cháy, lại không có giấy phép. làm ơn kiểm tra gấp."
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tệ nạn xã hội",
+   "cơ sở tên \"trà đạo hoa sen\" nhưng thực chất là massage, cửa đóng kín, nhân viên chào mời. ko phép"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tệ nạn xã hội",
+   "cơ sở ép xác thư giãn ko phép. 13 ngõ 5 hào nam. nhân viên nữ trẻ, khách đi ô tô"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "có người mang súng hơi đến quán nhậu hù dọa khách khác tại thanh nhàn, mình thấy rất rõ"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm an toàn PCCC",
+   "tụ điểm ma túy ở khu tập thể cũ, ngay gầm cầu thang tầng 1 dãy c, mình thấy bơm kim tiêm vứt bừa bãi"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "vị trí: phố nguyễn công hoan. thời gian: 0h50. vi phạm: nhạc to, quán chưa đóng. ko ai quản lý hả"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Không khai báo cư trú",
+   "khong biet co phai ma tuy khong nhung co 1 nhom tu tap o goc cong vien, mua ban gi do nhanh lam, khong bao gio chu lai ngoai ra con co nguoi canh chung"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Vi phạm cầm đồ",
+   "phản ánh nguy cơ cháy ở tiệm cầm đồ cuối ngõ, kho chứa nhiều hàng điện tử và xe máy xăng dầu chảy ra sàn nhà"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "karaoke được cấp phép 8 phòng, nay thấy làm thêm 5 phòng nữa mà chưa xin điều chỉnh. karaoke rồng việt cát linh."
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Không khai báo cư trú",
+   "cơ sở này lừa đảo đặt phòng, nhận cọc nhưng không giao phòng. có thể báo ở đây không?"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "khu nhà nghỉ này gái gọi đứng đầy ngã ba, ban đêm đông, mai mối ra mặt"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Quá giờ quy định",
+   "xe điện chở khách du lịch vi phạm đón khách sai tuyến ở hồ gươm, chèo kéo khách"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "nhà hàng tiệc cưới tổ chức quá 23h30, loa kéo ngoài sân vẫn bật, ở xuân la"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán trà sữa \"nắng\" bán đến 3h sáng, thanh niên tụ tập đông, phi xe máy rú ga"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Vi phạm cầm đồ",
+   "tiệm cầm đồ online? nó nhận xe máy giữ xe tại nhà ở ngõ 190 hoàng hoa thám, ko biển ko hợp đồng gì"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "e muốn báo 1 điểm nghi là sòng karaoke lậu: nhà mặt ngõ 3 chùa hà, ban ngày đóng cửa, tối xe ô tô đỗ kín"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "cờ bạc online, nhà cái trong quán cafe, họ cho chơi qua máy tính và wifi công cộng, không ai biết"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Quá giờ quy định",
+   "karaoke không giấy phép lại còn mở quá khuya, 2h sáng vẫn hát. ngõ 15 nguyễn thái học"
+  ],
+  [
+   "Tiếng ồn trật tự",
+   "Không khai báo cư trú",
+   "quán cơm bình dân có cái loa phóng thanh gọi khách lặp lại \"ăn cơm không, ăn cơm không\" cả ngày"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Quá giờ quy định",
+   "quán ăn đêm bắt khách trả giá cao rồi gọi người ra đe dọa nếu khách không trả. phố tạ hiện, 2/3"
+  ],
+  [
+   "Vi phạm cầm đồ",
+   "Vi phạm pháp luật",
+   "tiệm cầm đồ tại số 11 quan hoa còn bán cả pháo nổ và hàng không nguồn gốc"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Vi phạm pháp luật",
+   "dây điện lậu chạy dọc hành lang dãy phòng trọ, ổ cắm lỏng lẻo, một số sạc xe điện qua đêm. ngõ 31 hạ đình"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm cầm đồ",
+   "tiệm cầm đồ cho vay nặng lãi, đồng thời tổ chức đánh bạc, ngõ 59 nguyễn văn cừ"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Quá giờ quy định",
+   "biển phép ghi hoạt động tới 23h, thực tế phục vụ khách đến 4h sáng, cả ngày thứ 7 cn. quán bar eclipse"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tệ nạn xã hội",
+   "mới có quán bar ngay cạnh trường cấp 3 việt đức, mở chui, tối nào cũng đông, khách bay lắc nghi vậy"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "bảo vệ quán bar nhiều lần đánh khách. ngày 6/3 một nam thanh niên bị đánh nhập viện, quán là wonder bar"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Không khai báo cư trú",
+   "cho thuê phòng cho dân bay lắc tại căn hộ chung cư ở thanh xuân"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "có quán bia hơi mở lấn vỉa hè và hát karaoke ko phép ở chợ hôm. đề nghị kiểm tra"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "karaoke vẫn còn mở lúc 3h20, thấy nhiều xe phân khối lớn đỗ trước cửa"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "báo cáo quán nhậu kiêm karaoke ko giấy phép, ở 120 lê văn lương, hát từ 7h tối tới 1h sáng, loa kẹo kéo công suất lớn"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán nhậu khuya còn mở loa hát liên tục 1h sáng ngõ 37 cự lộc"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "xin báo quán bar the loft đóng cửa lúc 3h45 sáng ngày hôm nay, nhiều khách say xỉn ngoài đường"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán karaoke hạnh phúc hôm kia hát tới 2h30, hôm qua tới 3h, hôm nay thì sao nhỉ, mong kiểm tra"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "cá độ đua xe ở đường đại lộ thăng long nửa đêm thứ 7, tụ tập cả trăm người, quanh quán nhậu có người canh gác"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "chỗ này bán rượu mạnh lẫn hát hò rất ồn ào, mà chẳng thấy giấy phép nào. 188 giảng võ."
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "hôm kia mình bị móc túi ở cửa quán bar, 3 người lạ mặt, có thể là có tổ chức, ở 18 triệu việt vương"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "đánh nhau tập thể trước quán bar bonjour tối thứ 7, khoảng 20 thanh niên đánh nhau bằng gậy, có người máu me"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "công an giúp em: có nhóm người lạ mặt hay tụ tập, theo dõi nhà em rồi chụp ảnh, họ hay ra vào quán cà phê bên cạnh"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Vi phạm cầm đồ",
+   "tiệm cầm đồ cho cầm cả đồ công nghiệp nặng, sổ đỏ, không đúng nội dung được phép (chỉ cầm tài sản nhỏ). phố vọng."
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "tiệm gội đầu thư giãn mà bên trong có buồng riêng và có nhân viên nữ phục vụ như massage. đăng ký kinh doanh cắt tóc gội đầu."
+  ],
+  [
+   "Tiếng ồn trật tự",
+   "Quá giờ quy định",
+   "tiếng ồn từ bar xóm nhà em lúc 1h30 đêm, quá giờ nghỉ, rất khó chịu"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh không phép",
+   "có người khả nghi chụp lén khách nữ ở nhà vệ sinh quán karaoke, đã báo chủ quán nhưng họ xử lý qua loa"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "có nhóm thanh niên xăm trổ tụ tập đòi bảo kê các quán ăn đêm ở hồ tây, cầm hung khí đe dọa"
+  ],
+  [
+   "Tiếng ồn trật tự",
+   "Quá giờ quy định",
+   "có lò mổ gia cầm nhỏ hoạt động ngay trong khu dân cư, tiếng gà vịt kêu cả đêm và máy cắt rất ồn"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "đề nghị xử lý các điểm bán lô đề dọc phố khương đình, hầu như người bán hàng rong nào cũng ghi đề"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "cơ sở ngoài khai là phòng gym nhưng bên trong có massage và tắm hơi, nhân viên mặc đồ lót, vi phạm giấy phép"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "dịch vụ gái gọi tận nơi qua điện thoại ở khu mỹ đình, họ cho số điện thoại trên cột điện"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Vi phạm cầm đồ",
+   "tiệm cầm đồ lưu giữ nhiều bình ắc quy, xăng xe máy trong nhà. rất dễ cháy nổ. phố vọng"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "đang có vụ xô xát lớn ngay trước quán nhậu ở chùa láng, 5 người đánh nhau, gọi công an gấp"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Không khai báo cư trú",
+   "nhà trọ cho sinh viên đăng ký nhà trọ nhưng bây giờ cho khách vãng lai thuê ngày đêm, không đăng ký lưu trú du lịch"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Vi phạm cầm đồ",
+   "chủ tiệm cầm đồ nhận cầm cả giấy tờ xe chính chủ không cần đối chiếu, khác với phép đã đăng ký cầm tài sản thông thường"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Kinh doanh không phép",
+   "các cơ sở massage ở khu mỹ đình thường là nhà cũ chia nhỏ phòng, cửa khóa trong, không cửa sổ"
+  ],
+  [
+   "Tiếng ồn trật tự",
+   "Vi phạm pháp luật",
+   "trước cổng chung cư có xe bán hàng rong gắn loa quảng cáo lặp lại cả ngày"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "dịch vụ massage 'có yêu cầu đặc biệt' tại ngõ 62 trần quốc vượng, sau tiệm tạp hóa là lối riêng"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "nhà trọ phú gia cho thuê phòng lẻ giờ ngày hôm kia, ko khai báo, ko phép. đường la thành"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm cầm đồ",
+   "đường dây cho vay lãi nặng kèm khủng bố đòi nợ, hoạt động từ một quán cà phê ở hoàng mai"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "em phát hiện có người bán thuốc lắc trá hình trong quán nước ở trường em"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tệ nạn xã hội",
+   "massage trị liệu giả? thấy cô gái đứng ngoài mời chào khách. ko biển phép, phố đặng tiến đông"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quan karaoke gan nha em hat toi 2h sang, loa to khong ngu duoc"
+  ],
+  [
+   "Tiếng ồn trật tự",
+   "Quá giờ quy định",
+   "chung cư mình có cư dân mở tiệc rượu tầng 12 mỗi tối thứ 6, gào hát, đập bàn, các tầng dưới nghe hết"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "mấy hôm nay quán nhậu bên kia đường mở lúc 11h đêm đến sáng, nhạc rất to, không ngủ được"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán bar này 3h sáng vẫn bật nhạc to lắm, nhà em ở đối diện không ngủ được. đề nghị xử lý."
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "massage ko phép ở khu vực mễ trì hạ, 3 tầng, bật nhạc nhẹ, khách đi xe sang"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "có đường dây ma túy hoạt động ở quán bar ở phạm hùng, nhìn nhiều người say thuốc lắc ra vào"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "karaoke \"tuyết mai\" kinh doanh trong khu vực có biển cấm hoạt động sau 22h do giấy phép điều kiện, nhưng vẫn mở"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "nhà nghỉ trá hình homestay ở phố cổ, ko dán giấy phép, ko khai báo, chủ yếu đón khách tây và khách đi theo cặp."
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Không khai báo cư trú",
+   "bắt gặp một thanh niên mang dao, kiếm đi vào quán bar, bảo vệ cũng không kiểm tra, tại 90 nguyễn thái học"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh sai phép",
+   "quán cơm tấm đang bị khách phản ánh cho khách ăn đồ thừa, hôm qua em thấy chủ đổ thức ăn thừa từ bàn khác vào nồi chung"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Quá giờ quy định",
+   "quán karaoke bị đóng cửa vì không phép giờ lại mở ra, sáng nay còn thấy bảo vệ đứng ngoài cổng, ở nguyễn lân"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm an toàn PCCC",
+   "karaoke có hoạt động mại dâm và phòng hát không có lối thoát hiểm, nhiều lần có người vào ra liên tục"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "quán bia có bán thuốc lá điện tử có cần sa, mỗi ly bia kèm 1 gói, ở khu đô thị mỹ đình"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "quán đã được cấp phép là quán trà đạo, nhưng bên trong là bar mini, uống rượu, hát karaoke và nhảy"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "phản ánh bãi giữ xe trái phép trước quán nhậu, thu 30 nghìn/xe máy, không có vé"
+  ],
+  [
+   "Quá giờ quy định",
+   "Kinh doanh sai phép",
+   "cơ sở kinh doanh dịch vụ ăn uống phục vụ quá 23h, bán cả bia, có hát hò, cô cậu thanh niên tụ tập đông"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Không khai báo cư trú",
+   "nhà nghỉ nhận khách mại dâm không khai báo lưu trú, không hỏi giấy tờ. phố trần nhân tông."
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tiếng ồn trật tự",
+   "quán nhậu không phép bật loa ầm ĩ tới 11h đêm, ngõ 67 thanh nhàn"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "có chủ quán bán rượu cho trẻ em dưới 18 tuổi uống, và cho cả vape, ở khu vực ngõ 87 hoàng văn thái"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Quá giờ quy định",
+   "karaoke mở thêm tầng vượt phép, hát quá giờ đến 2h sáng. hoàng quốc việt."
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Quá giờ quy định",
+   "quan karaoke co phep 10 phong nhung cho khach vao hat qua gio quy dinh va con ban ruou ngoai danh muc"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "báo có người ăn xin giả, đi theo từng bàn quán bia ép khách cho tiền ở khu hàng bồ"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "em có chứng kiến hai người đánh nhau ngay trước quán cà phê sáng nay"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Quá giờ quy định",
+   "quán nhậu ven hồ xả rác xuống hồ, nước thải đổ trực tiếp ra hồ tây"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán bia mở quá 1h sáng, loa nhạc ầm ĩ, thanh niên say xỉn gào thét. ngõ 33 chính kinh"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "giấy phép đã hết hạn từ 12/2025 nhưng quán vẫn mở cửa như thường, hoa hồng karaoke"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Tiếng ồn trật tự",
+   "phòng trà biến thành sàn nhảy, đèn nhấp nháy nhạc bass lớn, phòng trà ca nhạc đâu cần vậy"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán bia tươi hà nội đã 1h30 vẫn còn khách, cả dãy quán đều thế"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "quan nhau bat khach lam chuyen khong ro rang, doi tien tip, de doa neu khong tra"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Kinh doanh sai phép",
+   "có cơ sở chuyên cho thuê phòng tập \"yoga\" nhưng thực tế là massage kích dục, ko giấy phép ở hoàng cầu"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "sòng bạc online mới mở ở tầng hầm của một tòa nhà văn phòng, ngoài mặt là quán net"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "quán bia ôm hoạt động đến 3h sáng có mại dâm ở hoàng văn thái"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "chủ nhà hàng đánh nhân viên nữ, nhiều lần, tôi thấy qua cửa kính. nhà hàng tân hải, quan hoa"
+  ],
+  [
+   "Tiếng ồn trật tự",
+   "Kinh doanh sai phép",
+   "loa karaoke kéo ra bật sát nhà người khác lúc 2h chiều chủ nhật, không cho ai nghỉ trưa"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh sai phép",
+   "chủ nhà hàng sử dụng giấy phép của người khác để kinh doanh, người đứng tên đã mất từ 2 năm trước"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "trộm cắp xe máy trước quán karaoke hay xảy ra, tuần này đã mất 3 xe, quán không có camera"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Không khai báo cư trú",
+   "cơ sở thẩm mỹ không phép tiêm filler cho khách, nằm trong căn hộ chung cư ở trung hòa, tôi nghe nhiều người nói"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Tệ nạn xã hội",
+   "rất nguy hiểm: công ty tổ chức karaoke dùng ổ nối dài chạy xuyên cầu thang"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "phản ánh nhóm người đòi tiền bảo vệ, đòi 'phí trông xe' vô lý ở khu vực nhà hàng ngõ gạch"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Kinh doanh không phép",
+   "công tắc điện của quán bar đã bị cháy khét nhiều lần mà chủ quán vẫn dùng. lo quá"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "biển phép karaoke kinh doanh trên tầng 2, nay thấy mở cả tầng 3 làm phòng vip. có xin phép chưa?"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "massage cho nam, đăng ký mát xa trị liệu, nhưng bắt khách vào buồng riêng khóa cửa 2h mới ra. rất đáng ngờ, 5 hoàng cầu"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Không khai báo cư trú",
+   "công ty du lịch đăng ký lữ hành nhưng cho thuê phòng như nhà nghỉ tại nhà số 5 ngõ 17 tạ quang bửu"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Tiếng ồn trật tự",
+   "quán bia này xin phép kinh doanh ăn uống nhưng mở phòng hát và bar ngay bên cạnh, nghe nhạc nhảy tới 2h"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "có nhóm thanh thiếu niên cầm hung khí tụ tập ở bãi xe cạnh bờ hồ, định đánh nhau, tối qua 22h"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Vi phạm cầm đồ",
+   "kinh doanh dịch vụ cầm đồ ko phép, đặt tên \"cửa hàng điện máy cũ\" nhưng nhận cầm cố là chính. phố khâm thiên"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "quán bar hay đánh nhau, cứ cuối tuần là có tiếng ồn ào đập chai và đàn ông đánh nhau trước quán"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "cuối tuần là quán nhậu cạnh nhà cứ mở tới 3h sáng. đã phản ánh nhiều lần nhưng không ai xử lý."
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "hôm qua quán karaoke lộc phát hát đến quá 3h, hôm nay lại hát đến 2h, người dân khu vực bức xúc"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán sushi izakaya mở tới 3h sáng ngày thứ 7, nhiều khách nước ngoài say xỉn ồn ào, tống duy tân"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "tối qua tôi thấy một nhóm thanh niên đánh nhau với gậy gộc trước quán bi-a ở số 72 chùa bộc, nghe nói có đòi nợ"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "tôi muốn báo quán karaoke gia đình ở ngõ 38 xuân la đêm hôm qua hát tới 2h30, đã vài lần như vậy, nhất là cuối tuần"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Vi phạm cầm đồ",
+   "tôi nghi ngờ tiệm \"sửa chữa điện thoại\" ở lê thanh nghị là tiệm cầm đồ ngầm. có người dắt xe vào rồi ra tay không"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Quá giờ quy định",
+   "karaoke ko phep mo ca ngay lan dem o pho nguyen ngoc nai. xin xu ly"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "đã hơn 12h khuya mà vẫn còn tiếng karaoke ở khu tập thể giảng võ, nhờ công an phường nhắc nhở với"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "quán cà phê dùng hàng cấm, hay lừa khách thanh toán đắt, hiện có người đang xích mích, ngoài đường ngay giờ 8h30 tối nay"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "có quán lấy vỉa hè làm nơi để xe, ghi 'bãi xe' và thu tiền, trong khi vỉa hè phải dành cho người đi bộ"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "có nhóm người cầm dao đi vào quán cà phê quậy phá và đe dọa chủ quán, tối qua 9h tại đường lương thế vinh"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Tệ nạn xã hội",
+   "quán cafe chiếu bóng đá cho khách xem, có dây điện phụ kéo ra giữa lòng đường, không cầu dao chống giật"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Kinh doanh không phép",
+   "quán karaoke gần nhà tôi bị cháy chập điện tuần trước, nay vẫn mở cửa trở lại mà chưa kiểm tra pccc"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh không phép",
+   "chủ quán lẩu gọi côn đồ dọa nạt khách khi bị phản ánh đồ ăn có côn trùng"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "giay phep karaoke het han ma van hat, 36 nguyen cong tru. hoi nhan vien thi bao dang gia han"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Tệ nạn xã hội",
+   "hôm qua có mùi khét từ tầng hầm quán bar rất nồng, tôi nghĩ do chập điện, chưa ai xử lý"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh không phép",
+   "cơ sở này sử dụng nhân viên nước ngoài không có giấy phép lao động, họ nói tiếng trung, 7 người"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "quán cà phê thanh xuân dùng lao động trẻ em, nhân viên khoảng 14-15 tuổi, làm ca tối"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tệ nạn xã hội",
+   "quán cà phê mộc ở đường nguyễn văn huyên bán đồ ăn quá hạn, tôi mua bánh mì có mùi hôi, đã báo chủ quán mà vẫn bán"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Kinh doanh không phép",
+   "quán nướng mở trong khu vực cấm hoạt động, sát bệnh viện bạch mai, biển ghi cấm kinh doanh nhưng vẫn mở"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Tiếng ồn trật tự",
+   "một quán bar ở trên tầng 6, thang máy hay hỏng, thang bộ bị chặn bằng tủ lạnh, khách nhậu đông, nguy cơ rất cao nếu xảy ra sự cố"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "quán nhậu này nấu ăn dùng nước cống? tôi thấy chủ quán lấy nước từ cống sau nhà đổ vào nồi lẩu"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "nhà nghỉ hoa mai hoàng mai ko có đăng ký kinh doanh lưu trú nhưng vẫn nhận khách, tôi từng ở qua và thấy ko ai yêu cầu giấy tờ"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "nhà hàng có khách tiệc công ty, hát karaoke đến 1h sáng ở tầng 8, tòa nhà dưới chung cư dân cư rất bức xúc"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Quá giờ quy định",
+   "báo công an: chủ quán nhậu a hưng tổ chức tụ tập uống rượu bia sau giờ làm vượt số lượng cho phép khi đang có lệnh phòng chống dịch"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "hôm qua tôi thấy một vụ đánh nhau lớn ở quán nhậu, nhiều người bị thương, nhưng quán không báo công an"
+  ],
+  [
+   "Quá giờ quy định",
+   "Kinh doanh không phép",
+   "kinh doanh quán bar sát khu dân cư mở đến 3h"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Vi phạm cầm đồ",
+   "tiem cam do khong ten khong bien o ngo 88 giai phong, toi thay nguoi ta vao cam xe may suot, chac chua dang ky"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Vi phạm cầm đồ",
+   "cầm đồ giấu mặt: nhà dân thật nhưng cửa sổ dán chữ \"nhận cầm xe, laptop, điện thoại\" ở ngõ 110 đê la thành, ko biển công ty"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "khu phố cổ cuối tuần quán bia mở tới sáng, nhạc đập to lúc 2-3h"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Quá giờ quy định",
+   "quán bar trá hình quán trà sữa, 11h đêm bắt đầu bật nhạc, khách ra vào đông. cần kiểm tra giấy phép"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Kinh doanh không phép",
+   "chuyên đổi thưởng game bắn cá ở quán net rồng vàng, 5 em học sinh chơi tiền triệu"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "đánh nhau ở karaoke vì tranh giành cô gái, 3 người nhập viện. quán vàng son 2"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "một nhóm người xăm trổ tụ tập uống rượu trong công viên thống nhất đến khuya, có người cầm dao, sợ lắm"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "quán bi-a cấp phép giải trí nhưng cho phép cá độ, thu tiền, thấy mấy bác ngồi tụ tập đông. cát linh."
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Tiếng ồn trật tự",
+   "giay phep chi la quan tra sua nhung ban dem mo thanh bar, ban ruou manh, bat nhac dj. 18 tong duy tan"
+  ],
+  [
+   "Vi phạm an toàn PCCC",
+   "Vi phạm cầm đồ",
+   "kho chứa pháo hoa trong tiệm cầm đồ trong nhà dân, ngay gần chợ, tôi từng thấy bao tải thuốc pháo"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "trong khu tập thể có nhà dùng điện kéo trộm sang quán cà phê bên cạnh, chắc để tiết kiệm tiền điện"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Vi phạm cầm đồ",
+   "giấy phép là cầm đồ nhưng tiệm này còn cho vay nặng lãi ra mặt và thu mua điện thoại ko rõ nguồn gốc. phố thái thịnh"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "đường phố bị cản trở vì xe ô tô đỗ chắn hết lối đi trước quán nhậu ở đinh tiên hoàng"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "tụ tập đua xe trái phép tại đường võ nguyên giáp, nhóm thanh niên cổ vũ từ quán bên đường, phóng nhanh gây nguy hiểm"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Tiếng ồn trật tự",
+   "con trai tôi 16 tuổi mới vào quán bar và bị chủ quán bán rượu, nghi ngờ mua được cả ma túy ở đó. bar kingdom ở nguyễn thái học"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "phản ánh nhà trọ 2 sao: tự ý mở nhà nghỉ trong khu tập thể cũ khu a4 nam đồng, ko giấy phép, ko khai báo"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Tiếng ồn trật tự",
+   "hai nhóm thanh niên đang đối đầu ở bãi xe cạnh quán bar, sắp có vụ chém nhau. 12 nguyễn chánh"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "qua 1h dem roi quan bia van chua don, 3 ban dang ngoi nhau, to tieng, o pho thai ha"
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Kinh doanh không phép",
+   "quán game bắn cá đổi thưởng núp bóng quán net, giấy phép chỉ có dịch vụ internet"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Tệ nạn xã hội",
+   "quán massage không phép, nhân viên gạ gẫm khách. đã 3 tuần, địa chỉ 56 nguyễn chí thanh"
+  ],
+  [
+   "Tiếng ồn trật tự",
+   "Vi phạm pháp luật",
+   "chợ đêm hoàng hoa thám bán hàng loa phóng thanh ầm ĩ"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm pháp luật",
+   "gái bán hoa ở công viên thủ lệ ban đêm, có cả nam bán dâm"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Kinh doanh sai phép",
+   "trong ngõ có cái quán gọi là \"phòng trà\" nhưng thực ra ca hát với đồ uống có cồn cả đêm, giấy phép thì khỏi nói."
+  ],
+  [
+   "Kinh doanh sai phép",
+   "Tệ nạn xã hội",
+   "quán cà phê gọi nắng thực chất là quán bar đêm, mình thấy trên fb quán quảng cáo có dj line-up hẳn hoi"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Quá giờ quy định",
+   "trong khu đô thị park city có nhóm người tụ tập mua bán ma túy ở gần công viên, thường hoạt động sau 10h tối"
+  ],
+  [
+   "Vi phạm pháp luật",
+   "Quá giờ quy định",
+   "công ty mở quán ở nhà mình ko xin ý kiến cư dân tòa nhà dù đã có luật quy định, 101 vương thừa vũ"
+  ],
+  [
+   "Quá giờ quy định",
+   "Tiếng ồn trật tự",
+   "quán nhậu vỉa hè khu tập thể kim liên vẫn bày bàn lúc 1h sáng, uống rượu ồn ào, chửi nhau"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "dịch vụ cho thuê phòng theo giờ qua app, ko đăng ký ngành nghề, ở khu đô thị văn quán, khách ra vào rất nhiều"
+  ],
+  [
+   "Tệ nạn xã hội",
+   "Vi phạm an toàn PCCC",
+   "tôi nghe nói tại nhà trọ cuối đường trần hữu dực có sòng bài di động chơi mỗi tối"
+  ],
+  [
+   "Kinh doanh không phép",
+   "Kinh doanh sai phép",
+   "cơ sở này không hề có đăng ký ngành nghề kinh doanh có điều kiện về antt nhưng vẫn mở phòng hát cho khách, ở số nhà 66 tô hiệu."
+  ],
+  [
+   "Kinh doanh không phép",
+   "Không khai báo cư trú",
+   "quán game mini cho thuê phòng chơi game kèm hút shisha, không đăng ký kinh doanh. 8 nguyễn cơ thạch"
+  ]
+ ]
+}

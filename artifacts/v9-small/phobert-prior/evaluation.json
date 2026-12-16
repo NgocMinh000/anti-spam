@@ -1,0 +1,85 @@
+{
+  "n": 6000,
+  "test_n": 600,
+  "replay": {
+    "seconds": 255.6,
+    "test": {
+      "n": 600,
+      "threshold": 0.6325820330398401,
+      "tp": 87,
+      "fp": 4,
+      "tn": 499,
+      "fn": 10,
+      "precision": 0.9560439560439561,
+      "recall": 0.8969072164948454,
+      "fpr": 0.007952286282306162,
+      "average_precision": 0.971873281427078,
+      "brier": 0.017416225305945623
+    }
+  },
+  "recall_by_spam_type": {
+    "ADVERTISING": {
+      "n": 20,
+      "caught": 20,
+      "recall": 1.0
+    },
+    "FLOOD": {
+      "n": 53,
+      "caught": 51,
+      "recall": 0.9622641509433962
+    },
+    "HARASSMENT": {
+      "n": 4,
+      "caught": 2,
+      "recall": 0.5
+    },
+    "NONSENSE": {
+      "n": 9,
+      "caught": 9,
+      "recall": 1.0
+    },
+    "PRANK": {
+      "n": 11,
+      "caught": 5,
+      "recall": 0.45454545454545453
+    }
+  },
+  "alerts_by_persona": {
+    "advertiser": {
+      "NONE": 5
+    },
+    "bot": {
+      "BLOCK_SUGGESTED": 15,
+      "NONE": 25,
+      "WARN": 11,
+      "WATCH": 2
+    },
+    "citizen": {
+      "NONE": 235
+    },
+    "group": {
+      "NONE": 153
+    },
+    "repeat": {
+      "NONE": 86
+    },
+    "spammer": {
+      "NONE": 31,
+      "WARN": 19,
+      "WATCH": 12
+    },
+    "tester": {
+      "NONE": 6
+    }
+  },
+  "decisions": {
+    "ACCEPT": 498,
+    "REVIEW": 11,
+    "SUSPECTED_SPAM": 91
+  },
+  "group_confidence": {
+    "LOW": 520,
+    "HIGH": 80
+  },
+  "latency_ms_per_report": 105.69
+}

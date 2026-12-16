@@ -1,0 +1,153 @@
+{
+  "args": {
+    "n": 120000,
+    "seed": 20261215,
+    "spam_rate": 0.15,
+    "days": 90
+  },
+  "n": 120006,
+  "spam": 19333,
+  "users": 40975,
+  "splits": {
+    "train": {
+      "n": 84004,
+      "spam": 13575,
+      "users": 35260,
+      "missing_gps": 13647,
+      "categories": {
+        "1": 6127,
+        "2": 5010,
+        "3": 14174,
+        "4": 5719,
+        "5": 7513,
+        "6": 4661,
+        "7": 20724,
+        "8": 4420,
+        "9": 7439
+      },
+      "spam_types": {
+        "ADVERTISING": 2342,
+        "FLOOD": 7797,
+        "HARASSMENT": 801,
+        "NONSENSE": 1441,
+        "PRANK": 1194
+      },
+      "personas": {
+        "advertiser": 799,
+        "bot": 7797,
+        "citizen": 37271,
+        "group": 16677,
+        "repeat": 13919,
+        "spammer": 6510,
+        "tester": 1031
+      }
+    },
+    "calibration": {
+      "n": 12000,
+      "spam": 1877,
+      "users": 9048,
+      "missing_gps": 2034,
+      "categories": {
+        "1": 861,
+        "2": 673,
+        "3": 2073,
+        "4": 837,
+        "5": 1159,
+        "6": 574,
+        "7": 3030,
+        "8": 721,
+        "9": 976
+      },
+      "spam_types": {
+        "ADVERTISING": 340,
+        "FLOOD": 1085,
+        "HARASSMENT": 114,
+        "NONSENSE": 188,
+        "PRANK": 150
+      },
+      "personas": {
+        "advertiser": 113,
+        "bot": 1085,
+        "citizen": 5338,
+        "group": 2373,
+        "repeat": 2040,
+        "spammer": 902,
+        "tester": 149
+      }
+    },
+    "validation": {
+      "n": 12001,
+      "spam": 1883,
+      "users": 9152,
+      "missing_gps": 2135,
+      "categories": {
+        "1": 835,
+        "2": 752,
+        "3": 1965,
+        "4": 860,
+        "5": 1040,
+        "6": 627,
+        "7": 2987,
+        "8": 636,
+        "9": 1068
+      },
+      "spam_types": {
+        "ADVERTISING": 372,
+        "FLOOD": 943,
+        "HARASSMENT": 146,
+        "NONSENSE": 220,
+        "PRANK": 202
+      },
+      "personas": {
+        "advertiser": 100,
+        "bot": 943,
+        "citizen": 5364,
+        "group": 2386,
+        "repeat": 1980,
+        "spammer": 1081,
+        "tester": 147
+      }
+    },
+    "test": {
+      "n": 12001,
+      "spam": 1998,
+      "users": 8765,
+      "missing_gps": 2004,
+      "categories": {
+        "1": 845,
+        "2": 596,
+        "3": 2149,
+        "4": 768,
+        "5": 1065,
+        "6": 666,
+        "7": 2995,
+        "8": 600,
+        "9": 1032
+      },
+      "spam_types": {
+        "ADVERTISING": 473,
+        "FLOOD": 828,
+        "HARASSMENT": 169,
+        "NONSENSE": 223,
+        "PRANK": 305
+      },
+      "personas": {
+        "advertiser": 93,
+        "bot": 828,
+        "citizen": 5210,
+        "group": 2187,
+        "repeat": 1983,
+        "spammer": 1554,
+        "tester": 146
+      }
+    }
+  },
+  "families": 2501,
+  "families_shared_across_splits": 46,
+  "first_timestamp": 1767202936,
+  "last_timestamp": 1774987001,
+  "sha256": {
+    "inputs": "81bdf0d6c1e49d59aebbfb9f85c06723e9f3b714631f5eb27a778b71447eb381",
+    "labels": "36b6cd680f7abe93cbd94ceca32639ee662f30f4199c32ca795679c0ddd73361"
+  }
+}

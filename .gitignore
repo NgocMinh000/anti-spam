@@ -6,7 +6,6 @@ __pycache__/
 !examples/tin-moi.csv
 !v9/holdout/*.csv
 *.jsonl
-artifacts/
 private/
 
 # Local UI inspection, caches and credentials
@@ -16,3 +15,12 @@ private/
 *.pem
 *.key
 .ipynb_checkpoints/
+
+# Dữ liệu và kết quả trong artifacts/ được lưu vào repo.
+# Bốn model lớn (415–483 MB, vượt giới hạn 100 MB/tệp của GitHub) thì không.
+!artifacts/**/*.csv
+!artifacts/**/*.joblib
+artifacts/v9-mid/run-hybrid-bkai/model.joblib
+artifacts/v9-small/phobert/model.joblib
+artifacts/v9-small/phobert-prior/model.joblib
+artifacts/v9-small/setfit/model.joblib

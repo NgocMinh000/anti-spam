@@ -1,0 +1,212 @@
+{
+ "tfidf-120k": {
+  "n": 1000,
+  "spam_n": 185,
+  "stack": {
+   "tp": 157,
+   "fp": 195,
+   "fn": 28,
+   "recall": 0.8486,
+   "fpr": 0.2393,
+   "precision": 0.446,
+   "ap": 0.7777
+  },
+  "text_only": {
+   "tp": 117,
+   "fp": 65,
+   "fn": 68,
+   "recall": 0.6324,
+   "fpr": 0.0798,
+   "precision": 0.6429,
+   "ap": 0.6808
+  },
+  "recall_by_type": {
+   "ADVERTISING": "52/56",
+   "FLOOD": "22/27",
+   "HARASSMENT": "24/28",
+   "NONSENSE": "39/42",
+   "PRANK": "20/32"
+  },
+  "decisions": {
+   "ACCEPT": 613,
+   "SUSPECTED_SPAM": 352,
+   "REVIEW": 35
+  },
+  "alerts": {
+   "NONE": 937,
+   "WATCH": 44,
+   "WARN": 19
+  },
+  "groups": {
+   "n": 815,
+   "accuracy": 0.7092,
+   "in_label_set": 0.7301,
+   "macro_f1": 0.6913,
+   "f1_per_group": {
+    "1": 0.599,
+    "2": 0.571,
+    "3": 0.777,
+    "4": 0.864,
+    "5": 0.688,
+    "6": 0.826,
+    "7": 0.735,
+    "8": 0.785,
+    "9": 0.377
+   },
+   "accentless_n": 47,
+   "accentless_accuracy": 0.7447,
+   "high_share": 0.6061,
+   "high_accuracy": 0.8077,
+   "top_confusions": [
+    "Quá giờ quy định → Tiếng ồn trật tự: 36",
+    "Vi phạm pháp luật → Tiếng ồn trật tự: 16",
+    "Tệ nạn xã hội → Vi phạm pháp luật: 15",
+    "Vi phạm pháp luật → Tệ nạn xã hội: 14",
+    "Kinh doanh không phép → Không khai báo cư trú: 11",
+    "Kinh doanh sai phép → Kinh doanh không phép: 11",
+    "Tệ nạn xã hội → Quá giờ quy định: 10",
+    "Tệ nạn xã hội → Tiếng ồn trật tự: 10"
+   ]
+  }
+ },
+ "tfidf-20k": {
+  "n": 1000,
+  "spam_n": 185,
+  "stack": {
+   "tp": 161,
+   "fp": 163,
+   "fn": 24,
+   "recall": 0.8703,
+   "fpr": 0.2,
+   "precision": 0.4969,
+   "ap": 0.8387
+  },
+  "text_only": {
+   "tp": 79,
+   "fp": 16,
+   "fn": 106,
+   "recall": 0.427,
+   "fpr": 0.0196,
+   "precision": 0.8316,
+   "ap": 0.734
+  },
+  "recall_by_type": {
+   "ADVERTISING": "55/56",
+   "FLOOD": "23/27",
+   "HARASSMENT": "28/28",
+   "NONSENSE": "39/42",
+   "PRANK": "16/32"
+  },
+  "decisions": {
+   "ACCEPT": 626,
+   "REVIEW": 50,
+   "SUSPECTED_SPAM": 324
+  },
+  "alerts": {
+   "NONE": 922,
+   "WATCH": 49,
+   "WARN": 29
+  },
+  "groups": {
+   "n": 815,
+   "accuracy": 0.7141,
+   "in_label_set": 0.7362,
+   "macro_f1": 0.6941,
+   "f1_per_group": {
+    "1": 0.611,
+    "2": 0.552,
+    "3": 0.775,
+    "4": 0.869,
+    "5": 0.696,
+    "6": 0.826,
+    "7": 0.736,
+    "8": 0.796,
+    "9": 0.386
+   },
+   "accentless_n": 47,
+   "accentless_accuracy": 0.7447,
+   "high_share": 0.6061,
+   "high_accuracy": 0.8138,
+   "top_confusions": [
+    "Quá giờ quy định → Tiếng ồn trật tự: 37",
+    "Vi phạm pháp luật → Tiếng ồn trật tự: 16",
+    "Vi phạm pháp luật → Tệ nạn xã hội: 15",
+    "Kinh doanh sai phép → Kinh doanh không phép: 13",
+    "Tệ nạn xã hội → Vi phạm pháp luật: 12",
+    "Tệ nạn xã hội → Tiếng ồn trật tự: 11",
+    "Kinh doanh không phép → Không khai báo cư trú: 10",
+    "Tệ nạn xã hội → Quá giờ quy định: 9"
+   ]
+  }
+ },
+ "lai-bkai-20k": {
+  "n": 1000,
+  "spam_n": 185,
+  "stack": {
+   "tp": 173,
+   "fp": 236,
+   "fn": 12,
+   "recall": 0.9351,
+   "fpr": 0.2896,
+   "precision": 0.423,
+   "ap": 0.8973
+  },
+  "text_only": {
+   "tp": 131,
+   "fp": 32,
+   "fn": 54,
+   "recall": 0.7081,
+   "fpr": 0.0393,
+   "precision": 0.8037,
+   "ap": 0.8294
+  },
+  "recall_by_type": {
+   "ADVERTISING": "56/56",
+   "FLOOD": "23/27",
+   "HARASSMENT": "27/28",
+   "NONSENSE": "42/42",
+   "PRANK": "25/32"
+  },
+  "decisions": {
+   "ACCEPT": 532,
+   "SUSPECTED_SPAM": 409,
+   "REVIEW": 59
+  },
+  "alerts": {
+   "NONE": 877,
+   "WATCH": 76,
+   "WARN": 47
+  },
+  "groups": {
+   "n": 815,
+   "accuracy": 0.7583,
+   "in_label_set": 0.7791,
+   "macro_f1": 0.7361,
+   "f1_per_group": {
+    "1": 0.647,
+    "2": 0.588,
+    "3": 0.797,
+    "4": 0.879,
+    "5": 0.793,
+    "6": 0.881,
+    "7": 0.754,
+    "8": 0.926,
+    "9": 0.36
+   },
+   "accentless_n": 47,
+   "accentless_accuracy": 0.7447,
+   "high_share": 0.892,
+   "high_accuracy": 0.8047,
+   "top_confusions": [
+    "Quá giờ quy định → Tiếng ồn trật tự: 34",
+    "Vi phạm pháp luật → Tiếng ồn trật tự: 22",
+    "Vi phạm pháp luật → Tệ nạn xã hội: 13",
+    "Kinh doanh không phép → Không khai báo cư trú: 11",
+    "Tệ nạn xã hội → Tiếng ồn trật tự: 10",
+    "Kinh doanh sai phép → Kinh doanh không phép: 9",
+    "Kinh doanh sai phép → Quá giờ quy định: 8",
+    "Vi phạm pháp luật → Kinh doanh không phép: 7"
+   ]
+  }
+ }
+}
