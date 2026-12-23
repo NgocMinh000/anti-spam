@@ -104,14 +104,14 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <div class="run"><span>AntiSpam · Phân tích kiến trúc V10 (theo đề xuất 13, bản tách nội dung / hành vi)</span><span>Nhánh multi-labels · dữ liệu data/v2 · holdout v3meta · 17/12/2026</span></div>
 
 <p class="kick">Kết luận</p>
-<h1>Tách kết luận nội dung khỏi hành vi: B2 giờ hơn B1 có ý nghĩa thống kê, còn báo nhầm vẫn do dữ liệu sinh</h1>
-<p class="lede">V10 có hai mô hình độc lập. <b>Mô hình nội dung</b> đọc chính tin qua B1 TF-IDF, B2 ViSoBERT, thống kê chữ và giờ, rồi quyết định <code>is_spam</code>. <b>Mô hình hành vi</b> đọc bối cảnh: người gửi gửi dồn, tin trùng, khuôn mẫu, tin quanh 300 m, và tin cùng nghĩa từ B3. Nó cho ra điểm rủi ro, dùng để <b>khuyến cáo</b> chứ không đổi kết luận. Holdout cũng được làm lại: sửa nhãn FLOOD theo quy tắc v2, đặt thời gian ngay sau v2 với mật độ như v2, và ghép người gửi với người gửi v2. Trên holdout này, B1 + B2 + B3 đạt AP 0,875, cao hơn B1 +0,044 với khoảng 95% [+0,015; +0,076]. Khuyến cáo hành vi nâng FLOOD từ 5/10 lên 9/10, chỉ đổi lại 5/832 tin hợp lệ bị khuyến cáo. Báo nhầm của kết luận nội dung vẫn 4,7–5,7%, vì ngưỡng chọn trên dữ liệu sinh quá dễ và vì các lối tắt chữ trong data/v2. <b>Việc cần làm trước:</b> dữ liệu v3, tập chọn ngưỡng viết tay, rồi đo 3 seed.</p>
+<h1>Tách kết luận nội dung khỏi hành vi, bỏ 12 trường không mang tín hiệu: AP giữ nguyên, báo nhầm vẫn do dữ liệu sinh, và B2 dao động giữa các lần học</h1>
+<p class="lede">V10 có hai mô hình độc lập. <b>Mô hình nội dung</b> chỉ đọc các cột của hai nhánh văn bản, B1 TF-IDF và B2 ViSoBERT, rồi quyết định <code>is_spam</code>. <b>Mô hình hành vi</b> đọc bối cảnh: người gửi gửi dồn, tin trùng, khuôn mẫu, và tin cùng nghĩa từ B3. Nó cho ra điểm rủi ro, dùng để <b>khuyến cáo</b> chứ không đổi kết luận. Rà soát từng trường với 8 seed cho thấy các trường vị trí (<code>near_*</code>, <code>gps_missing</code>), thống kê chữ và giờ, cùng ba cột chết không đóng góp. Dữ liệu sinh đặt vị trí của rác và tin hợp lệ gần như cùng phân phối. 12 cột này vẫn được tính cho kho và cảnh báo nhưng không còn vào cây nào. Trên holdout v3meta, AP nội dung của B1 là 0,840 và của B1 + B2 + B3 là 0,880. So với bộ trường cũ trên cùng một B2, chênh −0,007 [−0,026; +0,005], tức không đổi. Ba lần tinh chỉnh B2 với cùng cấu hình và cùng seed cho AP riêng của B2 từ 0,788 đến 0,844, nên mức hơn của B1 + B2 + B3 so với B1 còn phải đo trên nhiều lần học. Khuyến cáo hành vi nâng FLOOD từ 5/10 lên 9/10. Báo nhầm của kết luận nội dung là 3,6–5,3%, vì ngưỡng chọn trên dữ liệu sinh quá dễ. <b>Việc cần làm trước:</b> dữ liệu v3, tập chọn ngưỡng viết tay, và trung bình nhiều lần tinh chỉnh B2.</p>
 
 <div class="sum">
-<div><strong>0,875</strong><span>AP nội dung trên holdout v3meta, B1 + B2 + B3. B1 đạt 0,831. Chênh +0,044, khoảng 95% [+0,015; +0,076]</span></div>
-<div><strong>60,7%</strong><span>tin rác bị bắt khi báo nhầm trên holdout chỉ 1%. Bản gộp một cây cũ: 0,5%</span></div>
-<div class="bad"><strong>5,7%</strong><span>báo nhầm của kết luận nội dung ở ngưỡng chọn trên v2 (B1: 4,7%). Mục tiêu 1%</span></div>
-<div><strong>9 / 10</strong><span>tin FLOOD bắt được khi tính cả khuyến cáo (nội dung một mình: 5/10). Tin hợp lệ bị khuyến cáo: 5/832</span></div>
+<div><strong>0,880</strong><span>AP nội dung trên holdout v3meta, B1 + B2 + B3, bộ trường mới (B1: 0,840). Một lần học lại khác cho 0,844</span></div>
+<div><strong>12</strong><span>trường bỏ khỏi hai cây: 4 vị trí, 5 thống kê chữ và giờ, 3 cột chết. AP không đổi ngoài khoảng tin cậy (mục 5.3)</span></div>
+<div class="bad"><strong>0,79–0,84</strong><span>AP riêng của B2 qua 3 lần tinh chỉnh cùng cấu hình, cùng seed. GPU không tất định, dev v2 đã bão hoà</span></div>
+<div><strong>9 / 10</strong><span>tin FLOOD bắt được khi tính cả khuyến cáo (nội dung một mình: 5/10). Tin hợp lệ bị khuyến cáo: 8/832</span></div>
 </div>
 
 <nav class="nav scroll" aria-label="Mục lục">
@@ -126,7 +126,7 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <p class="ftitle">Hình 1 · Kiến trúc chạy thật</p>
 <p class="fhead">Làn nội dung quyết định is_spam · làn hành vi cho điểm rủi ro · khuyến cáo ghép hai bên</p>
 <div class="fig wide">
-<svg viewBox="0 0 1160 870" role="img" aria-label="Sơ đồ V10 bản tách. Tin báo được chuẩn hoá. Làn nội dung: view_norm vào B1 TF-IDF và thống kê, view_raw vào B2 ViSoBERT; 38 cột vào cây nội dung 389 cây, Platt, ngưỡng 0,924, ra is_spam. Làn hành vi: kho hành vi 24 giờ và B3 cho 25 cột, bỏ 4 cột cờ văn bản, vào cây hành vi 338 cây, Platt, ngưỡng 0,340, ra điểm rủi ro. Khuyến cáo ghép hai kết luận thành bốn mức. Nhóm và loại rác lấy từ đầu ra của B1 và B2. Cảnh báo người gửi lấy từ hồ sơ trong kho. Ô bên phải mở B2.">
+<svg viewBox="0 0 1160 870" role="img" aria-label="Sơ đồ V10 bản tách. Tin báo được chuẩn hoá. Làn nội dung: view_norm vào B1 TF-IDF, view_raw vào B2 ViSoBERT; 33 cột văn bản vào cây nội dung 420 cây, Platt, ngưỡng 0,998, ra is_spam. Thống kê chữ và giờ chỉ ra đầu ra, không vào cây. Làn hành vi: kho hành vi 24 giờ và B3 cho 18 cột, bỏ 4 cột cờ văn bản, các cột vị trí và cột chết, vào cây hành vi 373 cây, Platt, ngưỡng 0,325, ra điểm rủi ro. Khuyến cáo ghép hai kết luận thành bốn mức. Nhóm và loại rác lấy từ đầu ra của B1 và B2. Cảnh báo người gửi lấy từ hồ sơ trong kho. Ô bên phải mở B2.">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
 <g style="color:var(--ink)">
 <text x="20" y="22" class="t acc" style="font-size:12px">(a) Toàn cảnh</text>
@@ -164,9 +164,9 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <rect class="bx en" x="30" y="288" width="120" height="60"/>
 <text x="90" y="311" text-anchor="middle" class="t">B1 · TF-IDF</text>
 <text x="90" y="329" text-anchor="middle" class="s">3 đầu tuyến tính</text>
-<rect class="bx op" x="160" y="288" width="90" height="60"/>
+<rect class="bx op" x="160" y="288" width="90" height="60" style="stroke-dasharray:4 3;opacity:.7"/>
 <text x="205" y="311" text-anchor="middle" class="t">Thống kê</text>
-<text x="205" y="329" text-anchor="middle" class="s">độ dài·số·giờ</text>
+<text x="205" y="329" text-anchor="middle" class="s">không vào cây</text>
 <rect class="bx nn" x="270" y="288" width="170" height="60"/>
 <text x="355" y="311" text-anchor="middle" class="t">B2 · ViSoBERT</text>
 <text x="355" y="329" text-anchor="middle" class="s">12 lớp · xem (b) →</text>
@@ -182,18 +182,18 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <path class="da" d="M60 348V368H660V350" marker-end="url(#a)"/>
 <text x="470" y="382" class="lab acc">cờ B1 → kho, chỉ cho luật cảnh báo</text>
 
-<path class="ar" d="M90 348V410M205 348V410M355 348V410M40 410H355"/>
-<g class="s"><text x="96" y="402">(1,16)</text><text x="211" y="402">(1,5)</text><text x="361" y="402">(1,17)</text></g>
+<path class="ar" d="M90 348V410M355 348V410M40 410H355"/>
+<g class="s"><text x="96" y="402">(1,16)</text><text x="361" y="402">(1,17)</text></g>
 <path class="ar" d="M240 410V438" marker-end="url(#a)"/>
 <path class="ar" d="M690 348V438" marker-end="url(#a)"/>
-<text x="696" y="402" class="s">(1,21)+(1,4)</text>
+<text x="696" y="402" class="s">(1,14)+(1,4)</text>
 
 <rect class="bx op" x="60" y="440" width="360" height="50"/>
 <text x="240" y="461" text-anchor="middle" class="t">Vector nội dung</text>
-<text x="240" y="479" text-anchor="middle" class="s">x_c (1, 38) = 16 + 17 + 5</text>
+<text x="240" y="479" text-anchor="middle" class="s">x_c (1, 33) = 16 + 17</text>
 <path class="ar" d="M240 490V516" marker-end="url(#a)"/>
 <rect class="bx mo" x="60" y="518" width="360" height="58"/>
-<text x="240" y="541" text-anchor="middle" class="t">Cây nội dung · LightGBM 389 cây</text>
+<text x="240" y="541" text-anchor="middle" class="t">Cây nội dung · LightGBM 420 cây</text>
 <text x="240" y="560" text-anchor="middle" class="s">dừng sớm (≤ 600) · 15 lá · sâu 5</text>
 <path class="ar" d="M240 576V600" marker-end="url(#a)"/>
 <rect class="bx op" x="60" y="602" width="360" height="48"/>
@@ -202,15 +202,15 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <path class="ar" d="M240 650V676" marker-end="url(#a)"/>
 <rect class="bx ou" x="60" y="678" width="360" height="68"/>
 <text x="240" y="700" text-anchor="middle" class="t">Kết luận nội dung · is_spam</text>
-<text x="240" y="718" text-anchor="middle" class="s">p ≥ 0,924 → SUSPECTED_SPAM</text>
+<text x="240" y="718" text-anchor="middle" class="s">p ≥ 0,998 → SUSPECTED_SPAM</text>
 <text x="240" y="733" text-anchor="middle" class="s">p ≥ 0,20 → REVIEW · còn lại ACCEPT</text>
 
 <rect class="bx op" x="485" y="440" width="275" height="50"/>
 <text x="622" y="461" text-anchor="middle" class="t">Vector hành vi</text>
-<text x="622" y="479" text-anchor="middle" class="s">x_b (1, 25) · bỏ 4 cột *_text_flag_*</text>
+<text x="622" y="479" text-anchor="middle" class="s">x_b (1, 18) · bỏ cờ, vị trí, cột chết</text>
 <path class="ar" d="M622 490V516" marker-end="url(#a)"/>
 <rect class="bx mo" x="485" y="518" width="275" height="58"/>
-<text x="622" y="541" text-anchor="middle" class="t">Cây hành vi · 338 cây</text>
+<text x="622" y="541" text-anchor="middle" class="t">Cây hành vi · 373 cây</text>
 <text x="622" y="560" text-anchor="middle" class="s">cùng cấu hình, cùng lát thời gian</text>
 <path class="ar" d="M622 576V600" marker-end="url(#a)"/>
 <rect class="bx op" x="485" y="602" width="275" height="48"/>
@@ -219,7 +219,7 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <path class="ar" d="M622 650V676" marker-end="url(#a)"/>
 <rect class="bx ou" x="485" y="678" width="275" height="68"/>
 <text x="622" y="700" text-anchor="middle" class="t">Điểm hành vi · risk</text>
-<text x="622" y="718" text-anchor="middle" class="s">risk ≥ 0,340 → suspicious</text>
+<text x="622" y="718" text-anchor="middle" class="s">risk ≥ 0,325 → suspicious</text>
 <text x="622" y="733" text-anchor="middle" class="s">lý do = đóng góp dương lớn nhất</text>
 
 <path class="da" d="M420 700H452V252H650V286" marker-end="url(#a)"/>
@@ -472,16 +472,16 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 
 <figure>
 <p class="ftitle">Hình 5 · Cột của mỗi cây</p>
-<p class="fhead">38 cột nội dung · 25 cột hành vi · 4 cột cờ văn bản không vào cây nào</p>
+<p class="fhead">33 cột nội dung · 18 cột hành vi · 16 cột vẫn tính nhưng không vào cây nào</p>
 <div class="fig" id="vec" style="padding-inline:2px"></div>
 <div class="legend">
 <span><i style="background:var(--en-f);border-color:var(--en-s)"></i>B1 (16)</span>
 <span><i style="background:var(--nn-f);border-color:var(--nn-s)"></i>B2 (17)</span>
-<span><i style="background:var(--op-f);border-color:var(--op-s)"></i>Thống kê chữ và giờ (5)</span>
-<span><i style="background:var(--be-f);border-color:var(--be-s)"></i>Hành vi (21)</span>
+<span><i style="background:var(--be-f);border-color:var(--be-s)"></i>Hành vi (14)</span>
 <span><i style="background:var(--in-f);border-color:var(--in-s)"></i>B3 trong kho (4)</span>
+<span><i style="background:var(--op-f);border-color:var(--op-s)"></i>Không vào cây (16, gạch ngang)</span>
 </div>
-<figcaption><b>Hình 5</b><span>Lấy từ <code>content_features</code> và <code>behavior_features</code> trong <code>metrics.json</code> của lượt <code>tach-b1b2b3</code>. Chỉ có B1: nội dung 21 cột, hành vi 21 cột. <code>--style-stats</code> thêm <code>upper_ratio</code>, <code>accent_ratio</code> vào làn nội dung.</span></figcaption>
+<figcaption><b>Hình 5</b><span>Lấy từ <code>content_features</code> và <code>behavior_features</code> trong <code>metrics.json</code> của lượt <code>fair-b2/new</code>. Chỉ có B1: nội dung 16 cột, hành vi 14 cột. <code>--style-stats</code> thêm <code>upper_ratio</code>, <code>accent_ratio</code> vào làn nội dung.</span></figcaption>
 </figure>
 
 <h3><b>5.1</b>Vì sao bỏ 4 cột "số tin trước đó bị nghi rác"</h3>
@@ -507,7 +507,7 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <tr class="hi"><td><code>BEHAVIOR_SUSPECT</code></td><td>sạch</td><td>đáng ngờ</td><td>Tin vốn không giống rác nhưng người gửi đáng ngờ: <b>có thể</b> là rác, nên kiểm tra. Kèm lý do</td><td class="n">9 (4 rác, 5 hợp lệ)</td></tr>
 </tbody></table>
 </div>
-<p>Lý do được lấy từ 3 cột có đóng góp dương lớn nhất vào điểm của cây hành vi, rồi viết thành câu, ví dụ "5 tin trước đó của người gửi trong 1 giờ", "2 tin trùng nguyên văn trong 24 giờ" hay "3 người gửi dùng cùng khuôn mẫu trong 24 giờ". Nhóm vi phạm và loại rác không đi qua cây nào. Chúng lấy từ đầu ra của B1 và B2, theo nguồn đúng nhiều nhất trên lát kiểm định: nhóm lấy trung bình <code>tfidf+nn</code>, loại rác lấy từ <code>nn</code>.</p>
+<p>Lý do được lấy từ 3 cột có đóng góp dương lớn nhất vào điểm của cây hành vi, rồi viết thành câu, ví dụ "5 tin trước đó của người gửi trong 1 giờ", "2 tin trùng nguyên văn trong 1 giờ" hay "3 người gửi dùng cùng khuôn mẫu trong 24 giờ". Nhóm vi phạm và loại rác không đi qua cây nào. Chúng lấy từ đầu ra của B1 và B2, theo nguồn đúng nhiều nhất trên lát kiểm định: nhóm lấy trung bình <code>tfidf+nn</code>, loại rác lấy từ <code>nn</code>.</p>
 
 <div class="codebox"><button type="button" id="cp">Sao chép</button>
 <pre id="out">{
@@ -515,11 +515,11 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
   "is_spam": false, "spam_probability": 0.012, "decision": "ACCEPT",
   "behavior": {"risk": 0.71, "suspicious": true, "signals": [
     {"name": "user_n_1h", "value": 4, "text": "4 tin trước đó của người gửi trong 1 giờ"},
-    {"name": "exact_n_24h", "value": 3, "text": "3 tin trùng nguyên văn trong 24 giờ"}]},
+    {"name": "exact_n_1h", "value": 3, "text": "3 tin trùng nguyên văn trong 1 giờ"}]},
   "combined_probability": 0.18,
   "advisory": {"level": "BEHAVIOR_SUSPECT",
     "message": "Nội dung không giống tin rác nhưng hành vi người gửi đáng ngờ: có thể là tin rác, nên kiểm tra.",
-    "reasons": ["4 tin trước đó của người gửi trong 1 giờ", "3 tin trùng nguyên văn trong 24 giờ"]},
+    "reasons": ["4 tin trước đó của người gửi trong 1 giờ", "3 tin trùng nguyên văn trong 1 giờ"]},
   "category": {"code": 3, "name": "Quá giờ quy định", "score": 0.78, "confidence": "HIGH"},
   "spam_type_guess": {"type": "FLOOD", "score": 0.44},
   "user_stats": {"1s": {...}, "1m": {...}, "1h": {"total": 4, "suspected_spam": 0}, "24h": {...}},
@@ -529,6 +529,20 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <p style="font-size:14px;color:var(--soft)">Giá trị minh hoạ. Các khoá đúng như <code>Session.score()</code> trả về. <code>is_spam</code>, <code>spam_probability</code> và <code>decision</code> chỉ phụ thuộc nội dung. Có test kiểm tra rằng cùng một tin nhận đúng cùng xác suất, dù người gửi có lịch sử thế nào.</p>
 
 
+<h3><b>5.3</b>Rà soát từng trường: vị trí và thống kê không mang tín hiệu</h3>
+<p>Script sinh v2 (<code>data/scripts/build_plan.py</code>, hàm <code>pick_loc_rel</code>) đặt vị trí của tin rác và tin hợp lệ gần như cùng phân phối: tại chỗ 23% so với 25%, gần đó 29% so với 31%, nhà 26% so với 24%. Toạ độ tự nó không nói gì về rác. Các cột <code>near_*</code> chỉ bắt gián tiếp các đợt dồn tin, việc mà cột người gửi và cột bản sao đã làm. Mỗi trường được đo bằng gain, AUC đơn biến, hoán vị, và bỏ đi rồi học lại với 8 seed, so theo cặp. Đo trên B1, tập kiểm tra v2 và holdout v3meta có phát lại lịch sử.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Nhóm trường</th><th class="n">Gain</th><th class="n">Bỏ đi: AP holdout đổi (8 seed)</th><th>Quyết định</th></tr></thead>
+<tbody>
+<tr><td>Hành vi: <code>near_n_1h</code>, <code>near_users_1h</code>, <code>near_same_template_1h</code>, <code>gps_missing</code></td><td class="n">1,9%</td><td class="n">−0,002 ± 0,009</td><td>Bỏ khỏi cây</td></tr>
+<tr><td>Hành vi: <code>history_limited</code>, <code>user_n_1s</code> (không đổi trên v2), <code>exact_n_24h</code> (trùng <code>exact_n_1h</code>)</td><td class="n">0</td><td class="n">—</td><td>Bỏ khỏi cây</td></tr>
+<tr><td>Nội dung: <code>sin_hour</code>, <code>cos_hour</code></td><td class="n">0</td><td class="n">+0,006 ± 0,010</td><td>Bỏ khỏi cây</td></tr>
+<tr><td>Nội dung: thêm <code>length</code>, <code>char_diversity</code>, <code>digit_ratio</code></td><td class="n">≈ 0</td><td class="n">+0,016 ± 0,013</td><td>Bỏ khỏi cây</td></tr>
+<tr class="hi"><td>Hành vi: <code>max_trigram_jaccard</code></td><td class="n">46,5%</td><td class="n">−0,066 ± 0,005</td><td>Giữ: cột quan trọng nhất</td></tr>
+</tbody></table>
+</div>
+<p>Trên holdout, <code>near_*</code> còn đảo chiều (AUC ≈ 0,48): tin hợp lệ có nhiều hàng xóm hơn tin rác. Nếu chỉ học lại một lần, bỏ một cột có gain 0 cũng làm AP holdout dao động ±0,06. Đó là nhiễu do học lại, nên phải so theo cặp trên nhiều seed. Danh sách nằm ở <code>model.UNUSED_FEATURES</code>. Các cột vẫn được tính và vẫn có trong đầu ra (<code>history_limited</code>) và trong luật cảnh báo. Tra cứu tin trong 300 m vẫn giữ, vì <code>max_trigram_jaccard</code> và <code>sem_*</code> lấy ứng viên so sánh từ đó.</p>
 
 <!-- ============ 6 ============ -->
 <h2 id="hoc"><b>6</b>Cách học: mọi điểm văn bản đưa vào cây đều là điểm ngoài mẫu</h2>
@@ -661,6 +675,7 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 
 <!-- ============ 8 ============ -->
 <h2 id="ket-qua"><b>8</b>Kết quả trên holdout v3meta</h2>
+<p>Mục 8.1–8.5 là các lượt <code>tach-b1</code> và <code>tach-b1b2b3</code> với bộ trường cũ (38 + 25 cột). Kết quả sau khi bỏ 12 trường, và độ dao động của B2, ở mục 8.6.</p>
 <figure>
 <p class="ftitle">Hình 8 · Ba cấu hình ở ngưỡng mỗi mô hình tự chọn trên v2</p>
 <p class="fhead">Tách không làm mất AP; thêm B2 tăng AP, recall và độ đúng nhóm, đổi lại báo nhầm tăng 1 điểm</p>
@@ -728,6 +743,35 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <figcaption><b>Hình 11</b><span>Lượt <code>tach-b1b2b3</code> trên v3meta, có phát lại lịch sử. Mô hình nội dung dựa gần hết vào hai nhánh văn bản. Thống kê chữ và giờ gần như không đóng góp. Mô hình hành vi dựa vào tin trùng, lượng tin của người gửi và tin cùng nghĩa từ B3. Đây là lần đầu họ <code>semantic</code> có đóng góp khác 0, vì mật độ tin giờ đã giống thật. Vị trí gần như không đóng góp.</span></figcaption>
 </figure>
 
+<h3><b>8.6</b>Sau khi bỏ 12 trường, và độ dao động của B2</h3>
+<p>Để so công bằng ở B1 + B2 + B3, B2 chỉ được tinh chỉnh một lần, rồi hai cây được dựng với bộ trường cũ và bộ mới trên cùng các cột văn bản đó (<code>fair-b2</code>). Tập kiểm tra v2 không đổi ở mọi lượt (AP nội dung 0,998 / 1,000, hành vi 0,466).</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Holdout v3meta, có lịch sử</th><th class="n">Bộ trường cũ</th><th class="n">Bộ trường mới</th><th class="n">Mới − cũ [95%]</th></tr></thead>
+<tbody>
+<tr><td>B1: AP nội dung</td><td class="n">0,831</td><td class="n">0,840</td><td class="n">+0,009 [−0,016; +0,032]</td></tr>
+<tr><td>B1: AP hành vi</td><td class="n">0,328</td><td class="n">0,343</td><td class="n"></td></tr>
+<tr><td>B1: AP điểm kết hợp</td><td class="n">0,846</td><td class="n">0,859</td><td class="n">+0,013 [+0,003; +0,026]</td></tr>
+<tr class="hi"><td>B1 + B2 + B3 (cùng B2): AP nội dung</td><td class="n">0,887</td><td class="n">0,880</td><td class="n">−0,007 [−0,026; +0,005]</td></tr>
+<tr><td>B1 + B2 + B3: recall / báo nhầm nội dung</td><td class="n">78,6% / 3,73%</td><td class="n">79,2% / 3,61%</td><td class="n"></td></tr>
+<tr><td>B1 + B2 + B3: recall ở báo nhầm holdout 1% / 2% / 5%</td><td class="n">65,5 / 68,5 / 81,5%</td><td class="n">63,7 / 70,8 / 82,1%</td><td class="n"></td></tr>
+<tr><td>B1 + B2 + B3: AP hành vi</td><td class="n">0,353</td><td class="n">0,360</td><td class="n"></td></tr>
+<tr><td>B1 + B2 + B3: recall tính cả khuyến cáo</td><td class="n">81,6%</td><td class="n">82,7%</td><td class="n"></td></tr>
+<tr><td>Số cột (nội dung + hành vi), B1 / B1 + B2 + B3</td><td class="n">21 + 21 / 38 + 25</td><td class="n">16 + 14 / 33 + 18</td><td class="n"></td></tr>
+</tbody></table>
+</div>
+<p>Mọi chênh lệch về AP nội dung đều nằm trong khoảng tin cậy. Bỏ 12 trường không làm mất gì, còn mô hình gọn hơn và không dựa vào tín hiệu mà dữ liệu sinh không có.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Lần tinh chỉnh B2 (cùng cấu hình, seed 42)</th><th class="n">AP riêng <code>nn_spam_logit</code></th><th class="n">AP nội dung B1 + B2 + B3</th></tr></thead>
+<tbody>
+<tr><td><code>tach-b1b2b3</code> (bộ trường cũ)</td><td class="n">0,844</td><td class="n">0,875</td></tr>
+<tr><td><code>gon-b1b2b3</code> (bộ trường mới)</td><td class="n">0,788</td><td class="n">0,844</td></tr>
+<tr><td><code>fair-b2</code> (cũ / mới)</td><td class="n">0,842</td><td class="n">0,887 / 0,880</td></tr>
+</tbody></table>
+</div>
+<p>Lần học <code>gon-b1b2b3</code> thoạt nhìn như bỏ trường làm AP giảm 0,03, nhưng riêng B2 đã kém đi 0,056. GPU không tất định, và lát dev của v2 đã bão hoà nên không chọn được checkpoint ổn định. Mức hơn +0,044 của B1 + B2 + B3 so với B1 ở mục 8.1 vì thế có thể nhỏ hơn ở lần học khác. Cần trung bình nhiều lần tinh chỉnh, hoặc ghép chúng, và một tập dev không bão hoà.</p>
+
 <div class="def">
 <p class="ftitle">Định nghĩa</p>
 <p><b>AP (average precision)</b>: diện tích dưới đường precision–recall, không phụ thuộc ngưỡng. AP bằng 1 nghĩa là mọi tin rác đều xếp trên mọi tin hợp lệ. <b>Bootstrap ghép cặp</b>: rút ngẫu nhiên có hoàn lại 1.000 tin từ holdout, tính AP của cả hai mô hình trên cùng mẫu đó, lặp 1.000 lần. Cách này loại bỏ phần dao động do mẫu, chỉ giữ lại khác biệt giữa hai mô hình.</p>
@@ -761,7 +805,7 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <p>Dù 93% tin holdout thuộc người gửi cũ, phát lại lịch sử v2 không đổi kết quả nào. Kho bỏ mọi tin cũ hơn 24 giờ, và chỉ 64 người có tin v2 trong cửa sổ đó. Hệ thống chưa có <b>uy tín dài hạn</b> của người gửi. Một người đã bị cán bộ xác nhận gửi rác 10 lần tuần trước vẫn bắt đầu lại từ số 0.</p>
 
 <h3><b>9.6</b>Một seed và holdout nhỏ</h3>
-<p>Với 168 tin rác, mỗi tin đổi hạng làm AP đổi khoảng 0,005. FLOOD chỉ có 10 tin. Lượt B1 + B2 + B3 cũ cho AP 0,862 và 0,813 ở hai lần học lại. Kết luận "B2 hơn B1" hiện đã có ý nghĩa trên một seed, nhưng cần 3 seed để chắc độ lớn.</p>
+<p>Với 168 tin rác, mỗi tin đổi hạng làm AP đổi khoảng 0,005. FLOOD chỉ có 10 tin. Lượt B1 + B2 + B3 cũ cho AP 0,862 và 0,813 ở hai lần học lại. Sau khi tách, ba lần tinh chỉnh B2 cùng seed cho AP riêng của B2 là 0,844, 0,788 và 0,842, kéo AP nội dung từ 0,844 đến 0,887 (mục 8.6). Kết luận "B2 hơn B1" có ý nghĩa trên từng lần học, nhưng độ lớn cần trung bình nhiều lần.</p>
 
 <div class="warn">
 <p class="ftitle" style="color:var(--acc)">Điều này không có nghĩa là</p>
@@ -787,7 +831,7 @@ ul,ol{padding-left:22px;max-width:72ch}li{margin-bottom:6px}
 <li><b>Vận hành</b> (việc 14–15): chỉ làm khi B2 thắng ổn định.</li>
 </ol>
 
-<div class="foot">Số đo trên data/v2 (120.000 tin mô phỏng) và holdout <code>v9/holdout/sonnet_1000_v3meta.csv</code> (1.000 tin viết tay, thời gian và người gửi nối tiếp v2). Các lượt học: <code>private/runs/tach-b1</code>, <code>private/runs/tach-b1b2b3</code>; bootstrap ghép cặp: <code>private/runs/paired_split_v3meta.json</code>; thống kê holdout: <code>private/runs/holdout_stats.json</code>. Phân tích đầy đủ: <code>docs/nghien-cuu/13-de-xuat-tang-van-ban-va-hop-nhat.md</code>, mục 9. Mã nguồn: <code>antispam/</code>, nhánh <code>multi-labels</code>, chưa commit.</div>
+<div class="foot">Số đo trên data/v2 (120.000 tin mô phỏng) và holdout <code>v9/holdout/sonnet_1000_v3meta.csv</code> (1.000 tin viết tay, thời gian và người gửi nối tiếp v2). Các lượt học: <code>private/runs/tach-b1</code>, <code>private/runs/tach-b1b2b3</code>; sau khi bỏ 12 trường: <code>gon-b1</code>, <code>gon-b1b2b3</code>, <code>fair-b2</code>; rà soát trường: <code>private/runs/feature_audit.json</code>, <code>feature_seeds.json</code>; bootstrap ghép cặp: <code>private/runs/paired_split_v3meta.json</code>; thống kê holdout: <code>private/runs/holdout_stats.json</code>. Phân tích đầy đủ: <code>docs/nghien-cuu/13-de-xuat-tang-van-ban-va-hop-nhat.md</code>, mục 9 (rà soát trường: 9.5). Mã nguồn: <code>antispam/</code>, nhánh <code>multi-labels</code>.</div>
 </article>
 
 <script>
@@ -797,11 +841,13 @@ const fmt=(v,d=1)=>v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFrac
 const S=['var(--s1)','var(--s2)','var(--s3)'];
 const bars=(id,rows,names,opt={})=>{document.getElementById(id).innerHTML=rows.map(([t,v,max,d,u=''])=>`<div class="bar"><span>${esc(t)}</span><div class="track">${v.map((x,i)=>x==null?`<div class="r" style="color:var(--soft)">—</div>`:`<div class="r" title="${esc(names[i])}: ${fmt(x,d)}${u}"><div class="f" style="width:max(2px,calc(${x/max*100}% * .74));background:${(opt.colors||S)[i]}"></div>${fmt(x,d)}${u}</div>`).join('')}</div></div>`).join('')};
 
-const CF=[["tfidf_spam_logit","tfidf_group_p1","tfidf_group_p2","tfidf_group_p3","tfidf_group_p4","tfidf_group_p5","tfidf_group_p6","tfidf_group_p7","tfidf_group_p8","tfidf_group_p9","tfidf_group_max","tfidf_type_pADVERTISING","tfidf_type_pNONSENSE","tfidf_type_pPRANK","tfidf_type_pFLOOD","tfidf_type_pHARASSMENT"],["nn_spam_logit","nn_group_p1","nn_group_p2","nn_group_p3","nn_group_p4","nn_group_p5","nn_group_p6","nn_group_p7","nn_group_p8","nn_group_p9","nn_group_max","nn_type_pADVERTISING","nn_type_pNONSENSE","nn_type_pPRANK","nn_type_pFLOOD","nn_type_pHARASSMENT","nn_group_entropy"],["length","char_diversity","digit_ratio","sin_hour","cos_hour"]];
-const BF=[["user_no_history_24h","user_n_1s","user_n_1m","user_n_1h","user_n_24h","user_gap_seconds","user_exact_24h","user_dup_ratio_24h","exact_n_1h","exact_n_24h","exact_users_24h","template_n_1m","template_n_1h","template_n_24h","template_users_24h","gps_missing","near_n_1h","near_users_1h","near_same_template_1h","max_trigram_jaccard","history_limited"],["sem_max_cos_user_24h","sem_max_cos_near_1h","sem_para_n_24h","sem_para_users_24h"]];
+const CF=[["tfidf_spam_logit","tfidf_group_p1","tfidf_group_p2","tfidf_group_p3","tfidf_group_p4","tfidf_group_p5","tfidf_group_p6","tfidf_group_p7","tfidf_group_p8","tfidf_group_p9","tfidf_group_max","tfidf_type_pADVERTISING","tfidf_type_pNONSENSE","tfidf_type_pPRANK","tfidf_type_pFLOOD","tfidf_type_pHARASSMENT"],["nn_spam_logit","nn_group_p1","nn_group_p2","nn_group_p3","nn_group_p4","nn_group_p5","nn_group_p6","nn_group_p7","nn_group_p8","nn_group_p9","nn_group_max","nn_type_pADVERTISING","nn_type_pNONSENSE","nn_type_pPRANK","nn_type_pFLOOD","nn_type_pHARASSMENT","nn_group_entropy"]];
+const BF=[["user_no_history_24h","user_n_1m","user_n_1h","user_n_24h","user_gap_seconds","user_exact_24h","user_dup_ratio_24h","exact_n_1h","exact_users_24h","template_n_1m","template_n_1h","template_n_24h","template_users_24h","max_trigram_jaccard"],["sem_max_cos_user_24h","sem_max_cos_near_1h","sem_para_n_24h","sem_para_users_24h"]];
 const XF=["user_text_flag_1h","user_text_flag_24h","template_text_flag_24h","near_text_flag_1h"];
+const UF=["length","char_diversity","digit_ratio","sin_hour","cos_hour","gps_missing","near_n_1h","near_users_1h","near_same_template_1h","history_limited","user_n_1s","exact_n_24h"];
+const strike=l=>`<div class="chips">${l.map(n=>`<span class="c-op" style="text-decoration:line-through">${esc(n)}</span>`).join('')}</div>`;
 const chips=(list,c)=>`<div class="chips">${list.map(n=>`<span class="c-${c}">${esc(n)}</span>`).join('')}</div>`;
-document.getElementById('vec').innerHTML=`<div class="grp">Cây nội dung · 38 cột</div>${chips(CF[0],'en')}${chips(CF[1],'nn')}${chips(CF[2],'op')}<div class="grp">Cây hành vi · 25 cột</div>${chips(BF[0],'be')}${chips(BF[1],'sem')}<div class="grp">Không vào cây nào · 4 cột (chỉ luật cảnh báo)</div><div class="chips">${XF.map(n=>`<span class="c-op" style="text-decoration:line-through">${esc(n)}</span>`).join('')}</div>`;
+document.getElementById('vec').innerHTML=`<div class="grp">Cây nội dung · 33 cột</div>${chips(CF[0],'en')}${chips(CF[1],'nn')}<div class="grp">Cây hành vi · 18 cột</div>${chips(BF[0],'be')}${chips(BF[1],'sem')}<div class="grp">Không vào cây nào · 4 cột cờ (chỉ luật cảnh báo)</div>${strike(XF)}<div class="grp">Không vào cây nào · 12 cột không mang tín hiệu (mục 5.3)</div>${strike(UF)}`;
 
 const ST=[['Hợp lệ có chữ hoa',[63.8,93.1],100,1,'%'],['Rác có chữ hoa',[61.9,70.2],100,1,'%'],['Hợp lệ gõ không dấu',[24.2,6.1],100,1,'%'],['Rác gõ không dấu',[27.4,18.5],100,1,'%'],['Hợp lệ gửi đêm',[11.2,26.2],100,1,'%'],['Rác gửi đêm',[11.8,7.7],100,1,'%'],['Hợp lệ có bản trùng',[6.1,1.8],100,1,'%'],['Rác có bản trùng',[27.3,4.2],100,1,'%']];
 bars('style',ST,['data/v2','holdout']);

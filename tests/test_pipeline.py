@@ -74,11 +74,14 @@ class PipelineTests(unittest.TestCase):
     def test_content_and_behaviour_are_separate(self):
         m = self.model
         self.assertFalse(set(m.content_names) & set(m.behavior_names))
-        self.assertTrue(all(n.startswith("tfidf_") or n in ("length", "char_diversity", "digit_ratio",
-                                                              "sin_hour", "cos_hour") for n in m.content_names))
+        self.assertTrue(all(n.startswith("tfidf_") for n in m.content_names))
         self.assertIn("user_n_1h", m.behavior_names)
-        for n in ("user_text_flag_24h", "template_text_flag_24h", "tfidf_spam_logit", "length"):
+        self.assertNotIn("tfidf_spam_logit", m.behavior_names)
+        for n in ("user_text_flag_24h", "template_text_flag_24h", "length",
+                  "near_n_1h", "gps_missing", "history_limited", "sin_hour"):
             self.assertNotIn(n, m.behavior_names)
+            self.assertNotIn(n, m.content_names)
+        self.assertIn("near_n_1h", m.names)          # still computed for the store and alerts
         # The verdict ignores the sender's history: same text, any history, same probability.
         r = dict(text="vay tiền nhanh lãi thấp 0912345678", timestamp=1_700_000_000, longitude=None,
                  latitude=None, userid="u")

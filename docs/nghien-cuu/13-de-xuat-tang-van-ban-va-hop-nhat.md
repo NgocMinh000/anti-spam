@@ -619,3 +619,49 @@ Holdout `v3meta` (168 rác / 832 hợp lệ). Hai mô hình được chấm trê
 - `combined_probability` hơn điểm nội dung một chút: +0,008 [+0,001; +0,020]. Vì vậy nó có ích để xếp hàng kiểm tra, nhưng không đổi kết luận.
 - Ở B2, nội dung chỉ bắt 5/10 tin FLOOD. Khuyến cáo hành vi nâng lên 9/10, đúng vai trò dự kiến khi tách.
 - Lỗi còn lại vẫn nằm ở nội dung: FPR 5,65% (ngưỡng chọn trên tập bão hòa), PRANK 0,56. Hướng sửa vẫn theo § 8.4: dữ liệu v3 và tập chọn ngưỡng viết tay. Các so sánh đều chỉ một seed.
+
+### 9.5 Rà soát từng trường đầu vào (23/12/2026)
+
+**Câu hỏi.** Các trường vị trí (`near_*`, `gps_missing`) và một số trường thống kê có thật sự giúp nhận dạng không?
+
+**Lý do nghi ngờ từ dữ liệu.** `data/scripts/build_plan.py` (hàm `pick_loc_rel`) sinh vị trí của tin rác và tin hợp lệ gần như cùng phân phối: tại chỗ 23% so với 25%, gần đó 29% so với 31%, nhà 26% so với 24%. Tọa độ tự nó không mang tín hiệu. `near_*` chỉ gián tiếp bắt các đợt dồn tin, việc mà các trường người gửi và bản sao đã làm.
+
+**Cách đo (B1).** Dùng lại ma trận v2 đã lưu. Đo trên tập kiểm tra v2 (12.000 tin) và holdout v3meta có phát lại 24 giờ lịch sử, gồm bốn phép đo:
+- AUC đơn biến;
+- gain của cây;
+- hoán vị từng cột;
+- bỏ từng cột rồi huấn luyện lại, 8 seed (bagging 0,8, feature_fraction 0,9), so sánh theo cặp.
+
+| Nhóm | Gain | Bỏ đi thì AP holdout thay đổi (8 seed) |
+|---|---|---|
+| Hành vi: `near_n_1h`, `near_users_1h`, `near_same_template_1h`, `gps_missing` | 1,9% | −0,002 ± 0,009 |
+| Hành vi: `gps_missing`, `history_limited`, `user_n_1s` (không đổi trên v2), `exact_n_24h` (trùng `exact_n_1h`) | 0 | — |
+| Hành vi: bỏ cả hai nhóm trên (21 → 14 cột) | — | +0,003 ± 0,013 |
+| Hành vi: `max_trigram_jaccard` | 46,5% | **−0,066 ± 0,005**, phải giữ |
+| Nội dung: `sin_hour`, `cos_hour` | 0 | +0,006 ± 0,010 |
+| Nội dung: thêm `length`, `char_diversity`, `digit_ratio` | ≈ 0 | **+0,016 ± 0,013** |
+
+Trên holdout, `near_*` đảo chiều (AUC ≈ 0,48). Bỏ từng cột chỉ với một seed làm AP holdout dao động ±0,06 ngay cả với cột có gain 0. Đó là nhiễu do huấn luyện lại, nên phải so sánh theo cặp trên nhiều seed.
+
+**Thay đổi.** Thêm `model.UNUSED_FEATURES`, gồm 12 cột: 5 thống kê văn bản, 4 cột vị trí, `history_limited`, `user_n_1s`, `exact_n_24h`.
+- Các cột này vẫn được tính trong `build_matrix`, vẫn dùng cho kho, cảnh báo và đầu ra, nhưng không đưa vào cây nào.
+- Cây nội dung chỉ còn các cột của bộ mã hóa văn bản (cùng `upper_ratio` / `accent_ratio` khi bật `--style-stats`).
+- Việc tra cứu tin trong bán kính 300 m vẫn giữ, vì `max_trigram_jaccard` và `sem_*` lấy ứng viên so sánh từ đó.
+
+**Huấn luyện lại (holdout v3meta, có lịch sử).** Tập kiểm tra v2 không đổi ở mọi lượt.
+
+| | Bộ trường cũ | Bộ trường mới |
+|---|---|---|
+| B1: AP nội dung | 0,831 | 0,840 (+0,009 [−0,016; +0,032]) |
+| B1: AP hành vi / combined | 0,328 / 0,846 | 0,343 / 0,859 (combined +0,013 [+0,003; +0,026]) |
+| B1+B2+B3, cùng một B2: AP nội dung | 0,887 | 0,880 (−0,007 [−0,026; +0,005]) |
+| B1+B2+B3: AP hành vi | 0,353 | 0,360 |
+| B1+B2+B3: recall / FPR nội dung | 0,786 / 3,73% | 0,792 / 3,61% |
+| B1+B2+B3: recall có khuyến cáo | 0,816 | 0,827 |
+
+**Kết luận.**
+- Bỏ 12 cột không làm thay đổi độ chính xác: mọi chênh lệch đều trong khoảng tin cậy.
+- Mô hình gọn hơn: B1 còn 16 + 14 cột thay vì 21 + 21; B1+B2+B3 còn 33 + 18 thay vì 38 + 25.
+- Mô hình bớt phụ thuộc vào những trường mà dữ liệu sinh không cho tín hiệu thật.
+
+**Phát hiện phụ: B2 dao động giữa các lần fine-tune.** Ba lần fine-tune ViSoBERT với cùng cấu hình và cùng seed cho AP holdout của riêng `nn_spam_logit` lần lượt là 0,844, 0,788 và 0,842. Nguyên nhân là GPU không tất định, trong khi dev v2 đã bão hòa nên không chọn được checkpoint ổn định. Mức tăng +0,044 của B1+B2+B3 so với B1 ở § 9.4 vì thế có thể nhỏ hơn trong lượt khác. Cần trung bình nhiều lần fine-tune (hoặc ensemble) và một tập dev không bão hòa trước khi khẳng định.

@@ -85,10 +85,23 @@ def apply_scale(cols, scale):
 FLAG_FEATURES = ("user_text_flag_1h", "user_text_flag_24h", "template_text_flag_24h", "near_text_flag_1h")
 
 
+# Columns still computed (store, alerts, output) but fed to neither tree. Audit on v2 test and the
+# v3meta holdout, 8 seeds (docs 13 § 9.5): the text statistics carry no gain next to the backend
+# logit and cost ~0.016 holdout AP under the v2 -> holdout shift; place counts are generated with
+# the same distribution for spam and legit (data/scripts/build_plan.py, pick_loc_rel) and dropping
+# them changes nothing; the rest are constant on v2 or duplicate another column.
+UNUSED_FEATURES = ("length", "char_diversity", "digit_ratio", "sin_hour", "cos_hour",
+                   "gps_missing", "near_n_1h", "near_users_1h", "near_same_template_1h",
+                   "history_limited", "user_n_1s", "exact_n_24h")
+
+
 def split_names(names, prefixes):
-    """Content and behaviour column names of a full stacker schema."""
-    content = tuple(n for n in names if n.startswith(tuple(f"{p}_" for p in prefixes)) or n in TEXT_STATS)
-    behavior = tuple(n for n in names if n not in content and n not in FLAG_FEATURES)
+    """Content and behaviour column names of a full stacker schema. The content tree reads the
+    text backend columns (plus upper_ratio / accent_ratio when opted in); the behaviour tree the
+    sender, copy and B3 columns."""
+    content = tuple(n for n in names if n.startswith(tuple(f"{p}_" for p in prefixes)) or n in STYLE_STATS)
+    behavior = tuple(n for n in names if n not in content and n not in FLAG_FEATURES
+                     and n not in TEXT_STATS and n not in UNUSED_FEATURES)
     return content, behavior
 
 

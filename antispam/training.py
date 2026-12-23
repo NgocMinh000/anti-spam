@@ -30,12 +30,11 @@ GROUP_EXTRA = 0.5
 BEHAVIOR_FPR = 0.01
 ABLATIONS = {
     "no_user": ("user_",),
-    "no_place": ("gps_", "near_"),
     "no_similarity": ("exact_", "template_", "max_trigram", "sem_"),
     "no_text": ("tfidf_", "nn_", "setfit_"),
-    "no_surface": ("length", "char_diversity", "digit_ratio", "upper_ratio", "accent_ratio"),
-    "no_time": ("sin_hour", "cos_hour"),
+    "no_style": ("upper_ratio", "accent_ratio"),
 }
+# Place counts and the plain text statistics are no longer fed to either tree (model.UNUSED_FEATURES).
 
 
 def boundaries(rows):
