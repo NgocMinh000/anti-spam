@@ -26,6 +26,16 @@ def normalize(text: str) -> str:
     return unicodedata.normalize("NFC", " ".join(text.lower().split()))
 
 
+def raw_view(text: str) -> str:
+    """NFC and collapsed whitespace, case kept: the view read by transformer encoders."""
+    return unicodedata.normalize("NFC", " ".join(text.split()))
+
+
+def text_raw(row) -> str:
+    """The case-preserving text of a parsed row; rows built by hand fall back to `text`."""
+    return row.get("text_raw") or row["text"]
+
+
 def _timestamp(value) -> int:
     token = str(value).strip()
     if re.fullmatch(r"[0-9]{1,10}", token):
@@ -71,7 +81,7 @@ def parse_labels(raw: dict) -> dict:
     category = _code(raw.get("category"), "category")
     if spam == "0" and category is None:
         raise ValueError("tin không phải rác cần category")
-    extras = str(raw.get("categories_extra") or "").replace(",", ";")
+    extras = str(raw.get("categories_extra") or "").replace(",", ";").replace("|", ";")
     codes = [_code(v, "categories_extra") for v in extras.split(";") if v.strip()]
     if codes and category is None:
         raise ValueError("categories_extra cần category")
@@ -109,6 +119,7 @@ def parse_row(raw: dict, labeled: bool = True) -> dict:
     lon, lat = _gps(raw)
     parsed = {
         "text": normalize(raw["text"]),
+        "text_raw": raw_view(raw["text"]),
         "timestamp": _timestamp(raw["timestamp"]),
         "longitude": lon,
         "latitude": lat,

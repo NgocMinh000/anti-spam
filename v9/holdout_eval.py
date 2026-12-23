@@ -20,7 +20,7 @@ from sklearn.metrics import average_precision_score, f1_score
 
 from antispam.categories import CODES, NAMES
 from antispam.data import load_csv
-from antispam.model import Session
+from antispam.model import Session, group_probs
 
 
 def accentless(text):
@@ -50,7 +50,9 @@ def rate(num, den):
 
 def evaluate(model, rows):
     out = Session(model).score(rows)
-    margins, probs = model.text.transform([r["text"] for r in rows])
+    cols = model.columns(rows)
+    # Text-only view of the backend that sets the behaviour flag; groups as the model reports them.
+    margins, probs = cols[model.flag_column], group_probs(cols, model.group_source)
     y = np.array([r["is_spam"] for r in rows], dtype=bool)
     p = np.array([o["spam_probability"] for o in out])
     flag = np.array([o["is_spam"] for o in out])
@@ -63,8 +65,14 @@ def evaluate(model, rows):
         return {"tp": tp, "fp": fp, "fn": fn, "recall": rate(tp, tp + fn), "fpr": rate(fp, int((~y).sum())),
                 "precision": rate(tp, tp + fp), "ap": round(float(average_precision_score(y, score)), 4)}
 
-    res["stack"] = block(flag, p)
+    res["content"] = block(flag, p)
+    risk = np.array([o["behavior"]["risk"] for o in out])
+    res["behavior"] = block(np.array([o["behavior"]["suspicious"] for o in out]), risk)
+    res["advisory"] = dict(Counter(o["advisory"]["level"] for o in out))
     res["text_only"] = block(margins > 0, margins)
+    for t in model.texts:
+        key = f"{t.prefix}_spam_logit"
+        res[f"text_only_{t.prefix}"] = block(cols[key] > 0, cols[key])
     res["recall_by_type"] = {t: f"{int(flag[[r['spam_type'] == t for r in rows]].sum())}/{n}"
                              for t, n in sorted(Counter(r["spam_type"] for r in rows if r["is_spam"]).items())}
     res["decisions"] = dict(Counter(o["decision"] for o in out))

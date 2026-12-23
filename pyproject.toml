@@ -15,8 +15,11 @@ dependencies = [
 package = false
 
 [dependency-groups]
-# Optional P4 text encoders. CPU wheels of torch locally; Colab uses its own CUDA build.
-neural = ["torch", "transformers", "sentence-transformers", "setfit", "datasets", "pyvi"]
+# Optional text encoders (B2 transformer, B3 semantic, SetFit). CPU wheels of torch locally;
+# on a GPU install a CUDA build of torch (V100 / sm_70: the cu126 index, see README).
+# sentencepiece + protobuf: ViSoBERT ids are built straight from its SentencePiece model.
+neural = ["torch", "transformers", "sentence-transformers", "setfit", "datasets", "pyvi",
+          "sentencepiece", "protobuf"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }

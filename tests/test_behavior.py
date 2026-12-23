@@ -1,8 +1,10 @@
 import math
 import unittest
 
+import numpy as np
+
 from antispam.alerts import alert
-from antispam.behavior import BehaviorStore, sender_profile, template_key
+from antispam.behavior import SEM_FEATURES, BehaviorStore, sender_profile, template_key
 
 
 def report(t, user="u", text="karaoke số 12 ồn quá", lon=105.8, lat=21.0):
@@ -84,3 +86,29 @@ class AlertTests(unittest.TestCase):
         self.assertIn("3 tin bị nghi rác trong 1 giờ", warn["reasons"])
         self.assertEqual(alert(self.profile(w1h=(19, 0), w24h=(19, 0)), False)["level"], "BLOCK_SUGGESTED")
         self.assertEqual(alert(self.profile(w24h=(2, 0)), True)["level"], "NONE")
+
+
+class SemanticTests(unittest.TestCase):
+    def vec(self, *v):
+        v = np.array(v, dtype=float)
+        return np.round(v / np.linalg.norm(v) * 127).astype(np.int8)
+
+    def test_paraphrase_counts(self):
+        s = BehaviorStore(semantic=True)
+        a, b = self.vec(1, 0, 0), self.vec(0.99, 0.1, 0)
+        f0 = s.observe(report(0, user="u1", text="quán hát to quá"), sem=a)[0]
+        self.assertEqual(f0["sem_para_n_24h"], 0)
+        self.assertEqual(f0["sem_max_cos_user_24h"], -1.0)
+        # Another sender, same place, different words: a paraphrase within the hour.
+        f1 = s.observe(report(10, user="u2", text="karaoke ầm ĩ lắm"), sem=b)[0]
+        self.assertEqual((f1["sem_para_n_24h"], f1["sem_para_users_24h"]), (1, 1))
+        self.assertGreater(f1["sem_max_cos_near_1h"], 0.92)
+        f2 = s.observe(report(20, user="u1", text="cửa hàng cầm đồ"), sem=self.vec(0, 0, 1))[0]
+        self.assertEqual(f2["sem_para_n_24h"], 0)
+        self.assertLess(f2["sem_max_cos_user_24h"], 0.1)
+
+    def test_plain_store_has_no_sem_features(self):
+        f = BehaviorStore().observe(report(0))[0]
+        self.assertFalse(set(SEM_FEATURES) & set(f))
+        g = BehaviorStore(semantic=True).observe(report(0))[0]
+        self.assertTrue(set(SEM_FEATURES) <= set(g))

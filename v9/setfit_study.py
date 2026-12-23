@@ -25,8 +25,8 @@ from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 
 from antispam.categories import CODES
 from antispam.data import load_csv
-from antispam.neural import _heads, backend
-from antispam.text import fit_text, make_vectorizer
+from antispam.neural import backend
+from antispam.text import fit_text, group_heads, make_vectorizer
 from antispam.training import boundaries
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +110,7 @@ def with_heads(text, train, C, hybrid):
     """Same body, new logistic heads (no re-encoding: embeddings are cached on the model)."""
     texts = [r["text"] for r in train]
     model = replace(text, vectorizer=make_vectorizer().fit(texts) if hybrid else None)
-    model.spam, model.groups = _heads(model.features(texts), [r["is_spam"] for r in train],
+    model.spam, model.groups = group_heads(model.features(texts), [r["is_spam"] for r in train],
                                       [r["categories"] for r in train], C=C)
     model.info = dict(text.info, head_c=C, hybrid=hybrid)
     return model
@@ -119,7 +119,7 @@ def with_heads(text, train, C, hybrid):
 def body_family(prefix, fit, train, val, test, results):
     """Fit one body, then choose C on validation for embedding-only and hybrid heads."""
     start = perf_counter()
-    base = fit([r["text"] for r in train], [r["is_spam"] for r in train], [r["categories"] for r in train])
+    base = fit(train)
     seconds = perf_counter() - start
     for hybrid in (False, True):
         candidates = []
@@ -142,7 +142,7 @@ def part_a(rows, out, budget="cpu"):
     train, val, test = rows[:d], rows[d:e], rows[e:]
     results = []
     start = perf_counter()
-    tfidf = fit_text([r["text"] for r in train], [r["is_spam"] for r in train], [r["categories"] for r in train])
+    tfidf = fit_text(train)
     results.append(evaluate("tfidf", tfidf, val, test, perf_counter() - start))
     print(json.dumps(results[-1]["spam"]["ap"]), flush=True)
     body_family("minilm-frozen", backend("setfit", body=MINILM, num_iterations=0), train, val, test, results)
@@ -163,14 +163,13 @@ def part_b(rows, audit, budget="cpu"):
     unseen = [r for i, r in enumerate(rows[d:], d) if held(i) and not r["is_spam"] and r["category"]]
     seen = [r for i, r in enumerate(rows[d:], d)
             if not held(i) and not r["is_spam"] and r["category"] and audit[i]["family"].startswith("report")]
-    texts, y, cats = [r["text"] for r in train], [r["is_spam"] for r in train], [r["categories"] for r in train]
     results = []
-    fits = [("tfidf", lambda: fit_text(texts, y, cats))]
+    fits = [("tfidf", lambda: fit_text(train))]
     bodies = [("minilm-frozen", backend("setfit", body=MINILM, num_iterations=0)),
               ("bkai-frozen", backend("setfit", body=BKAI, num_iterations=0))]
     bodies += [(prefix, backend("setfit", **options)) for prefix, options in TUNED[budget]]
     for prefix, fit in bodies:
-        fits.append((prefix, lambda fit=fit: fit(texts, y, cats)))
+        fits.append((prefix, lambda fit=fit: fit(train)))
     for name, make in fits:
         start = perf_counter()
         model = make()

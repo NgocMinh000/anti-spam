@@ -20,6 +20,8 @@ from math import cos, floor, isfinite, radians, sin
 import re
 import unicodedata
 
+import numpy as np
+
 DAY = 86_400
 HOUR = 3_600
 WINDOWS = (("1s", 1), ("1m", 60), ("1h", HOUR), ("24h", DAY))
@@ -27,6 +29,9 @@ _RADIUS = 300.0
 _EARTH = 6_371_008.8
 _CHORD_SQUARED = (2 * _EARTH * sin(_RADIUS / (2 * _EARTH))) ** 2
 _DIGITS = re.compile(r"\d+")
+# B3 (docs 13 § 2.4): cosine at or above this marks a paraphrase of an earlier report.
+PARAPHRASE_COS = 0.92
+SEM_FEATURES = ("sem_max_cos_user_24h", "sem_max_cos_near_1h", "sem_para_n_24h", "sem_para_users_24h")
 _NONWORD = re.compile(r"[\W_]+")
 
 
@@ -72,16 +77,18 @@ class Event:
     excerpt: str
     text_flag: bool
     suspected: bool | None = None
+    sem: object = None
 
 
 class BehaviorStore:
     """In-process store. The same code serves training, replay and inference."""
 
-    def __init__(self, *, max_events=200_000, per_key_limit=512):
+    def __init__(self, *, max_events=200_000, per_key_limit=512, semantic=False):
         if max_events < 1 or per_key_limit < 1:
             raise ValueError("Giới hạn lịch sử phải dương.")
         self._max = max_events
         self._limit = per_key_limit
+        self.semantic = semantic
         self._history = deque()
         self._users, self._templates, self._grid = {}, {}, {}
         self._last_dropped = None
@@ -132,14 +139,17 @@ class BehaviorStore:
         found.sort(key=lambda e: e.seq, reverse=True)
         return found, capped
 
-    def observe(self, row, text_flag=False):
-        """Return (features, event, sender's earlier events in 24 h, newest first)."""
+    def observe(self, row, text_flag=False, sem=None):
+        """Return (features, event, sender's earlier events in 24 h, newest first).
+
+        sem is the report's int8 semantic vector (B3); used only by a semantic store."""
         ts = row["timestamp"]
         if self.last_ts is not None and ts < self.last_ts:
             raise ValueError("Tin phải đến theo thứ tự thời gian.")
         text = row["text"]
         cur = Event(self.seq, ts, _digest(row["userid"]), _digest(text), _digest(template_key(text)),
-                    _point(row), text[:512], bool(text_flag))
+                    _point(row), text[:512], bool(text_flag),
+                    sem=np.asarray(sem, dtype=np.int8) if self.semantic and sem is not None else None)
         self._evict(ts)
         past, user_cut = self._recent(self._users.get(cur.uid, ()), ts, DAY)
         same, template_cut = self._recent(self._templates.get(cur.template, ()), ts, DAY)
@@ -185,12 +195,37 @@ class BehaviorStore:
             "history_limited": (user_cut or template_cut or near_cut
                                 or (self._last_dropped is not None and self._last_dropped >= ts - DAY)),
         }
+        if self.semantic:
+            f |= _semantic(cur, past, near, same)
         self._history.append(cur)
         for index, key in self._keys(cur):
             index.setdefault(key, deque()).append(cur)
         self.seq += 1
         self.last_ts = ts
         return {k: float(v) for k, v in f.items()}, cur, past
+
+
+def _cos(a, b):
+    """Cosine of two L2-normalised vectors stored as int8 (scale 127)."""
+    return float(a.astype(np.int32) @ b.astype(np.int32)) / (127 * 127)
+
+
+def _semantic(cur, past, near, same):
+    """Paraphrase features against the same candidates as max_trigram_jaccard. Counts are
+    lower bounds: at most 6 + 8 + 6 earlier reports are compared."""
+    out = dict.fromkeys(SEM_FEATURES, 0.0)
+    out["sem_max_cos_user_24h"] = out["sem_max_cos_near_1h"] = -1.0
+    if cur.sem is None:
+        return out
+    user = [_cos(cur.sem, e.sem) for e in past[:6] if e.sem is not None]
+    nearby = [_cos(cur.sem, e.sem) for e in near[:8] if e.sem is not None]
+    para = [e for e in dict.fromkeys(past[:6] + near[:8] + same[:6])
+            if e.sem is not None and _cos(cur.sem, e.sem) >= PARAPHRASE_COS]
+    out["sem_max_cos_user_24h"] = max(user, default=-1.0)
+    out["sem_max_cos_near_1h"] = max(nearby, default=-1.0)
+    out["sem_para_n_24h"] = float(len(para))
+    out["sem_para_users_24h"] = float(len({e.uid for e in para}))
+    return out
 
 
 def sender_profile(past, ts):

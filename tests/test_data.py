@@ -20,6 +20,7 @@ class TestInput(unittest.TestCase):
         parsed = parse_row(self.row)
         self.assertEqual(parsed["userid"], "001a")
         self.assertEqual(parsed["text"], "quán karaoke")
+        self.assertEqual(parsed["text_raw"].lower(), parsed["text"])
         self.assertIsNone(parsed["longitude"])
         self.assertEqual((parsed["is_spam"], parsed["category"], parsed["categories"]), (0, 7, (7, 3)))
         self.assertIsNone(parsed["spam_type"])
@@ -27,6 +28,7 @@ class TestInput(unittest.TestCase):
         spam = parse_row(dict(self.row, is_spam="1", category="", categories_extra="", spam_type="flood"))
         self.assertEqual((spam["category"], spam["categories"], spam["spam_type"]), (None, (), "FLOOD"))
         self.assertEqual(parse_row(dict(self.row, categories_extra="3;8"))["categories"], (7, 3, 8))
+        self.assertEqual(parse_row(dict(self.row, categories_extra="3|8"))["categories"], (7, 3, 8))
 
     def test_timestamp_formats(self):
         seconds = parse_row(self.row)["timestamp"]
